@@ -394,6 +394,12 @@
       ],
       "elements": [
         {
+          "type": "illus",
+          "name": "shares",
+          "in": 0,
+          "out": 0.58
+        },
+        {
           "type": "year",
           "value": 1875,
           "in": 0.02,
