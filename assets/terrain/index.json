@@ -36,6 +36,48 @@
     2048,
     2048
    ]
+  },
+  "iberia": {
+   "file": "iberia.jpg",
+   "bounds": {
+    "lon0": -11,
+    "lon1": 4,
+    "lat0": 33,
+    "lat1": 44.5
+   },
+   "zoom": 8,
+   "size": [
+    2048,
+    2048
+   ]
+  },
+  "strait": {
+   "file": "strait.jpg",
+   "bounds": {
+    "lon0": -7.5,
+    "lon1": -3.5,
+    "lat0": 34.8,
+    "lat1": 37.2
+   },
+   "zoom": 10,
+   "size": [
+    4096,
+    2048
+   ]
+  },
+  "gibraltar": {
+   "file": "gibraltar.jpg",
+   "bounds": {
+    "lon0": -5.75,
+    "lon1": -4.95,
+    "lat0": 35.75,
+    "lat1": 36.45
+   },
+   "zoom": 11,
+   "size": [
+    1024,
+    1024
+   ]
   }
  }
 }

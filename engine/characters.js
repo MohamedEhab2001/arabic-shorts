@@ -198,6 +198,14 @@
         return fr ? `<ellipse cx="0" cy="-22" rx="56" ry="12" fill="${c}" stroke="${ol}" stroke-width="3"/><path d="M-40,-24 q0,-50 40,-52 q40,2 40,52z" fill="${c}" stroke="${ol}" stroke-width="3"/><path d="M-38,-34 h76" stroke="${ln}" stroke-width="6"/><circle cx="0" cy="-76" r="5" fill="${ln}"/>`
           : `<path d="M-60,-6 q50,-34 112,-16" stroke="${ol}" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M-60,-6 q50,-34 112,-16" stroke="${c}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M-42,-18 q0,-56 44,-56 q40,4 38,46z" fill="${c}" stroke="${ol}" stroke-width="3"/><path d="M-40,-28 L40,-30" stroke="${ln}" stroke-width="6"/>`;
       }
+      case "helmet": { // conical iron helmet (early medieval), optional cloth wrap ("wrap": colour) round its base
+        const st = w.color || "#8d969e", sol = dark(st, 0.5), wr = w.wrap;
+        const cone = fr ? poly([[-38, -22], [38, -22], [26, -62], [0, -86], [-26, -62]], st, sol, 3) + `<path d="M0,-84 L0,-26" stroke="${light(st, 0.3)}" stroke-width="4"/>`
+          : poly([[-40, -14], [34, -24], [24, -62], [-2, -86], [-30, -58]], st, sol, 3) + `<path d="M-2,-84 L-6,-20" stroke="${light(st, 0.3)}" stroke-width="4"/>`;
+        const band = wr ? (fr ? `<path d="M-42,-18 q42,-16 84,0 l-2,-12 q-40,-14 -80,0z" fill="${wr}" stroke="${dark(wr, 0.45)}" stroke-width="3"/>` : `<path d="M-44,-8 q40,-22 82,-18 l-3,-12 q-40,-4 -78,16z" fill="${wr}" stroke="${dark(wr, 0.45)}" stroke-width="3"/>`)
+          : (fr ? `<path d="M-40,-22 h80" stroke="${dark(st, 0.25)}" stroke-width="7"/>` : `<path d="M-42,-12 L36,-24" stroke="${dark(st, 0.25)}" stroke-width="7"/>`);
+        return cone + band + `<circle cx="${fr ? 0 : -2}" cy="-88" r="4" fill="${sol}"/>`;
+      }
       case "cap": // flat cap
         return fr ? `<path d="M-40,-24 q0,-34 40,-36 q40,2 40,36z" fill="${c}" stroke="${ol}" stroke-width="3"/><path d="M-40,-24 q40,12 80,0" stroke="${dark(c, 0.2)}" stroke-width="8" fill="none"/>`
           : `<path d="M-40,-14 q4,-40 40,-40 q32,2 38,24 l22,8 q-30,6 -60,4z" fill="${c}" stroke="${ol}" stroke-width="3"/>`;
@@ -295,6 +303,20 @@
       return fill + `<path d="M-50,-46 L50,-46 L38,0 L-38,0 Z" fill="#c99a52" stroke="#6b4a1c" stroke-width="4" stroke-linejoin="round"/><path d="M-46,-32 L46,-32 M-42,-16 L42,-16" stroke="#9c7234" stroke-width="4"/><path d="M-30,-46 L-24,0 M0,-46 L0,0 M30,-46 L24,0" stroke="#9c7234" stroke-width="3"/>`;
     },
     sack() { return `<path d="M-34,0 q-10,-40 8,-62 q-6,-12 26,-12 q32,0 26,12 q18,22 8,62z" fill="#c8a978" stroke="#6b4a1c" stroke-width="4"/><path d="M-12,-64 q12,8 24,0" stroke="#6b4a1c" stroke-width="4" fill="none"/>`; },
+    // ---- early medieval arms (711) ----
+    spear() { // held upright: the head points up past the hand (toward -y when the arm hangs down)
+      return `<path d="M0,-250 L0,120" stroke="#3a2410" stroke-width="10" stroke-linecap="round"/><path d="M0,-250 L0,120" stroke="#8a5a2c" stroke-width="5" stroke-linecap="round"/>
+        <path d="M0,-312 q14,30 9,58 l-9,8 l-9,-8 q-5,-28 9,-58z" fill="#aab4bd" stroke="#3a3f46" stroke-width="3" stroke-linejoin="round"/><path d="M0,-300 L0,-256" stroke="#e2e8ee" stroke-width="2"/>`;
+    },
+    sword() { // straight double-edged sword, hilt in the hand, blade along the forearm line
+      return `<rect x="-5" y="-22" width="10" height="26" rx="3" fill="#5a3a1a" stroke="#2a1a10" stroke-width="2"/><circle cx="0" cy="-24" r="6" fill="#c9a24a" stroke="#6b4a1c" stroke-width="2"/>
+        <rect x="-20" y="4" width="40" height="8" rx="3" fill="#c9a24a" stroke="#6b4a1c" stroke-width="2"/><path d="M-6,12 L6,12 L5,124 L0,138 L-5,124Z" fill="#c4ccd3" stroke="#3a3f46" stroke-width="3" stroke-linejoin="round"/><path d="M0,16 L0,124" stroke="#eef2f5" stroke-width="2"/>`;
+    },
+    shield(o) { // round wooden shield with a leather rim and an iron boss, carried on the forearm
+      const c = o.color || "#8a5a2c";
+      return `<g transform="translate(0,-18)"><circle r="54" fill="${dark(c, 0.35)}"/><circle r="50" fill="${c}" stroke="#3a2410" stroke-width="4"/><circle r="40" fill="none" stroke="${light(c, 0.18)}" stroke-width="3" stroke-dasharray="10 7"/>
+        <path d="M-50,0 h100 M0,-50 v100" stroke="${dark(c, 0.2)}" stroke-width="3" opacity=".6"/><circle r="14" fill="#9aa4ad" stroke="#3a3f46" stroke-width="3"/><circle cx="-4" cy="-4" r="4" fill="#e2e8ee"/></g>`;
+    },
     moneybag() { return `<path d="M-30,0 q-12,-38 10,-56 q-8,-10 20,-10 q28,0 20,10 q22,18 10,56z" fill="#c9a24a" stroke="#6b4a1c" stroke-width="4"/><text x="0" y="-16" text-anchor="middle" font-size="30" font-weight="900" fill="#6b4a1c" font-family="sans-serif">£</text>`; },
   };
 

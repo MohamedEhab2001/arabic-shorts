@@ -137,6 +137,24 @@
       outfit: { type: "milaya", color: "#1e1a24", sleeves: "wide" },
       legs: { type: "bare" }, feet: { type: "shoes", color: "#1a1a1a" },
     },
+
+    // ---------------- North Africa and al-Andalus, 711 ----------------
+    commander_711: {
+      note: "Umayyad-era commander from North Africa (the 711 crossing): white turban with a tail, long robe, gold belt. A generic type, not a portrait.",
+      tags: ["north_africa", "andalus", "700s", "military", "leader"],
+      skin: "#b07a4f", hair: { style: "short", color: "#1d1712" }, face: { beard: "full", mustache: "thick", brows: "thick" },
+      head: { wear: "turban", color: "#f4efe2", tail: true },
+      outfit: { type: "galabiya", color: "#e9e1cf", sleeves: "wide", belt: "#c9a24a" },
+      legs: { type: "trousers", color: "#6b5a44" }, feet: { type: "boots", color: "#5a3a1a" },
+    },
+    soldier_711: {
+      note: "Foot soldier of the 711 crossing, mostly Berber troops: conical iron helmet with a cloth wrap, knee-length tunic, belt.",
+      tags: ["north_africa", "andalus", "700s", "military", "crowd"],
+      skin: "#a86b3c", hair: { style: "short", color: "#1d1712" }, face: { mustache: "thick", brows: "thick", options: [{ beard: "short" }, { beard: "full" }, { beard: null }] },
+      head: { wear: "helmet", color: "#8d969e", wrap: "#e9dcc0", palette: ["#8d969e", "#7d868e", "#9aa2a9"] },
+      outfit: { type: "galabiya", color: "#8a6a4a", palette: ["#8a6a4a", "#6b5a44", "#a8875a", "#7a5b3a", "#5f6b5a"], sleeves: "long", length: 96, belt: "#3a2410" },
+      legs: { type: "trousers", color: "#4a3c2e" }, feet: { type: "shoes", color: "#3a2410" },
+    },
   };
   if (typeof module !== "undefined" && module.exports) module.exports = CAST; else root.CAST = CAST;
 })(typeof window !== "undefined" ? window : globalThis);

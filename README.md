@@ -4,10 +4,37 @@ Vertical 1080×1920, 30 fps, ~54 s YouTube Shorts about geography and history. A
 flags, icons and illustrated history scenes, voiced by Gemini TTS in Egyptian Arabic or MSA.
 No music: the soundtrack is voice plus a soft whoosh on scene changes (`--no-sfx` gives voice only).
 
+## One command: a topic in, a finished Short out
+
+In a Claude Code session on this repo, type:
+
+```
+/new-episode <topic>          e.g.  /new-episode مضيق هرمز
+```
+
+The skill (`.claude/skills/new-episode/SKILL.md`) does the whole episode: it checks every date and number
+against sources, writes the Egyptian-Arabic script, plans each shot (3D globe, flat map or drawn scene), adds any
+missing character, set, prop or flag to the library, renders, reviews the frames, and hands you the video, title,
+description and thumbnail to approve. Nothing is uploaded and nothing is merged into main without you.
+
+Underneath, two commands do the mechanical part:
+
+```bash
+python3 shorts.py check episodes/<id> [--fix]   # shot plan, missing assets (--fix adds flags), sources, title
+python3 shorts.py make episodes/<id>            # check, voice (one TTS request), render, subtitles, publishing files
+```
+
+`make` writes to `out/<id>/`: `<id>_egy.mp4`, `.srt`, `.description.txt` (sources and credits), `.youtube.json`
+(title, description, tags) and `.thumbnail.png`. The episode `episodes/gibraltar` is the reference: it uses every
+field. To save the free TTS quota, `make` voices the whole script in one request and cuts it into scenes at its
+pauses; each cut is checked by transcribing the clips with a Gemini text model (`GEMINI_CHECK_MODEL`, default
+`gemini-3.5-flash-lite`, outside the TTS quota), and a wrong cut is moved to the right pause. A scene that still
+does not match is voiced on its own. The checked cuts are cached, so a re-render costs no API calls.
+
 ## Run
 
 ```bash
-npm install                      # d3-geo, three; Playwright + Chromium + ffmpeg must already be on the machine
+npm install                      # d3-geo, three, flag-icons; Playwright + Chromium + ffmpeg must already be on the machine
 python3 shorts.py voices         # list the Gemini TTS models your key can use
 python3 shorts.py build episodes/suez                  # both variants -> out/suez/suez_egy.mp4, suez_msa.mp4 (+ .srt)
 python3 shorts.py build episodes/suez --variant egy    # one variant
@@ -26,7 +53,8 @@ no API calls.
 
 1. `episodes/<id>/episode.json`: the scenes. Each scene has the narration (`say`) for each variant,
    on-screen captions (`caption`, with numbers written as digits), a `camera` path and timed `elements`.
-2. Gemini TTS voices each scene separately, so the visuals stay in sync. Silence is trimmed, and if
+2. Gemini TTS voices each scene (`build`), or the whole script in one request cut back into scenes (`make`,
+   `"tts": "batch"`), so the visuals stay in sync. Silence is trimmed, and if
    the total runs past `target_seconds`, the voice is sped up (at most ×1.18) to fit.
 3. Scene lengths follow the audio. Element times are *fractions of their scene* (`in`, `out`, `draw`),
    so one visual spec fits both voices.

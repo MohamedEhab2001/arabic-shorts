@@ -87,6 +87,42 @@
       return s;
     },
     ship,
+    // ---- the Strait of Gibraltar at dawn, 711: sailing boats crossing, the Rock on the far shore, a beach in front ----
+    strait_crossing(t, p, o = {}) {
+      const H = o.horizon || 690, B = o.beach || 1080, r = rng(o.seed || 711);
+      let s = grad("sc_sky", [[0, "#3b3f78"], [0.45, "#c46d7a"], [0.8, "#f6b26b"], [1, "#ffe0a8"]]);
+      s += `<rect width="1080" height="${H + 10}" fill="url(#sc_sky)"/>`;
+      for (let i = 0; i < 40; i++) s += `<circle cx="${f(r() * 1080)}" cy="${f(r() * (H - 380))}" r="${f(1 + r() * 2)}" fill="#fff" opacity="${f(0.2 + 0.4 * r() * (1 - p))}"/>`;
+      s += `<circle cx="260" cy="${H - 60}" r="190" fill="#fff3d6" opacity=".22"/><circle cx="260" cy="${H - 40}" r="70" fill="#fff1cf"/>`;
+      for (let i = 0; i < 3; i++) { const x = ((i * 380 + t * 10) % 1500) - 250; s += `<path d="M${f(x)},${H - 300 + i * 55} q70,-34 140,0 q60,-22 120,0z" fill="#ffe7c4" opacity=".35"/>`; }
+      // the far shore and the Rock: steep north face, long ridge falling to the south
+      s += `<path d="M0,${H} L0,${H - 30} Q180,${H - 46} 360,${H - 24} L560,${H - 18} L600,${H - 230} Q640,${H - 300} 690,${H - 276} Q790,${H - 230} 880,${H - 120} Q960,${H - 40} 1080,${H - 30} L1080,${H}Z" fill="#6e5a6e"/>`;
+      s += `<path d="M600,${H - 230} Q640,${H - 300} 690,${H - 276} Q660,${H - 220} 640,${H - 120} L600,${H - 20}Z" fill="#594559" opacity=".8"/>`;
+      // sea, with light on the water
+      s += grad("sc_sea", [[0, "#e7a47a"], [0.08, "#5d7fa8"], [1, "#22466f"]]);
+      s += `<rect y="${H}" width="1080" height="${B - H + 40}" fill="url(#sc_sea)"/>`;
+      for (let i = 0; i < 26; i++) { const y = H + 12 + i * ((B - H) / 26), x = ((r() * 1300 + t * 30 * (1 + i * 0.06)) % 1300) - 110; s += `<line x1="${f(x)}" y1="${f(y)}" x2="${f(x + 40 + i * 5)}" y2="${f(y)}" stroke="#ffe6c0" stroke-width="${f(2 + i * 0.12)}" opacity=".28"/>`; }
+      // boats with lateen sails, heading for the far shore (rightwards), smaller the further away
+      const boats = o.boats || [[120, H + 70, 0.32, 0], [420, H + 120, 0.42, 1.3], [760, H + 95, 0.36, 2.1], [250, H + 210, 0.6, 0.6], [640, H + 260, 0.7, 1.8]];
+      for (const [x0, y0, sc, ph] of boats) {
+        const x = x0 + t * 18 * sc, y = y0 + Math.sin(t * 1.6 + ph) * 5 * sc, rock = Math.sin(t * 1.3 + ph) * 3;
+        s += `<g transform="translate(${f(x)},${f(y)}) scale(${f(sc)}) rotate(${f(rock)})">
+          <path d="M-150,-10 L150,-10 Q130,40 90,46 L-110,46 Q-150,30 -150,-10Z" fill="#6b4226" stroke="#2e1a0c" stroke-width="5"/>
+          <path d="M-150,-10 L150,-10" stroke="#a8743f" stroke-width="7"/>
+          <path d="M-6,-10 L-6,-250" stroke="#3a2410" stroke-width="9"/>
+          <path d="M-120,-40 L110,-270 Q70,-110 -120,-40Z" fill="#f2e6cc" stroke="#8a6d3b" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M-120,-40 L110,-270" stroke="#5a3a1a" stroke-width="6"/>
+          ${[-100, -60, -20, 30, 70].map((ox) => `<circle cx="${ox}" cy="-22" r="11" fill="#3a2a22"/>`).join("")}
+          <path d="M-150,40 q150,22 300,0" stroke="#fff" stroke-width="4" fill="none" opacity=".35"/></g>`;
+      }
+      // the beach in front, waves running up it, and a boat pulled up on the sand at the left
+      s += `<path d="M0,${B} Q300,${B - 34} 620,${B - 10} T1080,${B - 26} L1080,1920 L0,1920Z" fill="#e3c08a"/>`;
+      for (let i = 0; i < 3; i++) { const k = ((t * 0.35 + i / 3) % 1), y = B - 6 + k * 46; s += `<path d="M-20,${f(y)} Q270,${f(y - 26)} 560,${f(y + 2)} T1100,${f(y - 14)}" stroke="#fffaf0" stroke-width="${f(10 * (1 - k))}" fill="none" opacity="${f(0.75 * (1 - k))}"/>`; }
+      s += `<path d="M0,${B + 50} Q300,${B + 16} 620,${B + 40} T1080,${B + 24}" stroke="#cfa66d" stroke-width="18" fill="none" opacity=".7"/>`;
+      for (let i = 0; i < 50; i++) s += `<ellipse cx="${f(r() * 1080)}" cy="${f(B + 80 + r() * (1880 - B))}" rx="${f(5 + r() * 14)}" ry="${f(2 + r() * 3)}" fill="#c99a5e" opacity=".5"/>`;
+      s += `<g transform="translate(70,${B + 120}) rotate(-6)"><path d="M-190,-10 L170,-10 Q150,44 100,52 L-140,52 Q-190,34 -190,-10Z" fill="#5d3a20" stroke="#2e1a0c" stroke-width="5"/><path d="M-190,-10 L170,-10" stroke="#a8743f" stroke-width="8"/><path d="M-10,-10 L60,-200" stroke="#3a2410" stroke-width="9"/></g>`;
+      return s;
+    },
     // ---- palace hall interior (1870s) ----
     palace_hall(t, p, o = {}) {
       const F = o.floor || 1050;

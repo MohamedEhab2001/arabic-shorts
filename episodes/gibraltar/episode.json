@@ -1,0 +1,836 @@
+{
+  "id": "gibraltar",
+  "title": "مضيق جبل طارق",
+  "target_seconds": 54,
+  "digits": "western",
+  "tts": "batch",
+  "youtube": {
+    "title": "ليه اسمه جبل طارق؟ 13 كيلو غيّروا تاريخ قارتين 🌍 #shorts",
+    "description": "مضيق عرضه حوالي 13 كيلو بس بين أوروبا وأفريقيا… حكاية طارق بن زياد سنة 711، والأندلس، وليه الجبل لسه تابع لبريطانيا لحد النهارده.",
+    "tags": [
+      "جبل طارق",
+      "طارق بن زياد",
+      "الأندلس",
+      "جغرافيا",
+      "تاريخ",
+      "shorts"
+    ],
+    "thumbnail_at": 3.2
+  },
+  "sources": [
+    {
+      "claim": "The strait narrows to about 13 km (8 miles) between Point Marroquí (Spain) and Point Cires (Morocco)",
+      "url": "https://www.britannica.com/place/Strait-of-Gibraltar"
+    },
+    {
+      "claim": "Tariq ibn Ziyad landed at Gibraltar in 711 with an army of about 7,000 men, mostly Berbers",
+      "url": "https://www.britannica.com/print/article/583587"
+    },
+    {
+      "claim": "The name Gibraltar comes from the Arabic Jabal Tariq, the mountain of Tariq",
+      "url": "https://en.wikipedia.org/wiki/Tariq_ibn_Ziyad"
+    },
+    {
+      "claim": "Granada, the last Muslim-ruled kingdom in Iberia, surrendered on 2 January 1492, about 780 years after 711",
+      "url": "https://www.history.com/this-day-in-history/January-2/reconquest-of-spain"
+    },
+    {
+      "claim": "About 780 years of Muslim rule in Spain ended with the fall of Granada",
+      "url": "https://theconversation.com/these-are-the-keys-of-this-paradise-how-700-years-of-muslim-rule-in-spain-came-to-an-end-78359"
+    },
+    {
+      "claim": "Anglo-Dutch forces captured Gibraltar in August 1704; Spain ceded it to Britain in the Treaty of Utrecht (1713); it is a British Overseas Territory and Spain still claims it",
+      "url": "https://en.wikipedia.org/wiki/Status_of_Gibraltar"
+    },
+    {
+      "claim": "The strait is the Mediterranean's link to the Atlantic: Atlantic water flows in at the surface, denser Mediterranean water flows out at depth",
+      "url": "https://en.wikipedia.org/wiki/Mediterranean_outflow"
+    }
+  ],
+  "terrain": [
+    {
+      "name": "iberia",
+      "bbox": [
+        -11,
+        4,
+        33,
+        44.5
+      ]
+    },
+    {
+      "name": "strait",
+      "bbox": [
+        -7.5,
+        -3.5,
+        34.8,
+        37.2
+      ]
+    },
+    {
+      "name": "gibraltar",
+      "bbox": [
+        -5.75,
+        -4.95,
+        35.75,
+        36.45
+      ]
+    }
+  ],
+  "paths": {
+    "strait_narrow": [
+      [
+        -5.615,
+        36.005
+      ],
+      [
+        -5.47,
+        35.912
+      ]
+    ],
+    "atlantic_in": [
+      [
+        -11.0,
+        36.15
+      ],
+      [
+        -8.0,
+        36.05
+      ],
+      [
+        -5.6,
+        35.98
+      ],
+      [
+        -4.0,
+        36.1
+      ],
+      [
+        -1.5,
+        36.35
+      ]
+    ],
+    "med_out": [
+      [
+        -1.5,
+        35.75
+      ],
+      [
+        -4.0,
+        35.82
+      ],
+      [
+        -5.6,
+        35.9
+      ],
+      [
+        -8.0,
+        35.8
+      ],
+      [
+        -11.0,
+        35.55
+      ]
+    ]
+  },
+  "variants": {
+    "egy": {
+      "label": "Egyptian Arabic",
+      "voice": "Orus",
+      "style": "Read the following Arabic text aloud in a natural Egyptian (Cairene) colloquial accent, like an energetic, warm YouTube Shorts storyteller. Keep a brisk pace and a confident, engaging tone. Do not add or skip any words:"
+    }
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "chapter": "مضيق جبل طارق",
+      "view": "globe",
+      "fly_to": {
+        "to": [
+          -5.5,
+          35.98
+        ],
+        "width": 2.4,
+        "tilt": 32,
+        "from": [
+          35,
+          22
+        ],
+        "spin": 0.12,
+        "approach": 0.6
+      },
+      "say": {
+        "egy": "بين أوروبا وأفريقيا فيه بحر عرضه حوالي تلتاشر كيلو بس... ده مضيق جبل طارق!"
+      },
+      "caption": {
+        "egy": "بين أوروبا وأفريقيا بحر عرضه حوالي 13 كيلو بس… ده مضيق جبل طارق!"
+      },
+      "elements": [
+        {
+          "type": "highlight",
+          "iso": [
+            "ESP"
+          ],
+          "color": "#f4b860",
+          "in": 0.45
+        },
+        {
+          "type": "highlight",
+          "iso": [
+            "MAR"
+          ],
+          "color": "#3ee08f",
+          "in": 0.5
+        },
+        {
+          "type": "route",
+          "path": "strait_narrow",
+          "color": "#38d6ff",
+          "width": 10,
+          "glow": true,
+          "in": 0.6,
+          "draw": 0.2
+        },
+        {
+          "type": "counter",
+          "from": 0,
+          "to": 13,
+          "suffix": " كم",
+          "pos": [
+            540,
+            430
+          ],
+          "in": 0.6,
+          "size": 150
+        },
+        {
+          "type": "pin",
+          "at": [
+            -5.1,
+            36.55
+          ],
+          "text": "أوروبا",
+          "in": 0.62,
+          "side": "right"
+        },
+        {
+          "type": "pin",
+          "at": [
+            -5.85,
+            35.45
+          ],
+          "text": "أفريقيا",
+          "in": 0.68,
+          "side": "left"
+        }
+      ]
+    },
+    {
+      "id": "name",
+      "chapter": "ليه الاسم ده؟",
+      "view": "map",
+      "camera": [
+        {
+          "t": 0,
+          "center": [
+            -5.4,
+            36.0
+          ],
+          "width": 7
+        },
+        {
+          "t": 1,
+          "center": [
+            -5.4,
+            36.05
+          ],
+          "width": 5.2
+        }
+      ],
+      "say": {
+        "egy": "طب ليه اسمه جبل طارق؟ الحكاية بتبدأ سنة سبعمية وحداشر."
+      },
+      "caption": {
+        "egy": "طب ليه اسمه جبل طارق؟ الحكاية بتبدأ سنة 711."
+      },
+      "elements": [
+        {
+          "type": "highlight",
+          "iso": [
+            "ESP"
+          ],
+          "color": "#f4b860",
+          "in": 0
+        },
+        {
+          "type": "highlight",
+          "iso": [
+            "MAR"
+          ],
+          "color": "#3ee08f",
+          "in": 0
+        },
+        {
+          "type": "pin",
+          "at": [
+            -5.35,
+            36.14
+          ],
+          "text": "جبل طارق",
+          "in": 0.1,
+          "side": "right"
+        },
+        {
+          "type": "pin",
+          "at": [
+            -5.81,
+            35.77
+          ],
+          "text": "طنجة",
+          "in": 0.25,
+          "side": "left"
+        },
+        {
+          "type": "year",
+          "value": 711,
+          "in": 0.55
+        }
+      ]
+    },
+    {
+      "id": "crossing",
+      "chapter": "العبور",
+      "view": "scene",
+      "say": {
+        "egy": "القائد طارق بن زياد عدّى البحر ده بجيش حوالي سبع تلاف جندي، ونزلوا عند جبل كبير على الشط التاني."
+      },
+      "caption": {
+        "egy": "القائد طارق بن زياد عدّى البحر ده بجيش حوالي 7,000 جندي، ونزلوا عند جبل كبير على الشط التاني."
+      },
+      "elements": [
+        {
+          "type": "illus",
+          "name": "stage",
+          "in": 0,
+          "out": 1,
+          "set": "strait_crossing",
+          "camera": [
+            {
+              "p": 0,
+              "x": -30,
+              "y": 0,
+              "z": 1
+            },
+            {
+              "p": 1,
+              "x": 40,
+              "y": -10,
+              "z": 1.08,
+              "ease": "sine.inOut"
+            }
+          ],
+          "depth": {
+            "set": 0.35,
+            "actors": 1,
+            "front": 1.5
+          },
+          "actors": [
+            {
+              "cast": "commander_711",
+              "x": 800,
+              "y": 1255,
+              "scale": 1.0,
+              "flip": -1,
+              "pose": "point",
+              "prop": {
+                "name": "sword",
+                "hand": "B"
+              }
+            },
+            {
+              "cast": "soldier_711",
+              "x": 120,
+              "y": 1230,
+              "scale": 0.82,
+              "pose": "idle",
+              "prop": {
+                "name": "spear",
+                "hand": "F"
+              },
+              "move": {
+                "to": [
+                  470,
+                  1230
+                ],
+                "from_p": 0.05,
+                "to_p": 0.55
+              },
+              "seed": 3
+            },
+            {
+              "cast": "soldier_711",
+              "x": 40,
+              "y": 1275,
+              "scale": 0.9,
+              "pose": "idle",
+              "prop": {
+                "name": "shield",
+                "hand": "F"
+              },
+              "move": {
+                "to": [
+                  330,
+                  1275
+                ],
+                "from_p": 0.15,
+                "to_p": 0.65
+              },
+              "seed": 4
+            },
+            {
+              "cast": "soldier_711",
+              "x": -60,
+              "y": 1205,
+              "scale": 0.74,
+              "pose": "idle",
+              "prop": {
+                "name": "spear",
+                "hand": "F"
+              },
+              "move": {
+                "to": [
+                  600,
+                  1205
+                ],
+                "from_p": 0.2,
+                "to_p": 0.8
+              },
+              "seed": 5
+            }
+          ],
+          "crowd": {
+            "cast": [
+              "soldier_711"
+            ],
+            "rows": [
+              [
+                1290,
+                0.56,
+                7
+              ]
+            ],
+            "view": "front",
+            "poses": [
+              "stand",
+              "cheer"
+            ],
+            "seed": 11
+          }
+        },
+        {
+          "type": "year",
+          "value": 711,
+          "in": 0.03
+        },
+        {
+          "type": "tag",
+          "text": "طارق بن زياد",
+          "pos": [
+            540,
+            470
+          ],
+          "in": 0.15,
+          "out": 0.5
+        },
+        {
+          "type": "counter",
+          "from": 0,
+          "to": 7000,
+          "suffix": " جندي",
+          "prefix": "≈ ",
+          "pos": [
+            540,
+            470
+          ],
+          "in": 0.52,
+          "size": 110
+        }
+      ]
+    },
+    {
+      "id": "rock",
+      "chapter": "جبل طارق",
+      "view": "globe",
+      "orbit": {
+        "at": [
+          -5.345,
+          36.14
+        ],
+        "width": 0.42,
+        "tilt": 52,
+        "from": -35,
+        "turn": 55
+      },
+      "say": {
+        "egy": "ومن ساعتها الجبل ده اتسمّى باسمه: جبل طارق... والأوروبيين نطقوها جبرالتار!"
+      },
+      "caption": {
+        "egy": "ومن ساعتها الجبل اتسمّى باسمه: جبل طارق… والأوروبيين نطقوها «جبرالتار»!"
+      },
+      "elements": [
+        {
+          "type": "pin",
+          "at": [
+            -5.345,
+            36.135
+          ],
+          "text": "جبل طارق",
+          "in": 0.08,
+          "side": "right"
+        },
+        {
+          "type": "tag",
+          "text": "جبل طارق ← Gibraltar",
+          "pos": [
+            540,
+            470
+          ],
+          "in": 0.5,
+          "color": "#ffd27a"
+        }
+      ]
+    },
+    {
+      "id": "andalus",
+      "chapter": "الأندلس",
+      "view": "map",
+      "camera": [
+        {
+          "t": 0,
+          "center": [
+            -4.5,
+            38.6
+          ],
+          "width": 17
+        },
+        {
+          "t": 1,
+          "center": [
+            -4.0,
+            38.3
+          ],
+          "width": 15
+        }
+      ],
+      "say": {
+        "egy": "وبعدها حكم المسلمين في الأندلس فضل حوالي سبعمية وتمانين سنة، لحد ما غرناطة سقطت سنة ألف أربعمية اتنين وتسعين."
+      },
+      "caption": {
+        "egy": "وبعدها حكم المسلمين في الأندلس فضل حوالي 780 سنة، لحد ما غرناطة سقطت سنة 1492."
+      },
+      "elements": [
+        {
+          "type": "highlight",
+          "iso": [
+            "ESP",
+            "PRT"
+          ],
+          "color": "#3ee08f",
+          "in": 0.05
+        },
+        {
+          "type": "stat",
+          "text": "≈ 780 سنة",
+          "sub": "711 ← 1492",
+          "pos": [
+            540,
+            470
+          ],
+          "in": 0.2,
+          "out": 0.6,
+          "color": "#3ee08f"
+        },
+        {
+          "type": "pin",
+          "at": [
+            -3.6,
+            37.18
+          ],
+          "text": "غرناطة",
+          "in": 0.55,
+          "side": "right",
+          "color": "#e94b4b"
+        },
+        {
+          "type": "year",
+          "value": 1492,
+          "in": 0.6
+        }
+      ]
+    },
+    {
+      "id": "britain",
+      "chapter": "الإنجليز",
+      "view": "map",
+      "camera": [
+        {
+          "t": 0,
+          "center": [
+            -4.5,
+            43.6
+          ],
+          "width": 38
+        },
+        {
+          "t": 1,
+          "center": [
+            -4.5,
+            43.2
+          ],
+          "width": 35
+        }
+      ],
+      "say": {
+        "egy": "وفي سنة ألف سبعمية وأربعة، الإنجليز وحلفائهم احتلوا الجبل... ولحد النهارده لسه تابع لبريطانيا، وإسبانيا لسه بتطالب بيه!"
+      },
+      "caption": {
+        "egy": "وفي سنة 1704 الإنجليز وحلفائهم احتلوا الجبل… ولحد النهارده لسه تابع لبريطانيا، وإسبانيا لسه بتطالب بيه!"
+      },
+      "elements": [
+        {
+          "type": "year",
+          "value": 1704,
+          "in": 0.02
+        },
+        {
+          "type": "highlight",
+          "iso": [
+            "GBR"
+          ],
+          "color": "#5b8cff",
+          "in": 0.06
+        },
+        {
+          "type": "arrow",
+          "from": [
+            -1.5,
+            51.5
+          ],
+          "to": [
+            -5.35,
+            36.3
+          ],
+          "color": "#5b8cff",
+          "in": 0.12,
+          "draw": 0.28,
+          "bend": 0.25,
+          "flag": "gb"
+        },
+        {
+          "type": "pin",
+          "at": [
+            -5.35,
+            36.14
+          ],
+          "text": "جبل طارق",
+          "in": 0.38,
+          "side": "right",
+          "color": "#5b8cff"
+        },
+        {
+          "type": "flags",
+          "codes": [
+            "gb",
+            "es"
+          ],
+          "pos": [
+            290,
+            760
+          ],
+          "in": 0.5,
+          "size": 130
+        },
+        {
+          "type": "tag",
+          "text": "لسه تابع لبريطانيا",
+          "pos": [
+            310,
+            880
+          ],
+          "in": 0.52,
+          "out": 0.76,
+          "color": "#ffd27a"
+        },
+        {
+          "type": "tag",
+          "text": "وإسبانيا بتطالب بيه",
+          "pos": [
+            310,
+            880
+          ],
+          "in": 0.78,
+          "color": "#ffffff"
+        }
+      ]
+    },
+    {
+      "id": "water",
+      "chapter": "بوابة المتوسط",
+      "view": "globe",
+      "hop": {
+        "from": [
+          -13.5,
+          35.8
+        ],
+        "to": [
+          -3.8,
+          36.2
+        ],
+        "width": 11,
+        "tilt": 30
+      },
+      "say": {
+        "egy": "والمضيق ده هو الباب الطبيعي الوحيد بين البحر المتوسط والمحيط الأطلنطي: المية بتدخل من فوق... وبتخرج من تحت!"
+      },
+      "caption": {
+        "egy": "والمضيق ده هو الباب الطبيعي الوحيد بين البحر المتوسط والمحيط الأطلنطي: الميّة بتدخل من فوق… وبتخرج من تحت!"
+      },
+      "elements": [
+        {
+          "type": "label",
+          "at": [
+            -8.4,
+            35.1
+          ],
+          "text": "المحيط الأطلنطي",
+          "in": 0.05,
+          "size": 40
+        },
+        {
+          "type": "label",
+          "at": [
+            -0.6,
+            37.0
+          ],
+          "text": "البحر المتوسط",
+          "in": 0.3,
+          "size": 40
+        },
+        {
+          "type": "route",
+          "path": "atlantic_in",
+          "color": "#3ee08f",
+          "width": 10,
+          "glow": true,
+          "in": 0.5,
+          "draw": 0.2
+        },
+        {
+          "type": "tag",
+          "text": "من فوق: داخلة",
+          "pos": [
+            540,
+            470
+          ],
+          "in": 0.52,
+          "out": 0.74,
+          "color": "#3ee08f"
+        },
+        {
+          "type": "route",
+          "path": "med_out",
+          "color": "#7ee0ff",
+          "width": 10,
+          "dash": true,
+          "in": 0.75,
+          "draw": 0.2,
+          "glow": true
+        },
+        {
+          "type": "tag",
+          "text": "من تحت: خارجة",
+          "pos": [
+            540,
+            470
+          ],
+          "in": 0.76,
+          "color": "#38d6ff"
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "chapter": "مضيق جبل طارق",
+      "view": "map",
+      "camera": [
+        {
+          "t": 0,
+          "center": [
+            -5.45,
+            36.0
+          ],
+          "width": 5.5
+        },
+        {
+          "t": 1,
+          "center": [
+            -5.45,
+            36.0
+          ],
+          "width": 4.6
+        }
+      ],
+      "say": {
+        "egy": "مضيق صغير... بس غيّر تاريخ قارتين! تابعنا عشان حكايات أكتر."
+      },
+      "caption": {
+        "egy": "مضيق صغير… بس غيّر تاريخ قارتين! تابعنا عشان حكايات أكتر."
+      },
+      "elements": [
+        {
+          "type": "highlight",
+          "iso": [
+            "ESP"
+          ],
+          "color": "#f4b860",
+          "in": 0
+        },
+        {
+          "type": "highlight",
+          "iso": [
+            "MAR"
+          ],
+          "color": "#3ee08f",
+          "in": 0
+        },
+        {
+          "type": "route",
+          "path": "strait_narrow",
+          "color": "#38d6ff",
+          "width": 12,
+          "glow": true,
+          "in": 0,
+          "draw": 0.2
+        },
+        {
+          "type": "title",
+          "text": "جبل طارق",
+          "sub": "711 — اليوم",
+          "pos": [
+            540,
+            470
+          ],
+          "in": 0.05
+        },
+        {
+          "type": "follow",
+          "text": "تابعنا",
+          "pos": [
+            540,
+            720
+          ],
+          "in": 0.55
+        }
+      ]
+    }
+  ]
+}

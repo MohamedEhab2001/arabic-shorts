@@ -11,13 +11,15 @@
 |---|---|
 | `engine/characters.js` | الهيكل نفسه: رأس ووش وشعر وأغطية رأس ولبس وإيدين ورجلين، و3 زوايا (`side` جنب، `front` قدام، `back` ضهر)، والحركات (`POSES`)، والأدوات (`PROPS`)، ومولّد الزحمة `crowd()` |
 | `engine/cast.js` | قاموس الشخصيات الجاهزة (`CAST`). كل إدخال اسمه `الدور_الفترة` زي `fellah_1859` أو `speaker_1956` |
-| `engine/sets.js` | الخلفيات (`SETS`): `desert_dawn` + `trench`، `canal_dusk` + `canal_bank` + `ship`، `palace_hall` + `desk`، `rally_night` + `rally_stage` |
+| `engine/sets.js` | الخلفيات (`SETS`): `desert_dawn` + `trench`، `canal_dusk` + `canal_bank` + `ship`، `palace_hall` + `desk`، `rally_night` + `rally_stage`، `strait_crossing` (مضيق جبل طارق الفجر، مراكب بشراع، والجبل على الشط التاني، 711) |
 | `engine/illus.js` | المشاهد المرسومة: `dig`، `opening`، `shares`، `speech`، `stuck`، و`stage` (مشهد عام بيتبني من episode.json). النسخ القديمة بالـstickman موجودة باسم `dig_v1` و`opening_v1` و`speech_v1` |
 | `tools/cast-sheet.js` | يرسم لوحة بكل الشخصيات للمراجعة |
 | `tools/illus-frame.js` | يرسم فريم واحد من أي مشهد من غير متصفح |
 | `tools/preview-scenes.js` | يعمل فيديو صامت سريع لمشاهد مرسومة (للمراجعة قبل الصوت) |
 
 ## الخطوات لكل حلقة جديدة
+
+`python3 shorts.py check episodes/<id>` بيقولك بالظبط أنهي شخصية أو خلفية أو حركة أو أداة ناقصة قبل أي رندر.
 
 1. **اقرا السكريبت مشهد مشهد** واكتب لكل مشهد تاريخي: مين موجود؟ في أنهي سنة وأنهي بلد؟ بيعملوا إيه؟ ماسكين إيه؟ فين (برّا، قصر، مركب، ميدان)؟
 2. **اعمل جدول احتياجات** زي ده:
@@ -31,12 +33,12 @@
 
 3. **دوّر في `engine/cast.js` الأول.** لو فيه نوع قريب استخدمه زي ما هو. الفلتر السهل: `tags` (البلد، العقد، الدور).
 4. **لو ناقص شخصية:** انسخ أقرب إدخال وغيّر اللبس وغطا الراس ولون البشرة والوش. الاختيارات المتاحة:
-   - `head.wear`: `turban` عمة، `taqiyah` طاقية، `tarboosh` طربوش، `top_hat` برنيطة عالية، `bowler`، `pith_helmet` خوذة استعمارية، `cap` كاب، `scarf` طرحة، `milaya` ملاية لف، `none`
+   - `head.wear`: `turban` عمة، `taqiyah` طاقية، `tarboosh` طربوش، `top_hat` برنيطة عالية، `bowler`، `pith_helmet` خوذة استعمارية، `cap` كاب، `helmet` خوذة حديد مخروطية (و`wrap` لون لفة القماش حواليها)، `scarf` طرحة، `milaya` ملاية لف، `none`
    - `outfit.type`: `galabiya`، `milaya`، `dress`، `frock_coat` ردنجوت، `stambouli` استامبولي، `suit` بدلة، `shirt` قميص، `uniform` زي عسكري
    - `face`: `mustache` (`thick` / `handlebar`)، `beard` (`short` / `full`)، `whiskers` سوالف، `glasses`، `lines` تجاعيد
    - `palette` و`options`: ألوان وأغطية راس بديلة عشان نسخ الزحمة متبقاش شبه بعض
    - لو الشخصية للحلقة دي بس، حطها في `"cast"` جوه `episode.json` بدل `cast.js`.
-5. **لو ناقص حركة أو أداة:** ضيفها في `POSES` أو `PROPS` في `engine/characters.js`. الحركة بترجع زوايا المفاصل (0 = لتحت، 90 = لقدام)، والجسم بيلزق في الأرض لوحده.
+5. **لو ناقص حركة أو أداة:** ضيفها في `POSES` أو `PROPS` في `engine/characters.js` (الأدوات الموجودة: فاس، كوريك، مقطف، خريطة، ورق، عصاية، عَلَم، كيس فلوس، ورمح `spear` وسيف `sword` وترس `shield`). الحركة بترجع زوايا المفاصل (0 = لتحت، 90 = لقدام)، والجسم بيلزق في الأرض لوحده.
 6. **المشهد:** لو مشهد بسيط (خلفية + شخصيات + زحمة) اعمله من `episode.json` بالـ`stage` من غير كود:
 
    ```json

@@ -372,7 +372,7 @@
           const span = Math.max(0.3, (el.dur || 0) * dur || 1.3);
           const u = MO ? MO.ease("expo.out", tm.k / span) : easeOut(tm.k / span); // fast start, long gentle landing
           const land = MO && tm.k > span ? 1 + MO.settle(tm.k - span, { amp: 0.06, freq: 3, decay: 6 }) : 1; // small bump when it lands
-          el._n.textContent = fmtDigits(Math.round(lerp(el.from, el.to, u)).toLocaleString("en-US")) + (el.suffix || "");
+          el._n.textContent = (el.prefix || "") + fmtDigits(Math.round(lerp(el.from, el.to, u)).toLocaleString("en-US")) + (el.suffix || "");
           place(el._n, el.pos[0], el.pos[1], pop(tm.k) * land * tm.so, tm.a); break;
         }
         case "stat": case "tag": case "title":
