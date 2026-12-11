@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>render</title>
+<style>
+@font-face { font-family: "Cairo"; src: url("/assets/fonts/Cairo.ttf"); font-weight: 200 1000; }
+@font-face { font-family: "Lalezar"; src: url("/assets/fonts/Lalezar.ttf"); }
+@font-face { font-family: "ReemKufi"; src: url("/assets/fonts/ReemKufi.ttf"); font-weight: 400 700; }
+html, body { margin: 0; padding: 0; background: #000; }
+#stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: "Cairo", "Noto Color Emoji", sans-serif; }
+#stage > * { position: absolute; left: 0; top: 0; }
+#map, #grain { width: 1080px; height: 1920px; }
+#grain { mix-blend-mode: overlay; opacity: .35; }
+#ov, #illus { width: 1080px; height: 1920px; overflow: visible; }
+#ui { width: 1080px; height: 1920px; }
+.abs { position: absolute; transform-origin: 50% 50%; will-change: transform, opacity; }
+.center { transform: translate(-50%, -50%); }
+.card { background: rgba(10, 22, 40, .82); border: 3px solid rgba(255,255,255,.18); border-radius: 34px; padding: 18px 44px 26px; color: #fff; text-align: center; box-shadow: 0 18px 50px rgba(0,0,0,.45); white-space: nowrap; }
+.big { font-family: "Lalezar", "Cairo"; line-height: 1.05; }
+.sub { font-weight: 700; font-size: 40px; opacity: .9; margin-top: 4px; }
+.chapter { top: 150px; left: 540px; font-weight: 800; font-size: 40px; color: #10223b; background: #ffd27a; border-radius: 999px; padding: 6px 34px 10px; box-shadow: 0 8px 24px rgba(0,0,0,.35); white-space: nowrap; }
+.year { left: 540px; top: 290px; font-family: "Lalezar"; font-size: 104px; color: #fff; background: #e94b4b; border-radius: 26px; padding: 4px 40px 0; box-shadow: 0 14px 40px rgba(0,0,0,.45); white-space: nowrap; border: 4px solid rgba(255,255,255,.85); }
+.tag { font-weight: 900; font-size: 54px; color: #10223b; background: #fff; border-radius: 22px; padding: 8px 40px 16px; box-shadow: 0 12px 34px rgba(0,0,0,.4); white-space: nowrap; }
+.cap { left: 540px; top: 1360px; width: 940px; text-align: center; }
+.cap span { display: inline; font-weight: 900; font-size: 60px; line-height: 1.55; color: #fff; background: rgba(6, 14, 28, .78); padding: 4px 22px 10px; border-radius: 18px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.cap span b { color: #ffd27a; font-weight: 900; }
+.flagrow { display: flex; gap: 34px; direction: ltr; }
+.flagrow img, .flagimg { border-radius: 14px; box-shadow: 0 12px 30px rgba(0,0,0,.45); border: 4px solid #fff; display: block; }
+.follow { font-weight: 900; font-size: 64px; color: #fff; background: #e62e2e; border-radius: 999px; padding: 10px 64px 20px; box-shadow: 0 16px 40px rgba(230,46,46,.5); white-space: nowrap; }
+.title { font-family: "Lalezar"; font-size: 150px; color: #fff; text-shadow: 0 10px 40px rgba(0,0,0,.6), 0 0 2px #000; white-space: nowrap; text-align: center; line-height: 1.1; }
+.title .sub { font-family: "Cairo"; font-size: 50px; }
+.pinlabel { font-weight: 900; font-size: 44px; color: #10223b; background: #fff; border-radius: 16px; padding: 2px 22px 10px; box-shadow: 0 8px 22px rgba(0,0,0,.35); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="map" width="1080" height="1920"></canvas>
+  <svg id="ov" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+  <svg id="illus" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+  <canvas id="grain" width="1080" height="1920"></canvas>
+  <div id="ui"></div>
+</div>
+<script src="/node_modules/d3-array/dist/d3-array.min.js"></script>
+<script src="/node_modules/d3-geo/dist/d3-geo.min.js"></script>
+<script src="/engine/paths.js"></script>
+<script src="/engine/illus.js"></script>
+<script src="/engine/engine.js"></script>
+</body>
+</html>

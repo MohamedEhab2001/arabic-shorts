@@ -1,0 +1,55 @@
+# Arabic animated-maps Shorts pipeline
+
+Vertical 1080×1920, 30 fps, ~54 s YouTube Shorts about geography and history. Animated maps,
+flags, icons and illustrated history scenes, voiced by Gemini TTS in Egyptian Arabic or MSA.
+No music: the soundtrack is voice plus a soft whoosh on scene changes (`--no-sfx` gives voice only).
+
+## Run
+
+```bash
+npm install                      # d3-geo; Playwright + Chromium + ffmpeg must already be on the machine
+python3 shorts.py voices         # list the Gemini TTS models your key can use
+python3 shorts.py build episodes/suez                  # both variants -> out/suez/suez_egy.mp4, suez_msa.mp4 (+ .srt)
+python3 shorts.py build episodes/suez --variant egy    # one variant
+python3 shorts.py stills episodes/suez --variant msa --at 2,10,20   # preview PNGs only
+python3 shorts.py build episodes/suez --placeholder    # silent voice, estimated timing, no API calls
+```
+
+The key comes from `GEMINI_API_KEY` (the misspelled `GEMENEI_API_KEY` also works). It is sent only in
+the `x-goog-api-key` header. It never goes in a URL or a log, and it is never written to disk. Set
+`GEMINI_TTS_MODEL` or pass `--model` to change the model (default `gemini-2.5-flash-preview-tts`).
+TTS results are cached in `cache/tts/`, keyed by model, voice, style and text, so a re-render costs
+no API calls.
+
+## How it works
+
+1. `episodes/<id>/episode.json`: the scenes. Each scene has the narration (`say`) for each variant,
+   on-screen captions (`caption`, with numbers written as digits), a `camera` path and timed `elements`.
+2. Gemini TTS voices each scene separately, so the visuals stay in sync. Silence is trimmed, and if
+   the total runs past `target_seconds`, the voice is sped up (at most ×1.18) to fit.
+3. Scene lengths follow the audio. Element times are *fractions of their scene* (`in`, `out`, `draw`),
+   so one visual spec fits both voices.
+4. `engine/render.html` draws any frame at time `t` (map on canvas, overlays in SVG/HTML).
+   `engine/capture.js` screenshots every frame with Playwright and pipes them to ffmpeg.
+5. The voice and transition whooshes are mixed, normalised to −14 LUFS and muxed. An SRT file is written too.
+
+## Element types
+
+| type | key fields |
+|---|---|
+| `highlight` | `iso` (ISO-A3 list), `color` |
+| `route` | `path` (name in `engine/paths.js` or episode `paths`), `color`, `width`, `dash`, `glow`, `ship`, `draw` |
+| `arrow` | `from`, `to` [lon,lat], `bend`, `flag`, `retreat` |
+| `pin` / `label` | `at` [lon,lat], `text`, `side` / `size`, `rotate` |
+| `year`, `tag`, `stat`, `counter`, `title`, `follow` | text cards; `pos` [x,y] |
+| `flags` | `codes` (files in `assets/flags/`, from lipis/flag-icons) |
+| `pie` | `value`, `flag`, `to_flag`, `transfer` |
+| `illus` | `name`: `dig`, `opening`, `speech`, `stuck` (in `engine/illus.js`; add more there) |
+
+Camera keyframes: `{"t": 0..1, "center": [lon, lat], "width": degrees of longitude visible}`.
+Keep content between y≈220 and y≈1250. Captions sit at y≈1360, and the Shorts UI covers the bottom
+and the right edge.
+
+## Assets and licences
+- Map data: Natural Earth (public domain). Fonts: Cairo, Lalezar, Reem Kufi (SIL OFL).
+- Flags: lipis/flag-icons (MIT). Ship icon: Noto Color Emoji (OFL).

@@ -1,0 +1,67 @@
+// Usage: node engine/capture.js <timeline.json> <out.mp4> [--fps 30] [--stills 1.5,10,20 --stills-dir dir]
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
+const { spawn } = require("child_process");
+const { chromium } = require("playwright");
+
+const ROOT = path.resolve(__dirname, "..");
+const args = process.argv.slice(2);
+const opt = (name, def) => { const i = args.indexOf("--" + name); return i >= 0 ? args[i + 1] : def; };
+const [tlPath, outPath] = args;
+const fps = +opt("fps", 30);
+const stills = opt("stills", null);
+const stillsDir = opt("stills-dir", path.dirname(outPath || "."));
+
+const MIME = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".geojson": "application/json", ".ttf": "font/ttf", ".svg": "image/svg+xml", ".png": "image/png" };
+function serve() {
+  return new Promise((res) => {
+    const srv = http.createServer((req, rsp) => {
+      const p = path.normalize(decodeURIComponent(req.url.split("?")[0])).replace(/^(\.\.[/\\])+/, "");
+      const fp = path.join(ROOT, p);
+      if (!fp.startsWith(ROOT) || !fs.existsSync(fp) || fs.statSync(fp).isDirectory()) { rsp.writeHead(404); return rsp.end(); }
+      rsp.writeHead(200, { "Content-Type": MIME[path.extname(fp)] || "application/octet-stream" });
+      fs.createReadStream(fp).pipe(rsp);
+    });
+    srv.listen(0, "127.0.0.1", () => res(srv));
+  });
+}
+
+(async () => {
+  const tl = JSON.parse(fs.readFileSync(tlPath, "utf8"));
+  const srv = await serve();
+  const port = srv.address().port;
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
+  page.on("pageerror", (e) => console.error("[page error]", e.message));
+  page.on("console", (m) => { if (m.type() === "error") console.error("[console]", m.text()); });
+  await page.goto(`http://127.0.0.1:${port}/engine/render.html`);
+  await page.evaluate((t) => window.loadTimeline(t), tl);
+  const stage = await page.$("#stage");
+
+  if (stills) {
+    fs.mkdirSync(stillsDir, { recursive: true });
+    for (const s of stills.split(",").map(Number)) {
+      await page.evaluate((t) => window.renderAt(t), s);
+      const f = path.join(stillsDir, `still_${s.toFixed(2)}.png`);
+      await page.screenshot({ path: f, clip: { x: 0, y: 0, width: 1080, height: 1920 } });
+      console.log("still", f);
+    }
+  } else {
+    const total = Math.ceil(tl.duration * fps);
+    const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(fps), "-c:v", "mjpeg", "-i", "-",
+      "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-r", String(fps), outPath], { stdio: ["pipe", "inherit", "inherit"] });
+    const t0 = Date.now();
+    for (let i = 0; i < total; i++) {
+      await page.evaluate((t) => window.renderAt(t), i / fps);
+      const buf = await page.screenshot({ type: "jpeg", quality: 93, clip: { x: 0, y: 0, width: 1080, height: 1920 } });
+      if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once("drain", r));
+      if (i % 150 === 0) console.log(`frame ${i}/${total} (${((Date.now() - t0) / 1000).toFixed(0)}s)`);
+    }
+    ff.stdin.end();
+    await new Promise((r) => ff.on("close", r));
+    console.log("wrote", outPath);
+  }
+  await browser.close();
+  srv.close();
+})().catch((e) => { console.error(e); process.exit(1); });
