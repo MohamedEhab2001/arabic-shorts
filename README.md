@@ -7,7 +7,7 @@ No music: the soundtrack is voice plus a soft whoosh on scene changes (`--no-sfx
 ## Run
 
 ```bash
-npm install                      # d3-geo; Playwright + Chromium + ffmpeg must already be on the machine
+npm install                      # d3-geo, three; Playwright + Chromium + ffmpeg must already be on the machine
 python3 shorts.py voices         # list the Gemini TTS models your key can use
 python3 shorts.py build episodes/suez                  # both variants -> out/suez/suez_egy.mp4, suez_msa.mp4 (+ .srt)
 python3 shorts.py build episodes/suez --variant egy    # one variant
@@ -32,7 +32,8 @@ no API calls.
    so one visual spec fits both voices.
 4. `engine/render.html` draws any frame at time `t` (map on canvas, overlays in SVG/HTML).
    `engine/capture.js` screenshots every frame with Playwright and pipes them to ffmpeg.
-5. The voice and transition whooshes are mixed, normalised to −14 LUFS and muxed. An SRT file is written too.
+5. The voice and transition whooshes are mixed, normalised to −14 LUFS and muxed. An SRT file and a
+   `.description.txt` (title + data credits for the YouTube description) are written too.
 
 ## Element types
 
@@ -48,11 +49,16 @@ no API calls.
 | `illus` | `name`: `dig`, `opening`, `shares`, `speech`, `stuck`, or `stage` (built from the element's `set`, `actors`, `crowd`). Old stick-figure versions: `dig_v1`, `opening_v1`, `speech_v1`. See [docs/CHARACTERS.md](docs/CHARACTERS.md) |
 
 Camera keyframes: `{"t": 0..1, "center": [lon, lat], "width": degrees of longitude visible}`.
+
+3D globe scenes: add `"view": "globe"` and a `fly_to`, `hop` or `orbit` camera to draw the scene on a 3D Earth
+with real relief (the Suez hook does this). See [docs/GLOBE.md](docs/GLOBE.md).
 Keep content between y≈220 and y≈1250. Captions sit at y≈1360, and the Shorts UI covers the bottom
 and the right edge.
 
 ## Assets and licences
-- Map data: Natural Earth (public domain). Fonts: Cairo, Lalezar, Reem Kufi (SIL OFL).
+- Map data: Natural Earth (public domain). Terrain for the 3D globe: Terrain Tiles on AWS (credits required, see
+  [assets/terrain/ATTRIBUTION.md](assets/terrain/ATTRIBUTION.md); `shorts.py build` writes them into a
+  `.description.txt` next to each video). Three.js (MIT). Fonts: Cairo, Lalezar, Reem Kufi (SIL OFL).
 - Flags: lipis/flag-icons (MIT). Ship icon: Noto Color Emoji (OFL).
 - Characters, props and scene sets (`engine/characters.js`, `cast.js`, `sets.js`): drawn in code in this repo, no third-party artwork.
 

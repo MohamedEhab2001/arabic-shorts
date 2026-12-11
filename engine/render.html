@@ -10,7 +10,8 @@
 html, body { margin: 0; padding: 0; background: #000; }
 #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: "Cairo", "Noto Color Emoji", sans-serif; }
 #stage > * { position: absolute; left: 0; top: 0; }
-#map, #grain { width: 1080px; height: 1920px; }
+#map, #grain, #globe, #gov { width: 1080px; height: 1920px; }
+#globe, #gov { display: none; }
 #grain { mix-blend-mode: overlay; opacity: .35; }
 #ov, #illus { width: 1080px; height: 1920px; overflow: visible; }
 #ui { width: 1080px; height: 1920px; }
@@ -36,6 +37,8 @@ html, body { margin: 0; padding: 0; background: #000; }
 <body>
 <div id="stage">
   <canvas id="map" width="1080" height="1920"></canvas>
+  <canvas id="globe" width="1080" height="1920"></canvas>
+  <canvas id="gov" width="1080" height="1920"></canvas>
   <svg id="ov" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
   <svg id="illus" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
   <canvas id="grain" width="1080" height="1920"></canvas>
@@ -43,6 +46,12 @@ html, body { margin: 0; padding: 0; background: #000; }
 </div>
 <script src="/node_modules/d3-array/dist/d3-array.min.js"></script>
 <script src="/node_modules/d3-geo/dist/d3-geo.min.js"></script>
+<script>window.THREE_READY = new Promise((res, rej) => { window.__three = { res, rej }; }); window.THREE_READY.catch(() => {});</script>
+<script type="module">
+  // Three.js for the 3D globe scenes ("view": "globe"); only needed when a timeline has one
+  import("/node_modules/three/build/three.module.min.js").then((m) => { window.THREE = m; window.__three.res(m); }, (e) => window.__three.rej(e));
+</script>
+<script src="/engine/globe3d.js"></script>
 <script src="/engine/paths.js"></script>
 <script src="/engine/motion.js"></script>
 <script src="/engine/voice.js"></script>

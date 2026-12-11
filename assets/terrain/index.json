@@ -1,0 +1,41 @@
+{
+ "textures": {
+  "global": {
+   "file": "global.jpg",
+   "bounds": null,
+   "zoom": 4,
+   "size": [
+    4096,
+    2048
+   ]
+  },
+  "egypt": {
+   "file": "egypt.jpg",
+   "bounds": {
+    "lon0": 18.0,
+    "lon1": 44.0,
+    "lat0": 16.0,
+    "lat1": 38.0
+   },
+   "zoom": 7,
+   "size": [
+    2048,
+    2048
+   ]
+  },
+  "suez": {
+   "file": "suez.jpg",
+   "bounds": {
+    "lon0": 30.6,
+    "lon1": 34.2,
+    "lat0": 28.6,
+    "lat1": 32.2
+   },
+   "zoom": 10,
+   "size": [
+    2048,
+    2048
+   ]
+  }
+ }
+}

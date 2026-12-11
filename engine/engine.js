@@ -87,6 +87,58 @@
     return d3.geoMercator().scale(scale).center(cam.center).translate([W / 2 + d.x, MAP_CY + d.y]).precision(1);
   }
 
+  // ---------- 3D globe scenes ("view": "globe") ----------
+  // A globe scene's camera is "fly_to" (from space down to a place), "hop" (from one place to another over the curve of
+  // the Earth), "orbit" (circle a place, tilted) or its own "camera" keys with tilt/heading; see engine/globe3d.js. Pins, labels, arrows and routes use the same [lon, lat] as on the flat map; highlights are drawn
+  // on a 2D canvas (#gov) over the globe. Cutting between a globe scene and a map scene crossfades for GLOBE_FADE seconds.
+  const G3 = window.GLOBE3D, GLOBE_FADE = 0.5;
+  let globe = null;
+  const isGlobe = (sc) => sc && sc.view === "globe";
+  function globeState(sc, p) { return sc._gcam(p); }
+  function globeProjector(state) {
+    const b = G3.basis(state);
+    const f = (ll) => G3.project(b, ll[0], ll[1]) || [-9999, -9999];
+    f.visible = (ll) => !!G3.project(b, ll[0], ll[1]);
+    f.globe = true;
+    return f;
+  }
+  function drawGlobe(state, highlights, alpha) {
+    const gc = $("globe"), gv = $("gov");
+    gc.style.display = gv.style.display = alpha > 0 ? "block" : "none";
+    if (alpha <= 0) return;
+    gc.style.opacity = gv.style.opacity = alpha;
+    globe.render(state);
+    const g = gv.getContext("2d");
+    g.clearRect(0, 0, W, H);
+    const hs = highlights.filter((h) => h.a > 0);
+    if (!hs.length) return;
+    const path = d3.geoPath(G3.d3Projection(d3, state), g);
+    for (const h of hs) {
+      // a light tint so the relief still shows through, and a strong outline
+      g.save(); g.globalAlpha = h.a * 0.4;
+      g.beginPath(); for (const f of world50.features) if (h.iso.includes(f.properties.iso)) path(f);
+      g.fillStyle = h.color; g.fill();
+      g.globalAlpha = h.a; g.strokeStyle = h.color; g.lineWidth = 5; g.lineJoin = "round"; g.stroke();
+      g.restore();
+    }
+  }
+  async function loadGlobe(tl) {
+    if (!tl.scenes.some(isGlobe)) return;
+    if (!G3) throw new Error("engine/globe3d.js did not load");
+    const THREE = await Promise.race([window.THREE_READY, new Promise((_, rej) => setTimeout(() => rej(new Error("three.js did not load (run npm install)")), 20000))]);
+    const index = (await fetch("/assets/terrain/index.json").then((r) => r.json())).textures;
+    const names = tl.terrain || Object.keys(index);
+    const textures = await Promise.all(names.filter((n) => index[n]).map(async (n) => {
+      const img = new Image(); img.src = `/assets/terrain/${index[n].file}`; await img.decode();
+      return { name: n, bounds: index[n].bounds, texture: new THREE.Texture(img) };
+    }));
+    globe = G3.create({ THREE, canvas: $("globe"), textures });
+    for (const sc of tl.scenes) if (isGlobe(sc)) {
+      sc.camera = G3.sceneKeys(sc); // fly_to / hop / orbit become keys; they also give the next map scene its starting point
+      sc._gcam = G3.keysToCamera(sc.camera);
+    }
+  }
+
   // ---------- map drawing ----------
   let grainDone = false;
   function drawGrain() {
@@ -223,7 +275,9 @@
   }
 
   function drawRoute(el, tm, proj) {
-    const pts = (el._geo || (el._geo = catmull(PATHS[el.path] || [], 10))).map((p) => proj(p));
+    let geo = el._geo || (el._geo = catmull(PATHS[el.path] || [], 10));
+    if (proj.globe) geo = geo.filter((p) => proj.visible(p)); // the far side of the globe
+    const pts = geo.map((p) => proj(p));
     const drawSecs = Math.max(0.01, (el.draw || 0.3) * tm.dur);
     const frac = el.draw <= 0.011 ? 1 : easeInOut(tm.k / drawSecs);
     const cut = polyCut(pts, frac);
@@ -297,7 +351,8 @@
     const si = sceneIndex(t), sc = TL.scenes[si];
     const tl = t - sc.start, dur = sc.end - sc.start, p = clamp(tl / dur);
     const cam = cameraFor(si, p, tl);
-    const proj = projectionFor(cam, t);
+    const gState = isGlobe(sc) && globe ? globeState(sc, p) : null;
+    const proj = gState ? globeProjector(gState) : projectionFor(cam, t);
     ov.innerHTML = ""; illusSvg.innerHTML = "";
     for (const s of TL.scenes) for (const el of s.elements) if (el._n) el._n.style.display = "none";
 
@@ -355,7 +410,15 @@
       }
     }
     const opaqueIllus = illusLayers.some(({ tm }) => tm.a >= 0.999);
-    if (!opaqueIllus) drawMap(proj, highlights);
+    if (globe) {
+      // globe scene: globe on top of the map; it fades in over a map scene before it and out over a map scene after it
+      const prev = TL.scenes[si - 1];
+      let gAlpha = 0, gs = gState, gh = highlights;
+      if (gState) gAlpha = prev && !isGlobe(prev) ? easeInOut(tl / GLOBE_FADE) : 1;
+      else if (isGlobe(prev) && tl < GLOBE_FADE) { gAlpha = 1 - easeInOut(tl / GLOBE_FADE); gs = globeState(prev, 1); gh = []; }
+      if (gAlpha < 1 && !opaqueIllus) drawMap(gState ? projectionFor(cameraFor(si, p, 0), t) : proj, gState ? [] : highlights); // under a fading-in globe the map holds still
+      drawGlobe(gs, gh, opaqueIllus ? 0 : gAlpha);
+    } else if (!opaqueIllus) drawMap(proj, highlights);
 
     // illustrations sit above map + overlay, below UI
     let illusAlpha = 0;
@@ -392,6 +455,7 @@
     if (window.CAST && tl.cast) Object.assign(window.CAST, tl.cast); // episode-specific characters
     const [w, w110, dtl] = await Promise.all(["countries50", "countries110", "egypt10"].map((n) => fetch(`/assets/geo/${n}.geojson`).then((r) => r.json())));
     world = world50 = w; world110 = w110; detail = dtl; detailIsos = new Set(detail.features.map((f) => f.properties.iso));
+    await loadGlobe(tl);
     build();
     drawGrain();
     await document.fonts.load('60px "Cairo"'); await document.fonts.load('60px "Lalezar"'); await document.fonts.load('40px "Noto Color Emoji"');

@@ -17,7 +17,7 @@ const stillsDir = opt("stills-dir", path.dirname(outPath || "."));
 const voicePath = opt("voice", null);
 const blurN = Math.max(1, Math.round(+opt("motion-blur", 1)));
 
-const MIME = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".geojson": "application/json", ".ttf": "font/ttf", ".svg": "image/svg+xml", ".png": "image/png" };
+const MIME = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".geojson": "application/json", ".ttf": "font/ttf", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".mjs": "text/javascript" };
 function serve() {
   return new Promise((res) => {
     const srv = http.createServer((req, rsp) => {
@@ -40,7 +40,9 @@ function serve() {
   }
   const srv = await serve();
   const port = srv.address().port;
-  const browser = await chromium.launch();
+  // 3D globe scenes need WebGL; headless Chromium on a server without a GPU gets it from SwiftShader (software, slower)
+  const hasGlobe = (tl.scenes || []).some((s) => s.view === "globe");
+  const browser = await chromium.launch(hasGlobe ? { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] } : {});
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   page.on("pageerror", (e) => console.error("[page error]", e.message));
   page.on("console", (m) => { if (m.type() === "error") console.error("[console]", m.text()); });

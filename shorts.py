@@ -238,6 +238,9 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
         scenes.append(s); cursor = end
 
     timeline = {"duration": round(cursor, 3), "digits": ep.get("digits", "western"), "paths": ep.get("paths", {}), "cast": ep.get("cast", {}), "scenes": scenes}
+    if uses_globe(ep):  # 3D globe scenes: build any relief texture the episode lists that is not there yet
+        sys.path.insert(0, str(ROOT / "tools")); import terrain
+        timeline["terrain"] = terrain.ensure(ep)
     tl_path = work / "timeline.json"; tl_path.write_text(json.dumps(timeline, ensure_ascii=False, indent=1))
     print(f"  [{variant}] duration {cursor:.2f}s")
 
@@ -272,7 +275,23 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
     with open(final.with_suffix(".srt"), "w") as f:
         for i, (a, b, c) in enumerate(srt, 1):
             f.write(f"{i}\n{srt_time(a)} --> {srt_time(b)}\n{c}\n\n")
-    print(f"  wrote {final}")
+    final.with_suffix(".description.txt").write_text(description(ep))
+    print(f"  wrote {final} (+ .srt, .description.txt)")
+
+
+def uses_globe(ep):
+    return any(sc.get("view") == "globe" for sc in ep["scenes"])
+
+
+def description(ep):
+    """YouTube description: the episode's own text, then the data credits the maps need (Natural Earth always; the
+    terrain sources whenever the video has a 3D globe scene). Paste it whole into the video's description."""
+    parts = [ep.get("description") or ep.get("title", "")]
+    credits = ["Map data: Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com."]
+    if uses_globe(ep):
+        credits.append((ROOT / "assets" / "terrain" / "CREDITS.txt").read_text().strip())
+    parts.append("Credits:\n" + "\n".join(credits))
+    return "\n\n".join(p for p in parts if p) + "\n"
 
 
 def main():
