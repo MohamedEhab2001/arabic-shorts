@@ -337,7 +337,7 @@
     const cam = camera(p, t, [{ p: 0, x: 0, y: 40, z: 1.0 }, { p: 1, x: 0, y: -60, z: 1.14, ease: "power1.inOut" }], 0.8);
     let s = dofDefs() + layer(SE().rally_night(t, p), 0.25, cam);
     let st = SE().rally_stage(t, p, { y: 1060 }) + SE().rally_stage(t, p, { y: 1060, part: "waves" });
-    st += CH().figure(castVar("speaker_1956", 1), { x: 540, y: 1080, scale: 1.02, view: "front", pose: "speech", t, seed: 5, lipsync: el.lipsync !== false });
+    st += CH().figure(castVar("speaker_1956", 1), { x: 540, y: 1080, scale: 1.02, view: "front", pose: "speech", t, seed: 5, lipsync: el.lipsync === true }); // general talking motion by default; "lipsync": true follows the voice
     st += SE().rally_stage(t, p, { y: 1060, part: "podium" });
     s += layer(st, 0.8, cam);
     const r = rng(1956);

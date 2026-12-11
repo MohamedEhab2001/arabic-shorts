@@ -27,7 +27,7 @@ On by default for every figure:
 ## Lip sync
 A figure with `lipsync: true` opens its mouth with the voice's loudness; the mouth is wider on hiss/"ee" sounds and rounder on vowels.
 `shorts.py` writes the voice track and passes it to `capture.js --voice`, which analyses it (`engine/voice.js`) and puts the result in the
-timeline. The 1956 speaker uses it by default (`"lipsync": false` on the illus element turns it off). With `--placeholder` there is no voice,
+timeline. The 1956 speaker uses a general talking motion by default, because the voice is the narrator's, not his (`"lipsync": true` on the illus element makes him follow the voice). Use lip sync for a character only when the voice is that character's own line. With `--placeholder` there is no voice,
 so mouths fall back to the old talking motion.
 
 ## Depth (illustrated scenes)
