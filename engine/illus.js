@@ -222,11 +222,55 @@
     return list.slice().sort((a, b) => a.y - b.y).map((o) => CH().figure(o.id ? castVar(o.id, o.seed || 0) : o.spec, Object.assign({ t }, o))).join("");
   }
 
+  // ---- depth: a camera that moves layers at different speeds (parallax) ----
+  // cam = {x, y, z, r}: pan in px (at the main layer), zoom, roll in degrees. A layer's depth d: 0 = infinitely far
+  // (does not move), 1 = the main action plane, >1 = foreground (moves faster than the action, drawn soft).
+  const MO = () => root.MOTION;
+  const CY = 1000;
+  function layer(svg, d, cam, o = {}) {
+    const z = Math.pow(cam.z || 1, d) * (o.overscan || (d < 1 ? 1 + 0.05 * (1 - d) : 1));
+    const tx = -(cam.x || 0) * d, ty = -(cam.y || 0) * d;
+    const blur = o.blur ? ` filter="url(#dof${o.blur})"` : "";
+    return `<g transform="translate(540 ${CY}) rotate(${f((cam.r || 0) * d)}) scale(${z.toFixed(4)}) translate(${f(-540 + tx)} ${f(-CY + ty)})"${blur}>${svg}</g>`;
+  }
+  const dofDefs = () => `<defs>${[3, 6, 10].map((b) => `<filter id="dof${b}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${b}"/></filter>`).join("")}</defs>`;
+  // camera from keyframes over the scene's progress p, plus a light hand-held drift
+  function camera(p, t, ks, driftAmt = 1) {
+    const M = MO();
+    const v = M ? M.keys(p, ks.map((k) => ({ t: k.p, v: [k.x || 0, k.y || 0, k.z || 1], ease: k.ease || "sine.inOut" }))) : [0, 0, 1];
+    const d = M ? M.drift(t, driftAmt) : { x: 0, y: 0, r: 0 };
+    return { x: v[0] + d.x, y: v[1] + d.y, z: v[2], r: d.r };
+  }
+  // a walk that cruises at constant speed and stops with a short slow-down; returns {x, vel, since, stopVel, walking}
+  function walkTo(t, x0, x1, tStart, speed) {
+    const dist = Math.abs(x1 - x0), sgn = Math.sign(x1 - x0) || 1, dec = 0.35; // seconds of slow-down
+    const cruise = Math.max(0, dist - speed * dec / 2) / speed, tEnd = tStart + cruise + dec;
+    const pos = (tt) => {
+      const u = tt - tStart;
+      if (u <= 0) return 0;
+      if (u <= cruise) return speed * u;
+      if (u <= cruise + dec) { const k = (u - cruise) / dec; return speed * cruise + speed * dec * (k - k * k / 2); }
+      return dist;
+    };
+    const x = x0 + sgn * pos(t), vel = sgn * (pos(t) - pos(t - 1 / 60)) * 60;
+    const walking = t > tStart && t < tEnd - 0.05;
+    return { x, vel: t < tEnd ? vel : 0, walking, since: t >= tEnd ? t - tEnd : null, stopVel: sgn * speed,
+      from: walking ? null : { pose: "walk", t: tEnd - 0.05, blend: (t - tEnd + 0.05) / 0.35 } }; // ease out of the stride into the next pose
+  }
+  // foreground pieces drawn soft (depth of field)
+  function fgRocks() { // sand mounds and stones close to the lens, in the bottom corners
+    let s = `<path d="M-120,1920 L-120,1690 Q60,1600 250,1700 Q330,1750 360,1920Z" fill="#c48a4e"/><path d="M-120,1730 Q70,1650 230,1730" stroke="#e2b071" stroke-width="10" fill="none"/>`;
+    s += `<path d="M1200,1920 L1200,1640 Q1020,1580 860,1720 Q800,1790 790,1920Z" fill="#b97f46"/><path d="M1200,1680 Q1040,1620 900,1730" stroke="#dba86a" stroke-width="10" fill="none"/>`;
+    for (const [x, y, rr, c] of [[120, 1760, 46, "#8a5a2e"], [210, 1800, 30, "#9c6838"], [950, 1745, 52, "#7d5028"], [870, 1810, 28, "#946233"]]) s += `<ellipse cx="${x}" cy="${y}" rx="${rr}" ry="${rr * 0.62}" fill="${c}"/>`;
+    return s;
+  }
+
   // ---- 1859: digging the canal ----
   function dig2(p, t) {
     const H = 640, r = rng(42);
-    let s = SE().desert_dawn(t, p, { horizon: H }) + SE().trench(t, p, { horizon: H });
-    s += `<g transform="translate(540 1100) scale(${f(1 + 0.05 * p)}) translate(-540 -1100)">`;
+    const cam = camera(p, t, [{ p: 0, x: -40, y: 10, z: 1.0 }, { p: 1, x: 50, y: -20, z: 1.1 }]);
+    let s = dofDefs() + layer(SE().desert_dawn(t, p, { horizon: H }), 0.3, cam);
+    let main = SE().trench(t, p, { horizon: H });
     const list = [];
     for (let i = 0; i < 44; i++) {
       const y = H + 30 + Math.pow(r(), 1.1) * 600, k = (y - H) / (1920 - H), sc = 0.06 + 1.35 * k;
@@ -237,26 +281,37 @@
         pose: carry ? "carry_head" : "dig", phase: r(), speed: 0.85 + r() * 0.3,
         prop: carry ? { name: "basket", hand: "head" } : { name: "hoe" } });
     }
-    list.push({ id: "engineer_europe_1859", x: 900, y: 1290, scale: 0.92, flip: -1, pose: "point", prop: { name: "plans", hand: "B" }, seed: 1 });
+    // the engineer walks in from the right, stops (coat and tassel swing on), then points
+    const w = walkTo(t, 1180, 900, 0.2, 150);
+    list.push({ id: "engineer_europe_1859", x: w.x, y: 1290, scale: 0.92, flip: -1, pose: w.walking ? "walk" : "point", from: w.from, vel: w.vel, since: w.since, stopVel: w.stopVel, prop: { name: "plans", hand: "B" }, seed: 1 });
     list.push({ id: "foreman_1859", x: 170, y: 1280, scale: 0.86, flip: 1, pose: "idle", prop: { name: "stick", hand: "F" }, seed: 2 });
-    s += people(list, t) + `</g>`;
-    for (let i = 0; i < 40; i++) { const x = (r() * 1080 + t * (20 + r() * 30)) % 1080, y = 860 + r() * 500 - (t * 15 * r()) % 200; s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(2 + r() * 5)}" fill="#fff3d9" opacity="${f(0.2 + 0.3 * r())}"/>`; }
+    main += people(list, t);
+    s += layer(main, 1, cam);
+    let dust = "";
+    for (let i = 0; i < 40; i++) { const x = (r() * 1080 + t * (20 + r() * 30)) % 1080, y = 860 + r() * 500 - (t * 15 * r()) % 200; dust += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(2 + r() * 5)}" fill="#fff3d9" opacity="${f(0.2 + 0.3 * r())}"/>`; }
+    s += layer(dust, 1.25, cam) + layer(fgRocks(), 1.7, cam, { blur: 6 });
     return s;
   }
 
   // ---- 1869: opening ceremony ----
   function opening2(p, t) {
     const r = rng(1869);
-    let s = SE().canal_dusk(t, p, { horizon: 720, waterEnd: 1130 });
-    s += SE().ship(150 + t * 70, 930, 0.48, t, "#2d2230") + SE().ship(980 - t * 55, 1045, 0.6, t + 1, "#1d2a3a");
-    s += SE().canal_bank(t, p, { y: 1120 });
+    const cam = camera(p, t, [{ p: 0, x: 30, y: 30, z: 1.0 }, { p: 1, x: -40, y: -10, z: 1.09 }]);
+    let s = dofDefs() + layer(SE().canal_dusk(t, p, { horizon: 720, waterEnd: 1130 }), 0.35, cam);
+    s += layer(SE().ship(150 + t * 70, 930, 0.48, t, "#2d2230"), 0.55, cam) + layer(SE().ship(980 - t * 55, 1045, 0.6, t + 1, "#1d2a3a"), 0.7, cam);
+    let bank = SE().canal_bank(t, p, { y: 1120 });
     const ids = ["effendi_1869", "fellah_1859", "dignitary_europe_1869", "fellaha_1859", "sailor_1869", "man_galabiya_1956", "woman_milaya_1956"];
     const poses = ["cheer", "wave", "clap", "fist_pump", "stand"];
     const list = [];
     [[1250, 0.42, 11], [1330, 0.5, 10], [1420, 0.58, 9]].forEach(([y, sc, n], row) => {
       for (let i = 0; i < n; i++) list.push({ id: ids[Math.floor(r() * ids.length)], seed: row * 20 + i, x: (i + 0.5) * 1080 / n + (r() - 0.5) * 40, y: y + r() * 14, scale: sc * (0.92 + r() * 0.14), view: "back", pose: poses[Math.floor(r() * poses.length)], phase: r() * 6 });
     });
-    return s + people(list, t);
+    s += layer(bank + people(list, t), 1, cam);
+    // soft bunting string close to the lens
+    let fg = `<path d="M-60,250 Q540,420 1140,230" stroke="#3a2a20" stroke-width="6" fill="none"/>`;
+    const bc = ["#e94b4b", "#ffd27a", "#3ee08f", "#5b8cff"];
+    for (let i = 0; i < 12; i++) { const x = -20 + i * 100, y = 250 + 170 * Math.sin(Math.PI * (x + 60) / 1200) - 10; fg += `<path d="M${x},${f(y)} l54,0 l-27,${f(70 + 8 * Math.sin(t * 4 + i))}z" fill="${bc[i % 4]}"/>`; }
+    return s + layer(fg, 1.6, cam, { blur: 6 });
   }
 
   // ---- 1875: Egypt's canal shares sold to Britain ----
@@ -276,18 +331,23 @@
   }
 
   // ---- 1956: nationalisation speech ----
-  function speech2(p, t) {
-    let s = SE().rally_night(t, p) + SE().rally_stage(t, p, { y: 1060 }) + SE().rally_stage(t, p, { y: 1060, part: "waves" });
-    s += CH().figure(castVar("speaker_1956", 1), { x: 540, y: 1080, scale: 1.02, view: "front", pose: "speech", t, seed: 5 });
-    s += SE().rally_stage(t, p, { y: 1060, part: "podium" });
+  function speech2(p, t, el) {
+    el = el || {};
+    // slow push in toward the speaker; the crowd (closer) slides more than the stage, the city barely moves
+    const cam = camera(p, t, [{ p: 0, x: 0, y: 40, z: 1.0 }, { p: 1, x: 0, y: -60, z: 1.14, ease: "power1.inOut" }], 0.8);
+    let s = dofDefs() + layer(SE().rally_night(t, p), 0.25, cam);
+    let st = SE().rally_stage(t, p, { y: 1060 }) + SE().rally_stage(t, p, { y: 1060, part: "waves" });
+    st += CH().figure(castVar("speaker_1956", 1), { x: 540, y: 1080, scale: 1.02, view: "front", pose: "speech", t, seed: 5, lipsync: el.lipsync !== false });
+    st += SE().rally_stage(t, p, { y: 1060, part: "podium" });
+    s += layer(st, 0.8, cam);
     const r = rng(1956);
     const ids = ["man_suit_1956", "man_galabiya_1956", "student_1956", "woman_dress_1956", "woman_milaya_1956", "man_galabiya_1956"];
     const poses = ["cheer", "fist_pump", "wave", "clap", "cheer"];
-    const list = [];
     [[1370, 0.7, 9], [1480, 0.86, 8], [1610, 1.02, 7]].forEach(([y, sc, n], row) => {
+      const list = [];
       for (let i = 0; i < n; i++) list.push({ id: ids[Math.floor(r() * ids.length)], seed: 100 + row * 20 + i, x: (i + 0.5) * 1080 / n + (r() - 0.5) * 50 + (row % 2) * 30, y: y + r() * 16, scale: sc * (0.92 + r() * 0.14), view: "back", pose: poses[Math.floor(r() * poses.length)], phase: r() * 6 });
+      s += layer(people(list, t), 0.95 + row * 0.12, cam);
     });
-    s += people(list, t);
     s += `<defs><linearGradient id="sp_fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1733" stop-opacity="0"/><stop offset="1" stop-color="#0b1733" stop-opacity=".55"/></linearGradient></defs><rect y="1050" width="1080" height="870" fill="url(#sp_fade)"/>`;
     return s;
   }
@@ -299,19 +359,32 @@
   //  "crowd":{"cast":["man_suit_1956"],"rows":[[1330,0.7,9]],"view":"back","poses":["cheer"],"seed":3}}
   function stage(p, t, el) {
     el = el || {};
+    // optional: "camera":[{"p":0,"x":0,"y":0,"z":1},{"p":1,"z":1.1,"ease":"sine.inOut"}], "depth":{"set":0.35,"front":1.5}
+    const cam = el.camera ? camera(p, t, el.camera, el.drift == null ? 1 : el.drift) : { x: 0, y: 0, z: 1, r: 0 };
+    const dp = Object.assign({ set: 0.35, actors: 1, front: 1.5 }, el.depth || {});
     const setFn = SE()[el.set || "desert_dawn"];
-    let s = setFn ? setFn(t, p, el.set_opts || {}) : `<rect width="1080" height="1920" fill="${el.bg || "#f3ead8"}"/>`;
+    let s = dofDefs() + layer(setFn ? setFn(t, p, el.set_opts || {}) : `<rect width="1080" height="1920" fill="${el.bg || "#f3ead8"}"/>`, el.camera ? dp.set : 1, cam);
+    const span = p > 0 ? t / p : 1; // seconds the illustration lasts
     const list = (el.actors || []).map((a, i) => {
-      let x = a.x || 540, y = a.y || 1250;
-      if (a.move) { const u = ez((p - (a.move.from_p || 0)) / Math.max(0.01, (a.move.to_p || 1) - (a.move.from_p || 0))); x += (a.move.to[0] - x) * u; y += (a.move.to[1] - y) * u; }
-      return Object.assign({}, a, { id: a.cast, seed: a.seed || i + 1, x, y });
+      let x = a.x || 540, y = a.y || 1250, extra = {};
+      if (a.move) {
+        // a walk: cruises, then slows down and stops; cloth swings on after the stop. "pose_moving" while walking.
+        const t0 = (a.move.from_p || 0) * span, t1 = (a.move.to_p || 1) * span;
+        const dist = Math.hypot(a.move.to[0] - x, a.move.to[1] - y), speed = Math.max(40, dist / Math.max(0.3, t1 - t0));
+        const w = walkTo(t, 0, dist, t0, speed), u = dist ? w.x / dist : 1;
+        const dx = a.move.to[0] - x;
+        x += dx * u; y += (a.move.to[1] - y) * u;
+        extra = { vel: w.vel * Math.sign(dx || 1), since: w.since, stopVel: w.stopVel * Math.sign(dx || 1), from: w.since != null && t0 < t1 ? w.from : null };
+        if (w.walking && a.pose_moving !== null) extra.pose = a.pose_moving || "walk";
+      }
+      return Object.assign({}, a, { id: a.cast, seed: a.seed || i + 1, x, y }, extra);
     });
     if (el.crowd) {
       const c = el.crowd, r = rng(c.seed || 7);
       (c.rows || []).forEach(([y, sc, n], row) => { for (let i = 0; i < n; i++) list.push({ id: c.cast[Math.floor(r() * c.cast.length)], seed: 500 + row * 30 + i, x: (i + 0.5) * 1080 / n + (r() - 0.5) * 40, y: y + r() * 14, scale: sc * (0.92 + r() * 0.14), view: c.view || "front", pose: (c.poses || ["stand"])[Math.floor(r() * (c.poses || ["stand"]).length)], phase: r() * 6 }); });
     }
-    s += people(list, t);
-    if (el.front && SE()[el.front.set]) s += SE()[el.front.set](t, p, el.front.opts || {});
+    s += layer(people(list, t), el.camera ? dp.actors : 1, cam);
+    if (el.front && SE()[el.front.set]) s += layer(SE()[el.front.set](t, p, el.front.opts || {}), el.camera ? dp.front : 1, cam, el.camera && el.front.blur !== false ? { blur: el.front.blur || 6 } : {});
     return s;
   }
 

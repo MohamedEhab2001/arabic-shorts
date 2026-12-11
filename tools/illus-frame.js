@@ -2,6 +2,7 @@
 // Usage: node tools/illus-frame.js <name> <p> <t> [out.svg]   (then: rsvg-convert out.svg -o out.png)
 // Also used as a module: require("./illus-frame.js").frame(name, p, t, el) -> full 1080x1920 SVG string.
 global.window = global;
+window.MOTION = require("../engine/motion.js");
 window.CHAR = require("../engine/characters.js");
 window.CAST = require("../engine/cast.js");
 window.SETS = require("../engine/sets.js");

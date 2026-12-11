@@ -206,7 +206,7 @@ def scene_audio(ep, ep_dir, variant, placeholder, model, words_per_sec=2.5):
     return clips
 
 
-def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx_on=True):
+def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx_on=True, motion_blur=1):
     out_dir = ROOT / "out" / ep["id"]; out_dir.mkdir(parents=True, exist_ok=True)
     work = out_dir / f"work_{variant}"; work.mkdir(exist_ok=True)
     clips = scene_audio(ep, ep_dir, variant, placeholder, model)
@@ -241,15 +241,21 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
     tl_path = work / "timeline.json"; tl_path.write_text(json.dumps(timeline, ensure_ascii=False, indent=1))
     print(f"  [{variant}] duration {cursor:.2f}s")
 
-    if stills is not None:
-        subprocess.run(["node", str(ROOT / "engine/capture.js"), str(tl_path), str(work / "x.mp4"), "--stills", stills, "--stills-dir", str(out_dir / f"stills_{variant}")], check=True)
-        return
-
-    # --- audio mix
+    # --- voice track (also drives lip sync for characters marked lipsync; skipped for placeholder audio)
     n = int(cursor * SR) + SR
     voice = np.zeros(n, np.float32)
     for off, c in zip(voice_offsets, clips):
         s0 = int(off * SR); voice[s0:s0 + len(c)] += c
+    lip = []
+    if not placeholder:
+        voice_path = work / "voice.wav"; write_wav(voice_path, voice / max(1.0, np.abs(voice).max() * 1.05))
+        lip = ["--voice", str(voice_path)]
+
+    if stills is not None:
+        subprocess.run(["node", str(ROOT / "engine/capture.js"), str(tl_path), str(work / "x.mp4"), "--stills", stills, "--stills-dir", str(out_dir / f"stills_{variant}")] + lip, check=True)
+        return
+
+    # --- audio mix
     rng = np.random.default_rng(11)
     sfx = np.zeros(n, np.float32)
     for s in scenes[1:]:
@@ -258,7 +264,7 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
     mix_path = work / "mix.wav"; write_wav(mix_path, mix / max(1.0, np.abs(mix).max() * 1.05))
 
     video = work / "video.mp4"
-    subprocess.run(["node", str(ROOT / "engine/capture.js"), str(tl_path), str(video), "--fps", str(fps)], check=True)
+    subprocess.run(["node", str(ROOT / "engine/capture.js"), str(tl_path), str(video), "--fps", str(fps), "--motion-blur", str(motion_blur)] + lip, check=True)
     final = out_dir / f"{ep['id']}_{variant}{'_placeholder' if placeholder else ''}.mp4"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-i", str(mix_path),
                     "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
@@ -280,6 +286,7 @@ def main():
         b.add_argument("--model", default=DEFAULT_MODEL)
         b.add_argument("--fps", type=int, default=30)
         b.add_argument("--no-sfx", action="store_true", help="voice only, no transition whooshes")
+        b.add_argument("--motion-blur", type=int, default=1, help="light motion blur: N moments blended per frame (try 3; render takes N times longer)")
         if name == "stills":
             b.add_argument("--at", default="1,4,8,15,22,30,38,46,52")
     sub.add_parser("voices")
@@ -288,7 +295,7 @@ def main():
         return list_tts_models()
     ep_dir, ep = load_episode(a.episode)
     for v in a.variant or list(ep["variants"]):
-        build_variant(ep_dir, ep, v, a.placeholder, a.model, a.fps, stills=a.at if a.cmd == "stills" else None, sfx_on=not getattr(a, "no_sfx", False))
+        build_variant(ep_dir, ep, v, a.placeholder, a.model, a.fps, stills=a.at if a.cmd == "stills" else None, sfx_on=not getattr(a, "no_sfx", False), motion_blur=a.motion_blur)
 
 
 if __name__ == "__main__":

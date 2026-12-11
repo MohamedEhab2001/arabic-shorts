@@ -17,6 +17,25 @@
   const rot = (p, o, a) => { const c = Math.cos(a * D), s = Math.sin(a * D), x = p[0] - o[0], y = p[1] - o[1]; return [o[0] + x * c - y * s, o[1] + x * s + y * c]; };
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const ease = (u) => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
+  const MO = () => root.MOTION || (typeof require === "function" ? require("./motion.js") : null);
+
+  // ---------- secondary life (breathing, blinking, mouth) ----------
+  const EXERT = { dig: 1, walk: 1, carry_head: 1, carry_shoulder: 1, cheer: 1, fist_pump: 1, clap: 1, speech: 0.6 };
+  // breathing: -1..1, slow and slightly irregular; faster while working or cheering
+  function breathAt(t, pose, seed) {
+    const ex = EXERT[pose] || 0, rate = 0.24 + 0.22 * ex, ph = (seed * 2.399) % 6.283;
+    const M = MO(); const wob = M ? 0.25 * M.noise(t * 0.4, seed) : 0;
+    return Math.sin(2 * Math.PI * rate * t + ph) + wob;
+  }
+  // eyelid closure 0 (open) .. 1 (shut): quick close, slower open, every 2.5-5 s, sometimes twice
+  function lidAt(t, seed) {
+    const r = rng(seed * 131 + 7); const period = 2.6 + r() * 2.6, off = r() * period, dbl = r() < 0.3;
+    const u = ((t + off) % period + period) % period;
+    const one = (x) => (x < 0 ? 0 : x < 0.06 ? x / 0.06 : x < 0.17 ? 1 - (x - 0.06) / 0.11 : 0);
+    return Math.max(one(u), dbl ? one(u - 0.24) : 0);
+  }
+  // mouth: number (0..1 open) or {open, wide}
+  const mouthOf = (m) => (m && typeof m === "object" ? { open: clamp(m.open || 0), wide: clamp(m.wide == null ? 0.5 : m.wide) } : { open: clamp(m || 0), wide: 0.5 });
 
   // ---------- colour helpers ----------
   function rgb(h) { h = h.replace("#", ""); if (h.length === 3) h = h.split("").map((c) => c + c).join(""); const n = parseInt(h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
@@ -142,7 +161,7 @@
     if (st === "curly") return blob([[-40, 8], [-44, -20], [-30, -44], [0, -50], [28, -42], [36, -26], [12, -30], [-10, -20], [-24, 2]], c, ol, 3);
     return blob([[-38, 6], [-40, -20], [-26, -40], [0, -46], [26, -40], [34, -26], [12, -30], [-8, -22], [-22, -6], [-26, 10]], c, ol, 3);
   }
-  function headwear(spec, view, layer) {
+  function headwear(spec, view, layer, sway = 0) {
     const w = spec.head || {}; const type = w.wear || "none"; const c = w.color || "#c0392b"; const ol = dark(c, 0.45);
     const fr = view === "front" || view === "back";
     if (type === "scarf" || type === "milaya") { // women's head cover: back layer frames the face, front layer = rim
@@ -155,15 +174,15 @@
         const tl = w.tassel || "#1c1424";
         const body = fr ? poly([[-30, -24], [30, -24], [24, -76], [-24, -76]], c, ol, 3) + `<ellipse cx="0" cy="-76" rx="24" ry="6" fill="${dark(c, 0.25)}" stroke="${ol}" stroke-width="3"/><path d="M-30,-30 L30,-30" stroke="${dark(c, 0.2)}" stroke-width="5"/>`
           : poly([[-34, -18], [26, -30], [16, -80], [-30, -72]], c, ol, 3) + `<path d="M-30,-72 L16,-80" stroke="${dark(c, 0.25)}" stroke-width="6"/>`;
-        const tas = fr ? `<path d="M0,-78 q14,6 22,30" stroke="${tl}" stroke-width="5" fill="none"/><path d="M18,-52 l9,22 l-12,0z" fill="${tl}"/>` : `<path d="M-8,-78 q-22,4 -30,30" stroke="${tl}" stroke-width="5" fill="none"/><path d="M-34,-52 l-6,22 l12,0z" fill="${tl}"/>`;
+        const tas = fr ? `<g transform="rotate(${f(-sway * 28)} 0 -78)"><path d="M0,-78 q14,6 22,30" stroke="${tl}" stroke-width="5" fill="none"/><path d="M18,-52 l9,22 l-12,0z" fill="${tl}"/></g>` : `<g transform="rotate(${f(-sway * 34)} -8 -78)"><path d="M-8,-78 q-22,4 -30,30" stroke="${tl}" stroke-width="5" fill="none"/><path d="M-34,-52 l-6,22 l12,0z" fill="${tl}"/></g>`;
         return body + tas;
       }
       case "turban": {
         const sh = dark(c, 0.14);
         if (fr) return blob([[-44, -14], [-46, -34], [-30, -52], [0, -58], [30, -52], [46, -34], [44, -14], [0, -24]], c, ol, 3)
-          + `<path d="M-40,-24 q40,-26 80,-8 M-42,-36 q44,-18 82,2" stroke="${sh}" stroke-width="5" fill="none" stroke-linecap="round"/>` + (w.tail ? `<path d="M30,-24 q22,24 14,64 l-12,0 q4,-34 -12,-58z" fill="${c}" stroke="${ol}" stroke-width="3"/>` : "");
+          + `<path d="M-40,-24 q40,-26 80,-8 M-42,-36 q44,-18 82,2" stroke="${sh}" stroke-width="5" fill="none" stroke-linecap="round"/>` + (w.tail ? `<path d="M30,-24 q22,24 ${f(14 - sway * 18)},64 l-12,0 q4,-34 -12,-58z" fill="${c}" stroke="${ol}" stroke-width="3"/>` : "");
         return blob([[-44, -4], [-46, -30], [-28, -52], [6, -56], [32, -44], [40, -24], [34, -10], [0, -22]], c, ol, 3)
-          + `<path d="M-40,-16 q34,-24 76,-14 M-42,-32 q36,-20 74,-4" stroke="${sh}" stroke-width="5" fill="none" stroke-linecap="round"/>` + (w.tail ? `<path d="M-40,-10 q-18,24 -8,64 l12,0 q-8,-34 6,-58z" fill="${c}" stroke="${ol}" stroke-width="3"/>` : "");
+          + `<path d="M-40,-16 q34,-24 76,-14 M-42,-32 q36,-20 74,-4" stroke="${sh}" stroke-width="5" fill="none" stroke-linecap="round"/>` + (w.tail ? `<path d="M-40,-10 q-18,24 ${f(-8 - sway * 22)},64 l12,0 q-8,-34 6,-58z" fill="${c}" stroke="${ol}" stroke-width="3"/>` : "");
       }
       case "taqiyah":
         return fr ? `<path d="M-34,-22 q0,-30 34,-30 q34,0 34,30 z" fill="${c}" stroke="${ol}" stroke-width="3"/><path d="M-30,-30 h60" stroke="${dark(c, 0.12)}" stroke-width="3" stroke-dasharray="4 5"/>`
@@ -189,9 +208,9 @@
     const sk = spec.skin || "#c98a5a", ol = dark(sk, 0.42), fc = spec.face || {};
     const hairC = (spec.hair && spec.hair.color) || "#1d1712";
     const facial = fc.color || hairC;
-    const blink = o.blink;
-    const eyeH = blink ? 1.5 : 7;
-    const m = clamp(o.mouth || 0);
+    const lid = clamp(o.lid || 0), blink = lid > 0.55;
+    const eyeH = 1.4 + 5.6 * (1 - lid);
+    const mo = mouthOf(o.mouth), m = mo.open, wd = mo.wide;
     let s = "";
     if (view === "back") { // back of the head: ears + hair (headwear is drawn on top by the caller)
       s += `<ellipse cx="-36" cy="4" rx="8" ry="11" fill="${sk}" stroke="${ol}" stroke-width="3"/><ellipse cx="36" cy="4" rx="8" ry="11" fill="${sk}" stroke="${ol}" stroke-width="3"/>`;
@@ -211,7 +230,12 @@
       const bw = fc.brows === "thick" ? 6 : 4;
       s += `<path d="M-21,-13 q8,-5 15,-1 M6,-14 q8,-4 15,1" stroke="${facial}" stroke-width="${bw}" fill="none" stroke-linecap="round"/>`;
       s += `<path d="M-2,4 q-5,10 1,13" stroke="${ol}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-      if (m > 0.15) s += `<ellipse cx="0" cy="26" rx="${f(7 + 3 * m)}" ry="${f(2 + 7 * m)}" fill="#5a1e26" stroke="${ol}" stroke-width="2"/>`;
+      if (m > 0.12) { // open mouth: height follows loudness, width follows the sound (wide "ee" vs round "oo")
+        const rx = 5 + 5 * wd + 2 * m, ry = 1.6 + 8.4 * m;
+        s += `<ellipse cx="0" cy="${f(25 + ry * 0.25)}" rx="${f(rx)}" ry="${f(ry)}" fill="#5a1e26" stroke="${ol}" stroke-width="2"/>`;
+        if (m > 0.35) s += `<path d="M${f(-rx * 0.7)},${f(25 + ry * 0.25 - ry * 0.62)} h${f(rx * 1.4)}" stroke="#f4efe6" stroke-width="${f(1.5 + 2 * m)}" stroke-linecap="round"/>`;
+        if (m > 0.5) s += `<ellipse cx="0" cy="${f(25 + ry * 0.85)}" rx="${f(rx * 0.55)}" ry="${f(ry * 0.28)}" fill="#c4505c"/>`;
+      }
       else s += `<path d="M-9,24 q9,${fc.smile === false ? 0 : 6} 18,0" stroke="#5a1e26" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
       if (fc.beard === "full") s += `<path d="M-36,4 q2,48 36,52 q34,-4 36,-52 q-6,22 -18,26 q-18,-8 -36,0 q-12,-4 -18,-26z" fill="${facial}" stroke="${dark(facial, 0.3)}" stroke-width="2"/>`;
       if (fc.beard === "short") s += `<path d="M-30,16 q4,26 30,28 q26,-2 30,-28 q-6,14 -14,16 q-16,-6 -32,0 q-8,-2 -14,-16z" fill="${facial}" opacity=".95"/>`;
@@ -228,7 +252,7 @@
     s += `<ellipse cx="20" cy="16" rx="7" ry="4" fill="${mix(sk, "#e0605a", 0.35)}" opacity=".45"/>`;
     s += `<ellipse cx="${f(20 + (o.look || 0) * 2)}" cy="-4" rx="4.5" ry="${eyeH}" fill="#1a1420"/>` + (blink ? "" : `<circle cx="22" cy="-6.5" r="1.6" fill="#fff"/>`);
     s += `<path d="M12,-16 q8,-5 16,-1" stroke="${facial}" stroke-width="${fc.brows === "thick" ? 6 : 4}" fill="none" stroke-linecap="round"/>`;
-    if (m > 0.15) s += `<path d="M26,24 q8,${f(2 + 9 * m)} 10,-2" fill="#5a1e26" stroke="${ol}" stroke-width="2"/>`;
+    if (m > 0.12) s += `<path d="M${f(27 - 2 * wd)},24 q${f(7 + 3 * wd)},${f(2 + 10 * m)} ${f(10 + 2 * wd)},-2" fill="#5a1e26" stroke="${ol}" stroke-width="2"/>`;
     else s += `<path d="M26,25 q6,3 10,-1" stroke="#5a1e26" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
     if (fc.beard === "full") s += `<path d="M-14,10 q0,34 24,36 q20,0 26,-20 q-8,4 -16,2 q-10,-6 -18,-2 q-8,-4 -16,-16z" fill="${facial}" stroke="${dark(facial, 0.3)}" stroke-width="2"/>`;
     if (fc.beard === "short") s += `<path d="M-10,18 q2,22 22,24 q16,-2 22,-16 q-8,4 -14,2 q-14,-4 -30,-10z" fill="${facial}" opacity=".95"/>`;
@@ -285,13 +309,14 @@
   const SLEEVE = { galabiya: "wide", milaya: "wide", dress: "long", frock_coat: "long", stambouli: "long", suit: "long", shirt: "long", uniform: "long" };
 
   // skirt / coat-tail polygon (side view): from hip down to hemLen, following legs
-  function skirtSide(hip, legs, hemLen, widen, col, ol) {
+  function skirtSide(hip, legs, hemLen, widen, col, ol, sway = 0) {
     const hemY = hip[1] + hemLen;
     const at = (L) => { // x of the leg chain at hemY
       const [h, k, a] = L; if (hemY <= k[1]) { const u = (hemY - h[1]) / Math.max(1, k[1] - h[1]); return h[0] + (k[0] - h[0]) * u; }
       const u = clamp((hemY - k[1]) / Math.max(1, a[1] - k[1])); return k[0] + (a[0] - k[0]) * u;
     };
-    const xs = legs.map(at); const lo = Math.min(...xs, hip[0] - 20) - 22 - widen, hi = Math.max(...xs, hip[0] + 20) + 22 + widen;
+    const xs = legs.map(at); const sw = sway * Math.min(40, hemLen * 0.22); // hem trails or swings with the body (follow-through)
+    const lo = Math.min(...xs, hip[0] - 20) - 22 - widen + sw, hi = Math.max(...xs, hip[0] + 20) + 22 + widen + sw;
     const d = `M${P([hip[0] - 31, hip[1] - 6])} L${P([hip[0] + 31, hip[1] - 6])} Q${P([hi + 2, hip[1] + hemLen * 0.5])} ${P([hi, hemY])} Q${P([(lo + hi) / 2, hemY + 8])} ${P([lo, hemY])} Q${P([lo - 2, hip[1] + hemLen * 0.5])} ${P([hip[0] - 31, hip[1] - 6])}Z`;
     return `<path d="${d}" fill="${col}" stroke="${ol}" stroke-width="4" stroke-linejoin="round"/><path d="M${P([(lo + hi) / 2 - 6, hemY - hemLen * 0.6])} q4,${f(hemLen * 0.3)} -2,${f(hemLen * 0.55)}" stroke="${dark(col, 0.12)}" stroke-width="4" fill="none"/>`;
   }
@@ -304,7 +329,14 @@
     const view = opts.view || "side";
     const t = opts.t || 0, ph = opts.phase || 0, sp = opts.speed || 1;
     const poseFn = POSES[opts.pose || (view === "front" ? "stand" : "idle")] || POSES.idle;
-    const pose = Object.assign({}, poseFn(t, ph, sp, opts.k == null ? 1 : opts.k), opts.poseOverride || {});
+    let pose = Object.assign({}, poseFn(t, ph, sp, opts.k == null ? 1 : opts.k), opts.poseOverride || {});
+    // pose blending: opts.from = {pose, t, blend 0..1} eases from another pose (held at its time t) into this one
+    if (opts.from && POSES[opts.from.pose] && (opts.from.blend == null || opts.from.blend < 1)) {
+      const a = POSES[opts.from.pose](opts.from.t == null ? t : opts.from.t, ph, sp, 1), u = ease(clamp(opts.from.blend || 0));
+      const mixv = (x, y) => (typeof x === "number" && typeof y === "number" ? x + (y - x) * u : Array.isArray(x) && Array.isArray(y) ? x.map((v, i) => v + (y[i] - v) * u) : u < 0.5 ? x : y);
+      const out = {}; for (const k of new Set([...Object.keys(a), ...Object.keys(pose)])) out[k] = mixv(a[k] == null ? pose[k] : a[k], pose[k] == null ? a[k] : pose[k]);
+      pose = out;
+    }
     const sk = spec.skin || "#c98a5a", skOl = dark(sk, 0.42);
     const { o: outfit, c: oc, ol: ool, sh: osh } = outfitColors(spec);
     const type = outfit.type || "galabiya";
@@ -313,8 +345,23 @@
     const feet = spec.feet || {}; const footC = feet.type === "bare" ? sk : (feet.color || "#3a2618");
     const build = spec.build || {}; const bw = build.w || 1, bh = build.h || 1;
     const rnd = rng((opts.seed || 1) * 7919 + 13);
-    const blinkCycle = 2.8 + rnd() * 2.4; const blink = ((t + rnd() * 3) % blinkCycle) < 0.12;
-    const mouth = opts.mouth != null ? opts.mouth : (pose.mouth || 0);
+    rnd(); rnd(); // keep the old random sequence for anything drawn after this
+    const seed = opts.seed || 1;
+    const lid = opts.lid != null ? opts.lid : lidAt(t + ph, seed);
+    // lip sync: a character marked lipsync opens its mouth with the voice's loudness (engine sets VOICE and NOW)
+    let mouth = opts.mouth != null ? opts.mouth : (pose.mouth || 0);
+    if (opts.lipsync && root.VOICE && root.NOW != null) mouth = root.VOICE.mouth(root.NOW + (opts.lipsyncOffset || 0));
+    // breathing: chest rises, shoulders lift a little (opts.breath = 0 turns it off)
+    const breath = (opts.breath == null ? 1 : opts.breath) * breathAt(t, opts.pose, seed);
+    // follow-through: cloth and tassels trail behind movement and swing on after a stop.
+    // sway > 0 = toward the face. Sources: opts.sway, opts.vel (screen px/s while moving), opts.since + opts.stopVel (after a stop),
+    // and the pose's own lean changes (cloth lags the torso).
+    const flipS = opts.flip || 1, Mo = MO();
+    let sway = opts.sway || 0;
+    if (opts.vel) sway += -clamp(opts.vel * flipS / 220, -1, 1) * 0.6;
+    if (opts.since != null && opts.stopVel && Mo) sway += Mo.settle(opts.since, { amp: -clamp(opts.stopVel * flipS / 220, -1, 1) * 0.6, freq: 1.6, decay: 2.6 });
+    if (view === "side" && !opts.noLag) { const prev = poseFn(t - 0.12, ph, sp, opts.k == null ? 1 : opts.k); sway -= clamp(((pose.lean || 0) - (prev.lean || 0)) / 30, -0.8, 0.8); }
+    sway = clamp(sway, -1.2, 1.2);
     const front = view === "front" || view === "back", backView = view === "back";
 
     // ---- legs (relative to hip at origin), then ground the body ----
@@ -329,7 +376,8 @@
 
     // ---- torso (rotated by lean around hip) ----
     const lean = front ? 0 : (pose.lean || 0);
-    const T = (p) => rot([p[0] * bw, p[1] + hipY], hip, lean); // torso-local -> world (p relative to hip)
+    const chest = (y) => (y < -40 ? (y + 40) / -88 : 0); // 0 at the waist .. 1 at the shoulders
+    const T = (p) => rot([p[0] * bw * (1 + 0.012 * breath * chest(p[1])), p[1] * (1 + 0.016 * breath) - 1.6 * breath * chest(p[1]) + hipY], hip, lean); // torso-local -> world
     const armSide = (side) => front ? [side * 41 * bw, SHOULDER_Y] : [side * 4, SHOULDER_Y];
     const armChain = (A, side) => {
       const m = front ? side : 1; const s = T(armSide(side));
@@ -428,14 +476,14 @@
     function neckAndHead(layer) {
       const nb = T([front ? 0 : 6, NECK_Y + 4]);
       const hc = T([front ? 0 : 8, NECK_Y - 44]);
-      const tilt = lean * 0.4 + (pose.head || 0) * (front ? 0.6 : 1);
-      if (layer === "back") return `<g transform="translate(${P(hc)}) rotate(${f(tilt)})">${headwear(spec, view, "back")}</g>`;
+      const tilt = lean * 0.4 + (pose.head || 0) * (front ? 0.6 : 1) + sway * (front ? 2 : 5);
+      if (layer === "back") return `<g transform="translate(${P(hc)}) rotate(${f(tilt)})">${headwear(spec, view, "back", sway)}</g>`;
       let s = `<path d="M${P(nb)} L${P([hc[0], hc[1] + 22])}" stroke="${skOl}" stroke-width="27" stroke-linecap="round"/><path d="M${P(nb)} L${P([hc[0], hc[1] + 22])}" stroke="${dark(sk, 0.08)}" stroke-width="21" stroke-linecap="round"/>`;
       s += `<g transform="translate(${P(hc)}) rotate(${f(tilt)})">`;
-      s += face(spec, view, { blink, mouth, look: opts.look });
+      s += face(spec, view, { lid, mouth, look: opts.look });
       if (backView && spec.head && (spec.head.wear === "scarf" || spec.head.wear === "milaya")) s += `<path d="M-46,-6 q0,-52 46,-54 q46,2 46,54 q4,40 14,76 h-120 q10,-36 14,-76z" fill="${spec.head.color}" stroke="${dark(spec.head.color, 0.45)}" stroke-width="3"/>`;
       if (!(spec.head && (spec.head.wear === "scarf" || spec.head.wear === "milaya"))) s += hairShape(spec, view);
-      s += headwear(spec, view, "front");
+      s += headwear(spec, view, "front", sway);
       if (opts.prop && opts.prop.hand === "head") s += `<g transform="translate(0,-36)">${PROPS[opts.prop.name] ? PROPS[opts.prop.name](opts.prop) : ""}</g>`;
       return s + `</g>`;
     }
@@ -450,10 +498,10 @@
     s += drawLeg(legB, !front); s += drawLeg(legF, false);
     if (pose.seated) s += `<rect x="-60" y="${f(hipY - 6)}" width="120" height="20" rx="6" fill="#5a3a24"/>`;
     // trousers under coats
-    if (!isRobe && skirtLen > 0) s += skirtSide(hip, [legB, legF], skirtLen, 0, oc, ool);
+    if (!isRobe && skirtLen > 0) s += skirtSide(hip, [legB, legF], skirtLen, 0, oc, ool, sway * 0.7);
     if (isRobe) s += front
-      ? `<path d="M${P([-38 * bw, hipY - 6])} L${P([38 * bw, hipY - 6])} L${P([(54 + (pose.legF[0] || 0)) * bw, hipY + skirtLen])} Q0,${f(hipY + skirtLen + 10)} ${P([-(54 + (pose.legB[0] || 0)) * bw, hipY + skirtLen])}Z" fill="${oc}" stroke="${ool}" stroke-width="4" stroke-linejoin="round"/>`
-      : skirtSide(hip, [legB, legF], skirtLen, 6 * bw, oc, ool);
+      ? `<path d="M${P([-38 * bw, hipY - 6])} L${P([38 * bw, hipY - 6])} L${P([(54 + (pose.legF[0] || 0)) * bw + sway * 14, hipY + skirtLen])} Q${f(sway * 18)},${f(hipY + skirtLen + 10)} ${P([-(54 + (pose.legB[0] || 0)) * bw + sway * 14, hipY + skirtLen])}Z" fill="${oc}" stroke="${ool}" stroke-width="4" stroke-linejoin="round"/>`
+      : skirtSide(hip, [legB, legF], skirtLen, 6 * bw, oc, ool, sway);
     s += torsoShape() + (backView ? "" : outfitDetails());
     s += neckAndHead("front");
     if (front) { s += drawArm(arm.B, false); if (pHand === "B") s += drawProp(arm.B, prop); s += drawHand(arm.B, false, false, pose.fist || pose.grip); }
@@ -500,6 +548,6 @@
     return s;
   }
 
-  const API = { figure, crowd, vary, POSES, PROPS, util: { mix, dark, light, rng, smooth, ease, clamp } };
+  const API = { figure, crowd, vary, POSES, PROPS, life: { breathAt, lidAt, mouthOf }, util: { mix, dark, light, rng, smooth, ease, clamp } };
   if (typeof module !== "undefined" && module.exports) module.exports = API; else root.CHAR = API;
 })(typeof window !== "undefined" ? window : globalThis);

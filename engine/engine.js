@@ -12,6 +12,9 @@
   const easeInOut = (t) => { t = clamp(t); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
   const backOut = (t) => { t = clamp(t); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
   window.EASE = { clamp, lerp, easeOut, easeInOut, backOut };
+  // motion curves (engine/motion.js): springy pops, eased exits, camera drift
+  const MO = window.MOTION;
+  const pop = (k) => (MO ? MO.popIn(k).s : backOut(k / 0.45));
 
   let TL, world, world50, world110, detail, detailIsos, PATHS = {};
   let digitsMode = "western";
@@ -78,9 +81,10 @@
     if (u >= 1) return own;
     return { center: [lerp(prevEnd.center[0], own.center[0], u), lerp(prevEnd.center[1], own.center[1], u)], width: Math.exp(lerp(Math.log(prevEnd.width), Math.log(own.width), u)) };
   }
-  function projectionFor(cam) {
+  function projectionFor(cam, t) {
     const scale = W / (cam.width * Math.PI / 180);
-    return d3.geoMercator().scale(scale).center(cam.center).translate([W / 2, MAP_CY]).precision(1);
+    const d = MO && TL.drift !== 0 ? MO.drift(t || 0, TL.drift == null ? 0.8 : TL.drift) : { x: 0, y: 0 };
+    return d3.geoMercator().scale(scale).center(cam.center).translate([W / 2 + d.x, MAP_CY + d.y]).precision(1);
   }
 
   // ---------- map drawing ----------
@@ -109,7 +113,7 @@
   }
   let mapCache = { key: null, bmp: null };
   function drawMap(proj, highlights) {
-    const key = JSON.stringify([proj.scale().toFixed(2), proj.center ? proj.center().map((v) => v.toFixed(4)) : 0, highlights.map((h) => h.a.toFixed(3))]);
+    const key = JSON.stringify([proj.scale().toFixed(2), proj.center ? proj.center().map((v) => v.toFixed(4)) : 0, proj.translate().map((v) => v.toFixed(1)), highlights.map((h) => h.a.toFixed(3))]);
     if (mapCache.key === key) return;
     mapCache.key = key;
     const path = d3.geoPath(proj, ctx);
@@ -166,8 +170,9 @@
     if (tl < t0) return { a: 0, k: 0, on: false, dur };
     if (out < 1 && tl > t1) return { a: 0, k: tl - t0, on: false, dur };
     const fin = el.in ? easeOut((tl - t0) / 0.35) : 1;
-    const fout = out < 1 ? clamp((t1 - tl) / 0.3) : 1;
-    return { a: Math.min(fin, fout), k: tl - t0, on: true, dur };
+    let fout = out < 1 ? clamp((t1 - tl) / 0.3) : 1, so = 1;
+    if (out < 1 && MO) { const e = MO.popOut(t1 - tl); fout = e.a; so = e.s; } // leave with a quick ease-in shrink, not a linear fade
+    return { a: Math.min(fin, fout), k: tl - t0, on: true, dur, so };
   }
 
   // ---------- DOM builders ----------
@@ -260,7 +265,7 @@
 
   function drawPin(el, tm, proj) {
     const [x, y] = proj(el.at);
-    const s = backOut(tm.k / 0.45);
+    const s = pop(tm.k) * (tm.so || 1);
     const col = el.color || "#e94b4b";
     const g = svgEl("g", { transform: `translate(${x},${y})`, opacity: tm.a });
     svgEl("circle", { r: 26 * s, fill: col, opacity: 0.25 + 0.15 * Math.sin(tm.k * 5) });
@@ -288,10 +293,11 @@
   }
 
   window.renderAt = function (t) {
+    window.NOW = t; // global time, read by lip sync
     const si = sceneIndex(t), sc = TL.scenes[si];
     const tl = t - sc.start, dur = sc.end - sc.start, p = clamp(tl / dur);
     const cam = cameraFor(si, p, tl);
-    const proj = projectionFor(cam);
+    const proj = projectionFor(cam, t);
     ov.innerHTML = ""; illusSvg.innerHTML = "";
     for (const s of TL.scenes) for (const el of s.elements) if (el._n) el._n.style.display = "none";
 
@@ -308,17 +314,31 @@
         case "label": drawLabel(el, tm, proj); break;
         case "illus": illusLayers.push({ el, tm }); break;
         case "counter": {
-          const u = easeOut(tm.k / Math.max(0.3, (el.dur || 0) * dur || 1.3));
+          const span = Math.max(0.3, (el.dur || 0) * dur || 1.3);
+          const u = MO ? MO.ease("expo.out", tm.k / span) : easeOut(tm.k / span); // fast start, long gentle landing
+          const land = MO && tm.k > span ? 1 + MO.settle(tm.k - span, { amp: 0.06, freq: 3, decay: 6 }) : 1; // small bump when it lands
           el._n.textContent = fmtDigits(Math.round(lerp(el.from, el.to, u)).toLocaleString("en-US")) + (el.suffix || "");
-          place(el._n, el.pos[0], el.pos[1], backOut(tm.k / 0.45), tm.a); break;
+          place(el._n, el.pos[0], el.pos[1], pop(tm.k) * land * tm.so, tm.a); break;
         }
-        case "stat": case "tag": case "flags": case "title":
-          place(el._n, el.pos[0], el.pos[1], backOut(tm.k / 0.45), tm.a,
-            el.type === "flags" ? `skewY(${Math.sin(tm.k * 3) * 1.5}deg)` : ""); break;
-        case "year": place(el._n, 540, 290, backOut(tm.k / 0.4), tm.a, `rotate(${-3 + 3 * easeOut(tm.k / 0.4)}deg)`); break;
+        case "stat": case "tag": case "title":
+          place(el._n, el.pos[0], el.pos[1], pop(tm.k) * tm.so, tm.a); break;
+        case "flags": {
+          place(el._n, el.pos[0], el.pos[1], tm.so, tm.a);
+          // flags arrive one after another, each with its own spring, then wave gently
+          [...el._n.children].forEach((img, i) => {
+            const k = tm.k - i * 0.12, s = k <= 0 ? 0 : pop(k);
+            img.style.transform = `scale(${s.toFixed(3)}) skewY(${(Math.sin(tm.k * 3 + i) * 1.5).toFixed(2)}deg)`;
+            img.style.opacity = clamp(k / 0.15);
+          });
+          break;
+        }
+        case "year": {
+          const wob = MO ? MO.settle(tm.k, { amp: -4, freq: 1.8, decay: 4 }) : -3 + 3 * easeOut(tm.k / 0.4); // swings in and settles
+          place(el._n, 540, 290, pop(tm.k) * tm.so, tm.a, `rotate(${wob.toFixed(2)}deg)`); break;
+        }
         case "follow": {
           const pulse = 1 + 0.06 * Math.max(0, Math.sin(tm.k * 6));
-          place(el._n, el.pos[0], el.pos[1], backOut(tm.k / 0.45) * pulse, tm.a); break;
+          place(el._n, el.pos[0], el.pos[1], pop(tm.k) * pulse * tm.so, tm.a); break;
         }
         case "pie": {
           const tr = ((el.transfer || 0.3) - (el.in || 0)) * dur;
@@ -330,7 +350,7 @@
           el._n.querySelector(".pf1").style.opacity = 1 - 0.6 * mv;
           el._n.querySelector(".pf2").style.opacity = 0.3 + 0.7 * mv;
           el._n.querySelector(".pf2").style.transform = `scale(${1 + 0.15 * Math.sin(Math.PI * clamp(mv))})`;
-          place(el._n, el.pos[0], el.pos[1], backOut(tm.k / 0.45), tm.a); break;
+          place(el._n, el.pos[0], el.pos[1], pop(tm.k) * tm.so, tm.a); break;
         }
       }
     }
@@ -353,7 +373,7 @@
 
     // chapter pill
     const ch = TL.chapterNode;
-    if (sc.chapter) { ch.textContent = sc.chapter; place(ch, 540, 170, backOut(tl / 0.4), clamp(tl / 0.25)); }
+    if (sc.chapter) { ch.textContent = sc.chapter; place(ch, 540, 170, pop(tl), clamp(tl / 0.25)); }
     // captions
     const cap = (sc.captions || []).find((c) => t >= c.start && t < c.end) || (sc.captions || []).filter((c) => t >= c.start).slice(-1)[0];
     const capN = TL.capNode;
@@ -367,6 +387,7 @@
   window.loadTimeline = async function (tl) {
     TL = tl;
     digitsMode = tl.digits || "western";
+    window.VOICE = tl.voice_env && window.VOICE_ENV ? window.VOICE_ENV.track(tl.voice_env) : null; // lip sync source
     PATHS = Object.assign({}, window.GEO_PATHS, tl.paths || {});
     if (window.CAST && tl.cast) Object.assign(window.CAST, tl.cast); // episode-specific characters
     const [w, w110, dtl] = await Promise.all(["countries50", "countries110", "egypt10"].map((n) => fetch(`/assets/geo/${n}.geojson`).then((r) => r.json())));

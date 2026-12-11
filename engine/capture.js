@@ -1,4 +1,6 @@
 // Usage: node engine/capture.js <timeline.json> <out.mp4> [--fps 30] [--stills 1.5,10,20 --stills-dir dir]
+//        [--voice voice.wav]      lip sync: mouths of characters marked lipsync follow this track (same timing as the video)
+//        [--motion-blur 3]        light motion blur: draws 3 moments inside each frame (half-frame shutter) and blends them
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
@@ -12,6 +14,8 @@ const [tlPath, outPath] = args;
 const fps = +opt("fps", 30);
 const stills = opt("stills", null);
 const stillsDir = opt("stills-dir", path.dirname(outPath || "."));
+const voicePath = opt("voice", null);
+const blurN = Math.max(1, Math.round(+opt("motion-blur", 1)));
 
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".geojson": "application/json", ".ttf": "font/ttf", ".svg": "image/svg+xml", ".png": "image/png" };
 function serve() {
@@ -29,6 +33,11 @@ function serve() {
 
 (async () => {
   const tl = JSON.parse(fs.readFileSync(tlPath, "utf8"));
+  if (voicePath && fs.existsSync(voicePath)) {
+    const VE = require("./voice.js"); const w = VE.readWav(fs.readFileSync(voicePath));
+    tl.voice_env = VE.analyse(w.samples, w.sr, 60);
+    console.log(`lip sync: ${tl.voice_env.open.length} loudness samples from ${path.basename(voicePath)}`);
+  }
   const srv = await serve();
   const port = srv.address().port;
   const browser = await chromium.launch();
@@ -49,13 +58,18 @@ function serve() {
     }
   } else {
     const total = Math.ceil(tl.duration * fps);
-    const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(fps), "-c:v", "mjpeg", "-i", "-",
-      "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-r", String(fps), outPath], { stdio: ["pipe", "inherit", "inherit"] });
+    // with motion blur, N sub-frames per frame go in at N x fps; tmix averages each group and select keeps one per frame
+    const blur = blurN > 1 ? ["-vf", `tmix=frames=${blurN},select=eq(mod(n\\,${blurN})\\,${blurN - 1}),setpts=N/(${fps}*TB)`] : [];
+    const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(fps * blurN), "-c:v", "mjpeg", "-i", "-",
+      ...blur, "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-r", String(fps), outPath], { stdio: ["pipe", "inherit", "inherit"] });
     const t0 = Date.now();
     for (let i = 0; i < total; i++) {
-      await page.evaluate((t) => window.renderAt(t), i / fps);
-      const buf = await page.screenshot({ type: "jpeg", quality: 93, clip: { x: 0, y: 0, width: 1080, height: 1920 } });
-      if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once("drain", r));
+      for (let j = 0; j < blurN; j++) {
+        const dt = blurN > 1 ? (((j + 0.5) / blurN - 0.5) * 0.5) / fps : 0; // spread over half a frame, centred on the frame time
+        await page.evaluate((t) => window.renderAt(t), Math.max(0, i / fps + dt));
+        const buf = await page.screenshot({ type: "jpeg", quality: 93, clip: { x: 0, y: 0, width: 1080, height: 1920 } });
+        if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once("drain", r));
+      }
       if (i % 150 === 0) console.log(`frame ${i}/${total} (${((Date.now() - t0) / 1000).toFixed(0)}s)`);
     }
     ff.stdin.end();

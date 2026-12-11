@@ -13,6 +13,7 @@ python3 shorts.py build episodes/suez                  # both variants -> out/su
 python3 shorts.py build episodes/suez --variant egy    # one variant
 python3 shorts.py stills episodes/suez --variant msa --at 2,10,20   # preview PNGs only
 python3 shorts.py build episodes/suez --placeholder    # silent voice, estimated timing, no API calls
+python3 shorts.py build episodes/suez --variant egy --motion-blur 3   # light motion blur (renders 3x slower)
 ```
 
 The key comes from `GEMINI_API_KEY` (the misspelled `GEMENEI_API_KEY` also works). It is sent only in
@@ -60,4 +61,5 @@ and the right edge.
 History scenes use drawn characters, not stick figures: a reusable library of period people (19th-century fellahin, engineers,
 officials, 1950s crowds...) with poses like digging, carrying, pointing, handing over, cheering and giving a speech.
 How a script's needs become characters, and how to add new ones: [docs/CHARACTERS.md](docs/CHARACTERS.md).
+Motion (easing, breathing, blinking, clothes follow-through, lip sync, parallax depth, motion blur): [docs/MOTION.md](docs/MOTION.md).
 Quick silent preview without a browser: `node tools/preview-scenes.js plan.json out.mp4` (needs `rsvg-convert` and ffmpeg).
