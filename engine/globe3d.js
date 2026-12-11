@@ -216,6 +216,9 @@ void main(){
   float u1 = lon / 360.0 + 0.5, u2 = fract(u1 + 0.5) - 0.5;
   float u = fwidth(u1) < 0.25 ? u1 : u2;
   vec3 rgb = texture2D(uGlobal, vec2(u, 0.5 - lat / 180.0)).rgb;
+  // at the poles every longitude meets, so u1 and u2 both jump and the lookup falls to the smallest mip (a dark dot);
+  // the texture is flat ice past 85 degrees, so blend to one ice texel read at a fixed uv (full resolution)
+  rgb = mix(rgb, texture2D(uGlobal, vec2(0.5, lat > 0.0 ? 0.002 : 0.998)).rgb, smoothstep(86.0, 88.0, abs(lat)));
   rgb = region(uReg0, uB0, uRW.x, uRF.x, lon, lat, rgb).rgb;
   rgb = region(uReg1, uB1, uRW.y, uRF.y, lon, lat, rgb).rgb;
   rgb = region(uReg2, uB2, uRW.z, uRF.z, lon, lat, rgb).rgb;

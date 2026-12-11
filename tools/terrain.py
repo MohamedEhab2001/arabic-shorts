@@ -146,6 +146,17 @@ def desert_weight(LAT, LON):
     return np.clip(d * 1.6, 0, 1)
 
 
+def polar_caps(rgb, lats):
+    """Ice over the poles, where the elevation tiles have no data (past +-85). It blends in from 76 to 85 degrees,
+    because a flat cap with a hard edge shows on the globe as a white disc."""
+    def w(x):
+        x = np.clip(x, 0, 1); return x * x * (3 - 2 * x)  # smoothstep
+    out = rgb.astype(np.float32)
+    for k, ice in ((w((lats - 76) / 9), (225, 232, 240)), (w((-lats - 76) / 9), (238, 240, 245))):
+        out = out * (1 - k[:, None, None]) + np.array(ice, np.float32) * k[:, None, None]
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
 def build(name, b, z, W, H, detail):
     _pil()
     lon0, lon1, lat0, lat1 = b
@@ -207,7 +218,7 @@ def build(name, b, z, W, H, detail):
     m = land[..., None]
     rgb = np.clip(lc * m + sc * (1 - m), 0, 255).astype(np.uint8)
     if not detail:
-        rgb[LAT[:, 0] > 84] = (225, 232, 240); rgb[LAT[:, 0] < -84] = (238, 240, 245)
+        rgb = polar_caps(rgb, lats)
     OUT.mkdir(parents=True, exist_ok=True)
     Image.fromarray(rgb).save(OUT / f"{name}.jpg", quality=88, optimize=True)
     idx_path = OUT / "index.json"
