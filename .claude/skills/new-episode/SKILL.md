@@ -96,7 +96,10 @@ Never print or log the key.
 
 - Frames from every scene (`ffmpeg ... -vf fps=0.4,tile`): pins on the right places, nothing under the cards or
   captions, the 3D shots land where they should, the drawn scene reads.
-- The `make` output: any "still in doubt" scene means its voice and captions may be off; look at it.
+- The `make` output: a cut "still in doubt" means the voice and captions around it may be off; look at it.
+- The thumbnail (`out/<id>/<id>_egy.thumbnail.png`): the frame at `youtube.thumbnail_at` seconds of the real
+  voice. If it misses the strong card, change `thumbnail_at` and run `python3 shorts.py publish episodes/<id>`
+  (no re-render).
 - Send the user the video, the title and description, the branch name and what you could not check.
   Stop there: the user approves the upload and the merge.
 

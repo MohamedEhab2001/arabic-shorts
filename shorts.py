@@ -3,6 +3,7 @@
 
   python3 shorts.py make episodes/<id>                         # the one command: check, voice, render, publishing files
   python3 shorts.py check episodes/<id> [--fix]                # shot plan, assets, sources and title, before rendering
+  python3 shorts.py publish episodes/<id>                      # thumbnail + .youtube.json again, after editing "youtube"
   python3 shorts.py build episodes/suez --variant egy msa      # full render with Gemini TTS
   python3 shorts.py build episodes/suez --placeholder          # silent voice, timing estimated (no API calls)
   python3 shorts.py stills episodes/suez --variant msa --at 2,9,15   # preview frames only
@@ -279,7 +280,8 @@ def transcribe_clips(clips, model=CHECK_MODEL):
 
 def _norm_ar(t):
     t = re.sub(r"[\u064B-\u0652\u0640]", "", t)  # harakat and tatweel
-    t = t.translate(str.maketrans("أإآىةؤئ", "اااهيوي"))
+    t = t.translate(str.maketrans("أإآىةؤئ٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "اااهيوي01234567890123456789"))  # letters, Eastern digits
+    t = re.sub(r"(?<=\d)[,٬](?=\d)", "", t)  # 7,000 -> 7000
     return re.sub(r"[^\w\s]", " ", t).split()
 
 
@@ -514,11 +516,18 @@ def main():
     c.add_argument("episode")
     c.add_argument("--fix", action="store_true", help="add missing flags from the flag-icons package")
     c.add_argument("--lenient", action="store_true", help="only report a missing shot choice, sources or title")
+    pb = sub.add_parser("publish", help="write the thumbnail and .youtube.json again (after changing youtube fields), no render")
+    pb.add_argument("episode")
+    pb.add_argument("--variant", nargs="+", default=["egy"])
     sub.add_parser("voices")
     a = ap.parse_args()
     if a.cmd == "voices":
         return list_tts_models()
     ep_dir, ep = load_episode(a.episode)
+    if a.cmd == "publish":
+        for v in a.variant:
+            publish_files(ep_dir, ep, v)
+        return
     if a.cmd == "check":
         sys.exit(0 if check_cmd(ep_dir, ep, a.fix, not a.lenient) else 1)
     if a.cmd == "make":  # the one command: check (and add missing flags), voice, render, subtitles, publishing files
