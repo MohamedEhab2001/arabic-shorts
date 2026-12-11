@@ -283,21 +283,19 @@ def _norm_ar(t):
     return re.sub(r"[^\w\s]", " ", t).split()
 
 
-def clip_matches(transcript, texts, edge=2):
-    """Does a clip hold this scene's words and nothing of its neighbours? Compares the first and last words
-    (after normalising spelling), allowing small differences in how the dialect is written."""
+def starts_like(transcript, texts, n=3):
+    """Does a clip start with this scene's first words? texts: the narration and its caption (the caption writes
+    numbers as digits, as a transcript usually does). A cut is right exactly when the clip after it starts with its
+    own scene's words; endings are not compared, because a transcript often mishears the last word (a foreign name)."""
     from difflib import SequenceMatcher
-    a = _norm_ar(transcript)
-    sim = lambda x, y: SequenceMatcher(None, " ".join(x), " ".join(y)).ratio()
-    # texts: the narration and its caption (the caption writes numbers as digits, as a transcript usually does)
-    ok = lambda side: any(b and sim(side(a), side(b)) >= 0.6 for b in map(_norm_ar, texts))
-    return bool(a) and ok(lambda w: w[:edge]) and ok(lambda w: w[-edge:])
+    a = _norm_ar(transcript)[:n]
+    return bool(a) and any(SequenceMatcher(None, " ".join(a), " ".join(_norm_ar(t)[:n])).ratio() >= 0.6 for t in texts)
 
 
 def align_narration(a, texts, captions, max_tries=4):
-    """Cut a one-request narration into scenes and check every cut by transcription.
-    A cut whose two clips do not start and end with their scenes' words is heard again, then moved to the nearest
-    pause where both clips pass. Returns (cuts, ok): ok[i] is False for a scene still in doubt."""
+    """Cut a one-request narration into scenes and check every cut by transcription: the clip after a cut must start
+    with its scene's first words. A cut that fails is heard again, then moved to the nearest pause where it passes.
+    Returns (cuts, ok): ok[i] is False when the cut before scene i is still in doubt (ok[0] is always True)."""
     runs = find_pauses(a)
     cuts = split_on_pauses(a, [len(t.split()) for t in texts], runs)
     if cuts is None:
@@ -307,34 +305,27 @@ def align_narration(a, texts, captions, max_tries=4):
     if tr is None:
         print("  could not check the cuts by transcription: keeping the cuts guessed from the pauses")
         return cuts, [True] * len(texts)
-    ok = [clip_matches(t, r) for t, r in zip(tr, refs)]
-    seg = lambda x0, x1: a[int(x0 * SR):int(x1 * SR)]
+    ok = [True] + [starts_like(t, r) for t, r in zip(tr[1:], refs[1:])]
+    end = len(a) / SR
     for b in range(len(cuts)):
-        if ok[b] and ok[b + 1]:
+        if ok[b + 1]:
             continue
-        start = cuts[b - 1] if b else 0.0
-        end = cuts[b + 1] if b + 1 < len(cuts) else len(a) / SR
-        passes = lambda pair: pair is not None and clip_matches(pair[0], refs[b]) and clip_matches(pair[1], refs[b + 1])
-        # a transcript can be off by itself: hear the current cut once more before moving it
-        again = transcribe_clips([seg(start, cuts[b]), seg(cuts[b], end)])
-        if passes(again):
-            tr[b], tr[b + 1] = again; ok[b] = ok[b + 1] = True
+        nxt = cuts[b + 1] if b + 1 < len(cuts) else end
+        clip = lambda m: a[int(m * SR):int(nxt * SR)]
+        again = transcribe_clips([clip(cuts[b])])  # a transcript can be off by itself: hear it once more
+        if again and starts_like(again[0], refs[b + 1]):
+            ok[b + 1] = True
             continue
-        # move the cut only to a nearby pause where both clips verifiably start and end with their scenes' words
-        mids = sorted(((r0 + r1) / 2 for r0, r1 in runs if start + 0.3 < (r0 + r1) / 2 < end - 0.3 and abs((r0 + r1) / 2 - cuts[b]) > 0.05), key=lambda m: abs(m - cuts[b]))
+        lo = (cuts[b - 1] if b else 0.0) + 0.3
+        mids = sorted(((r0 + r1) / 2 for r0, r1 in runs if lo < (r0 + r1) / 2 < nxt - 0.3 and abs((r0 + r1) / 2 - cuts[b]) > 0.05), key=lambda m: abs(m - cuts[b]))
         for m in mids[:max_tries]:
-            pair = transcribe_clips([seg(start, m), seg(m, end)])
-            if passes(pair):
+            heard = transcribe_clips([clip(m)])
+            if heard and starts_like(heard[0], refs[b + 1]):
                 print(f"  moved the cut between scenes {b + 1} and {b + 2} from {cuts[b]:.2f}s to {m:.2f}s (checked by transcription)")
-                cuts[b] = m; tr[b], tr[b + 1] = pair; ok[b] = ok[b + 1] = True
+                cuts[b] = m; ok[b + 1] = True
                 break
         else:
-            if again is not None:
-                tr[b], tr[b + 1] = again
-                ok[b], ok[b + 1] = clip_matches(again[0], refs[b]), clip_matches(again[1], refs[b + 1])
-    for i, (good, t) in enumerate(zip(ok, tr)):
-        if not good:
-            print(f"  scene {i + 1} still in doubt; heard: {t}")
+            print(f"  the cut before scene {b + 2} is still in doubt; it starts: {(again or tr[b + 1:b + 2] or [''])[0][:60]}")
     return cuts, ok
 
 
@@ -367,8 +358,8 @@ def scene_audio(ep, ep_dir, variant, placeholder, model, words_per_sec=2.5, batc
             print(f"  [{variant}] the pauses in the one-request narration did not line up with the scenes: voicing scene by scene")
         else:
             clips = [trim_silence(c, SR) for c in cut_at(a, cuts)]
-            # two neighbours both in doubt mean their shared cut is still wrong: voice just those scenes on their own
-            redo = {i for i in range(len(ok) - 1) if not ok[i] and not ok[i + 1]} | {i + 1 for i in range(len(ok) - 1) if not ok[i] and not ok[i + 1]}
+            # a cut still in doubt: voice the two scenes around it on their own
+            redo = {j for i in range(1, len(ok)) if not ok[i] for j in (i - 1, i)}
             for i in sorted(redo):
                 print(f"  [{variant}] scene {ep['scenes'][i]['id']}: voicing it on its own")
                 q = tts(texts[i], v["voice"], v["style"], m, ROOT / "cache" / "tts")
