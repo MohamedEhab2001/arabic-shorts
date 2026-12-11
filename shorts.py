@@ -237,7 +237,7 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
         s.update({"start": round(cursor, 3), "end": round(end, 3), "captions": caps})
         scenes.append(s); cursor = end
 
-    timeline = {"duration": round(cursor, 3), "digits": ep.get("digits", "western"), "paths": ep.get("paths", {}), "scenes": scenes}
+    timeline = {"duration": round(cursor, 3), "digits": ep.get("digits", "western"), "paths": ep.get("paths", {}), "cast": ep.get("cast", {}), "scenes": scenes}
     tl_path = work / "timeline.json"; tl_path.write_text(json.dumps(timeline, ensure_ascii=False, indent=1))
     print(f"  [{variant}] duration {cursor:.2f}s")
 

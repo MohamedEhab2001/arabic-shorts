@@ -44,7 +44,7 @@ no API calls.
 | `year`, `tag`, `stat`, `counter`, `title`, `follow` | text cards; `pos` [x,y] |
 | `flags` | `codes` (files in `assets/flags/`, from lipis/flag-icons) |
 | `pie` | `value`, `flag`, `to_flag`, `transfer` |
-| `illus` | `name`: `dig`, `opening`, `speech`, `stuck` (in `engine/illus.js`; add more there) |
+| `illus` | `name`: `dig`, `opening`, `shares`, `speech`, `stuck`, or `stage` (built from the element's `set`, `actors`, `crowd`). Old stick-figure versions: `dig_v1`, `opening_v1`, `speech_v1`. See [docs/CHARACTERS.md](docs/CHARACTERS.md) |
 
 Camera keyframes: `{"t": 0..1, "center": [lon, lat], "width": degrees of longitude visible}`.
 Keep content between y≈220 and y≈1250. Captions sit at y≈1360, and the Shorts UI covers the bottom
@@ -53,3 +53,11 @@ and the right edge.
 ## Assets and licences
 - Map data: Natural Earth (public domain). Fonts: Cairo, Lalezar, Reem Kufi (SIL OFL).
 - Flags: lipis/flag-icons (MIT). Ship icon: Noto Color Emoji (OFL).
+- Characters, props and scene sets (`engine/characters.js`, `cast.js`, `sets.js`): drawn in code in this repo, no third-party artwork.
+
+## Characters
+
+History scenes use drawn characters, not stick figures: a reusable library of period people (19th-century fellahin, engineers,
+officials, 1950s crowds...) with poses like digging, carrying, pointing, handing over, cheering and giving a speech.
+How a script's needs become characters, and how to add new ones: [docs/CHARACTERS.md](docs/CHARACTERS.md).
+Quick silent preview without a browser: `node tools/preview-scenes.js plan.json out.mp4` (needs `rsvg-convert` and ffmpeg).

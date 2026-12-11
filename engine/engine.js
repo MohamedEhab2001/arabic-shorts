@@ -345,7 +345,7 @@
       const span = ((el.out == null ? 1 : el.out) - (el.in || 0)) * dur;
       const g = document.createElementNS(SVGNS, "g");
       g.setAttribute("opacity", tm.a);
-      g.innerHTML = fn(clamp(tm.k / span), tm.k);
+      g.innerHTML = fn(clamp(tm.k / span), tm.k, el);
       illusSvg.appendChild(g);
       illusAlpha = Math.max(illusAlpha, tm.a);
     }
@@ -368,6 +368,7 @@
     TL = tl;
     digitsMode = tl.digits || "western";
     PATHS = Object.assign({}, window.GEO_PATHS, tl.paths || {});
+    if (window.CAST && tl.cast) Object.assign(window.CAST, tl.cast); // episode-specific characters
     const [w, w110, dtl] = await Promise.all(["countries50", "countries110", "egypt10"].map((n) => fetch(`/assets/geo/${n}.geojson`).then((r) => r.json())));
     world = world50 = w; world110 = w110; detail = dtl; detailIsos = new Set(detail.features.map((f) => f.properties.iso));
     build();

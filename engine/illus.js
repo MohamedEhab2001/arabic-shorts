@@ -1,6 +1,6 @@
 /* Illustrated history scenes. Each ILLUS[name](p, t) returns SVG markup for a 1080x1920 frame.
    p = progress 0..1 through the illustration's span, t = seconds since it appeared. Deterministic. */
-(function () {
+(function (root) {
   const rng = (seed) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
   const f = (n) => n.toFixed(1);
 
@@ -206,5 +206,115 @@
     return s;
   }
 
-  window.ILLUS = { dig, opening, speech, stuck };
-})();
+  // ======================================================================
+  // v2 scenes: drawn characters (engine/characters.js + engine/cast.js) on sets (engine/sets.js)
+  // ======================================================================
+  const CH = () => root.CHAR, CA = () => root.CAST, SE = () => root.SETS;
+  const cl = (v) => Math.max(0, Math.min(1, v));
+  const ez = (u) => { u = cl(u); return u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; };
+  const specCache = {};
+  function castVar(id, seed) { // a cast entry with deterministic per-person variation
+    const key = id + ":" + seed;
+    if (!specCache[key]) specCache[key] = CH().vary(CA()[id], rng(seed * 31 + 7));
+    return specCache[key];
+  }
+  function people(list, t) { // [{id, seed, x, y, ...figure opts}] -> SVG, back to front
+    return list.slice().sort((a, b) => a.y - b.y).map((o) => CH().figure(o.id ? castVar(o.id, o.seed || 0) : o.spec, Object.assign({ t }, o))).join("");
+  }
+
+  // ---- 1859: digging the canal ----
+  function dig2(p, t) {
+    const H = 640, r = rng(42);
+    let s = SE().desert_dawn(t, p, { horizon: H }) + SE().trench(t, p, { horizon: H });
+    s += `<g transform="translate(540 1100) scale(${f(1 + 0.05 * p)}) translate(-540 -1100)">`;
+    const list = [];
+    for (let i = 0; i < 44; i++) {
+      const y = H + 30 + Math.pow(r(), 1.1) * 600, k = (y - H) / (1920 - H), sc = 0.06 + 1.35 * k;
+      const zone = r(), side = i % 2 ? 1 : -1; const x0 = zone < 0.5 ? 540 + side * r() * 430 * k : 540 + side * (490 + r() * 380) * k;
+      const carry = r() < 0.35, flip = r() < 0.5 ? 1 : -1;
+      const x = carry ? x0 + flip * ((t * 34 * sc + r() * 50) % (160 * k + 40)) : x0;
+      list.push({ id: i % 7 === 3 ? "fellaha_1859" : "fellah_1859", seed: i, x, y, scale: sc, flip, view: "side",
+        pose: carry ? "carry_head" : "dig", phase: r(), speed: 0.85 + r() * 0.3,
+        prop: carry ? { name: "basket", hand: "head" } : { name: "hoe" } });
+    }
+    list.push({ id: "engineer_europe_1859", x: 900, y: 1290, scale: 0.92, flip: -1, pose: "point", prop: { name: "plans", hand: "B" }, seed: 1 });
+    list.push({ id: "foreman_1859", x: 170, y: 1280, scale: 0.86, flip: 1, pose: "idle", prop: { name: "stick", hand: "F" }, seed: 2 });
+    s += people(list, t) + `</g>`;
+    for (let i = 0; i < 40; i++) { const x = (r() * 1080 + t * (20 + r() * 30)) % 1080, y = 860 + r() * 500 - (t * 15 * r()) % 200; s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(2 + r() * 5)}" fill="#fff3d9" opacity="${f(0.2 + 0.3 * r())}"/>`; }
+    return s;
+  }
+
+  // ---- 1869: opening ceremony ----
+  function opening2(p, t) {
+    const r = rng(1869);
+    let s = SE().canal_dusk(t, p, { horizon: 720, waterEnd: 1130 });
+    s += SE().ship(150 + t * 70, 930, 0.48, t, "#2d2230") + SE().ship(980 - t * 55, 1045, 0.6, t + 1, "#1d2a3a");
+    s += SE().canal_bank(t, p, { y: 1120 });
+    const ids = ["effendi_1869", "fellah_1859", "dignitary_europe_1869", "fellaha_1859", "sailor_1869", "man_galabiya_1956", "woman_milaya_1956"];
+    const poses = ["cheer", "wave", "clap", "fist_pump", "stand"];
+    const list = [];
+    [[1250, 0.42, 11], [1330, 0.5, 10], [1420, 0.58, 9]].forEach(([y, sc, n], row) => {
+      for (let i = 0; i < n; i++) list.push({ id: ids[Math.floor(r() * ids.length)], seed: row * 20 + i, x: (i + 0.5) * 1080 / n + (r() - 0.5) * 40, y: y + r() * 14, scale: sc * (0.92 + r() * 0.14), view: "back", pose: poses[Math.floor(r() * poses.length)], phase: r() * 6 });
+    });
+    return s + people(list, t);
+  }
+
+  // ---- 1875: Egypt's canal shares sold to Britain ----
+  function shares(p, t) {
+    let s = SE().palace_hall(t, p, { floor: 1050 });
+    const give = ez((p - 0.08) / 0.3), back = ez((p - 0.62) / 0.25); // khedive's arm out, then back
+    const reach = ez((p - 0.3) / 0.2), keep = ez((p - 0.62) / 0.25);
+    const handed = p > 0.52;
+    s += SE().desk(540, 1250, 1);
+    // money moves from the British side to the Egyptian side after the hand-over
+    const m = ez((p - 0.6) / 0.3);
+    s += `<g transform="translate(${f(650 - 200 * m)},${f(1092 - 40 * Math.sin(Math.PI * m))}) scale(.9)">${CH().PROPS.moneybag({})}</g>`;
+    s += CH().figure(castVar("khedive_1870s", 1), { x: 270, y: 1250, scale: 1.08, pose: "hand_over", k: give * (1 - back), t, prop: handed ? null : { name: "document" }, seed: 3 });
+    s += CH().figure(castVar("british_official_1875", 2), { x: 810, y: 1250, scale: 1.05, flip: -1, pose: "receive", k: reach * (1 - keep * 0.8), t, prop: handed ? { name: "document", angle: 70 } : null, seed: 4 });
+    if (p > 0.45 && p < 0.62) { const k = (p - 0.45) / 0.17; s += `<circle cx="540" cy="930" r="${f(40 + 160 * k)}" fill="none" stroke="#ffd27a" stroke-width="${f(10 * (1 - k))}" opacity="${f(1 - k)}"/>`; }
+    return s;
+  }
+
+  // ---- 1956: nationalisation speech ----
+  function speech2(p, t) {
+    let s = SE().rally_night(t, p) + SE().rally_stage(t, p, { y: 1060 }) + SE().rally_stage(t, p, { y: 1060, part: "waves" });
+    s += CH().figure(castVar("speaker_1956", 1), { x: 540, y: 1080, scale: 1.02, view: "front", pose: "speech", t, seed: 5 });
+    s += SE().rally_stage(t, p, { y: 1060, part: "podium" });
+    const r = rng(1956);
+    const ids = ["man_suit_1956", "man_galabiya_1956", "student_1956", "woman_dress_1956", "woman_milaya_1956", "man_galabiya_1956"];
+    const poses = ["cheer", "fist_pump", "wave", "clap", "cheer"];
+    const list = [];
+    [[1370, 0.7, 9], [1480, 0.86, 8], [1610, 1.02, 7]].forEach(([y, sc, n], row) => {
+      for (let i = 0; i < n; i++) list.push({ id: ids[Math.floor(r() * ids.length)], seed: 100 + row * 20 + i, x: (i + 0.5) * 1080 / n + (r() - 0.5) * 50 + (row % 2) * 30, y: y + r() * 16, scale: sc * (0.92 + r() * 0.14), view: "back", pose: poses[Math.floor(r() * poses.length)], phase: r() * 6 });
+    });
+    s += people(list, t);
+    s += `<defs><linearGradient id="sp_fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1733" stop-opacity="0"/><stop offset="1" stop-color="#0b1733" stop-opacity=".55"/></linearGradient></defs><rect y="1050" width="1080" height="870" fill="url(#sp_fade)"/>`;
+    return s;
+  }
+
+  // ---- generic stage, driven from episode.json ----
+  // {"type":"illus","name":"stage","set":"palace_hall","set_opts":{...},
+  //  "actors":[{"cast":"khedive_1870s","x":300,"y":1250,"scale":1,"view":"side","flip":1,"pose":"talk","prop":{"name":"scroll"},
+  //             "move":{"to":[600,1250],"from_p":0.2,"to_p":0.6}}],
+  //  "crowd":{"cast":["man_suit_1956"],"rows":[[1330,0.7,9]],"view":"back","poses":["cheer"],"seed":3}}
+  function stage(p, t, el) {
+    el = el || {};
+    const setFn = SE()[el.set || "desert_dawn"];
+    let s = setFn ? setFn(t, p, el.set_opts || {}) : `<rect width="1080" height="1920" fill="${el.bg || "#f3ead8"}"/>`;
+    const list = (el.actors || []).map((a, i) => {
+      let x = a.x || 540, y = a.y || 1250;
+      if (a.move) { const u = ez((p - (a.move.from_p || 0)) / Math.max(0.01, (a.move.to_p || 1) - (a.move.from_p || 0))); x += (a.move.to[0] - x) * u; y += (a.move.to[1] - y) * u; }
+      return Object.assign({}, a, { id: a.cast, seed: a.seed || i + 1, x, y });
+    });
+    if (el.crowd) {
+      const c = el.crowd, r = rng(c.seed || 7);
+      (c.rows || []).forEach(([y, sc, n], row) => { for (let i = 0; i < n; i++) list.push({ id: c.cast[Math.floor(r() * c.cast.length)], seed: 500 + row * 30 + i, x: (i + 0.5) * 1080 / n + (r() - 0.5) * 40, y: y + r() * 14, scale: sc * (0.92 + r() * 0.14), view: c.view || "front", pose: (c.poses || ["stand"])[Math.floor(r() * (c.poses || ["stand"]).length)], phase: r() * 6 }); });
+    }
+    s += people(list, t);
+    if (el.front && SE()[el.front.set]) s += SE()[el.front.set](t, p, el.front.opts || {});
+    return s;
+  }
+
+  root.ILLUS = { dig: dig2, opening: opening2, shares, speech: speech2, stuck, stage, dig_v1: dig, opening_v1: opening, speech_v1: speech };
+  if (typeof module !== "undefined" && module.exports) module.exports = root.ILLUS;
+})(typeof window !== "undefined" ? window : globalThis);
