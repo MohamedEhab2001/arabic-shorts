@@ -207,7 +207,7 @@
   }
 
   function place(n, x, y, scale, alpha, extra = "") {
-    n.style.display = alpha > 0.001 ? "block" : "none";
+    n.style.display = alpha > 0.001 ? "" : "none"; // "" keeps the class display (e.g. .flagrow is flex)
     n.style.left = x + "px"; n.style.top = y + "px";
     n.style.opacity = alpha;
     n.style.transform = `translate(-50%,-50%) scale(${scale}) ${extra}`;
