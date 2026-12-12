@@ -242,6 +242,14 @@
           case "flags": el._n = mk("div", "abs flagrow", el.codes.map((c) => flagImg(c, el.size || 150)).join("")); break;
           case "title": el._n = mk("div", "abs title", `${el.text}${el.sub ? `<div class="sub">${fmtDigits(el.sub)}</div>` : ""}`); break;
           case "follow": el._n = mk("div", "abs follow", `🔔 ${el.text}`); break;
+          case "photo": { // a real photo (assets/photos, credited in index.json) with a slow Ken Burns move
+            const ph = (TL.photos || {})[el.id] || {}; const card = el.fit === "card";
+            const bw = card ? (el.w || 900) : W, bh = card ? (el.h || 640) : H;
+            const cr = el.credit === false ? "" : `<div class="phcredit">📷 ${ph.author || ""} · ${ph.licence || ""} · Wikimedia Commons</div>`;
+            el._n = mk("div", "abs photo" + (card ? " photocard" : ""), `<div class="phbox" style="width:${bw}px;height:${bh}px"><img src="/assets/photos/${ph.file}"></div>${cr}${el.label ? `<div class="phlabel">${fmtDigits(el.label)}</div>` : ""}`);
+            el._box = [bw, bh]; el._img = el._n.querySelector("img"); el._ph = ph;
+            break;
+          }
           case "pin": el._n = mk("div", "abs pinlabel", fmtDigits(el.text)); if (el.color) { el._n.style.background = el.color; el._n.style.color = "#fff"; } break;
           case "pie":
             el._n = mk("div", "abs", `<div style="display:flex;align-items:center;gap:40px;direction:ltr">
@@ -283,6 +291,10 @@
     const cut = polyCut(pts, frac);
     const d = toD(cut.pts);
     const op = (el.opacity == null ? 1 : el.opacity) * tm.a;
+    if (el.fill) { // closed outline (an enclave, a region): the fill fades in once the outline is drawn
+      const fa = clamp((tm.k - drawSecs) / 0.35);
+      if (fa > 0) svgEl("path", { d: toD(pts) + "Z", fill: el.fill, "fill-opacity": (el.fill_opacity == null ? 0.55 : el.fill_opacity) * fa, stroke: "none", opacity: op });
+    }
     if (el.width > 0) {
       if (el.glow) svgEl("path", { d, fill: "none", stroke: el.color, "stroke-width": el.width * 3, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.25 * op });
       svgEl("path", { d, fill: "none", stroke: "#0a1a30", "stroke-width": el.width + 6, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.5 * op, "stroke-dasharray": el.dash ? `${el.width * 2.2} ${el.width * 1.6}` : "none" });
@@ -377,6 +389,19 @@
         }
         case "stat": case "tag": case "title":
           place(el._n, el.pos[0], el.pos[1], pop(tm.k) * tm.so, tm.a); break;
+        case "photo": {
+          const [bw, bh] = el._box, [iw, ih] = el._ph.size || [1600, 1067];
+          const span = ((el.out == null ? 1 : el.out) - (el.in || 0)) * dur;
+          const u = 0.5 - 0.5 * Math.cos(Math.PI * clamp(tm.k / Math.max(0.5, span))); // ease in and out
+          const A = Object.assign({ x: 0.5, y: 0.5, z: 1 }, el.from || {}), B = Object.assign({ x: 0.5, y: 0.5, z: 1.15 }, el.to || {});
+          const z = lerp(A.z, B.z, u), fx = lerp(A.x, B.x, u), fy = lerp(A.y, B.y, u);
+          const sc = Math.max(bw / iw, bh / ih) * z, w = iw * sc, h = ih * sc;
+          const left = clamp(bw / 2 - fx * w, bw - w, 0), top = clamp(bh / 2 - fy * h, bh - h, 0);
+          el._img.style.cssText = `position:absolute;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;left:${left.toFixed(1)}px;top:${top.toFixed(1)}px`;
+          const card = el.fit === "card", pos = el.pos || [540, 960];
+          place(el._n, card ? pos[0] : 540, card ? pos[1] : 960, card ? pop(tm.k) * tm.so : 1, tm.a, card ? `rotate(${el.rot == null ? -2 : el.rot}deg)` : "");
+          break;
+        }
         case "flags": {
           place(el._n, el.pos[0], el.pos[1], tm.so, tm.a);
           // flags arrive one after another, each with its own spring, then wave gently
@@ -468,6 +493,7 @@
     const flags = new Set();
     for (const s of TL.scenes) for (const el of s.elements) { (el.codes || []).forEach((c) => flags.add(c)); ["flag", "to_flag"].forEach((k) => el[k] && flags.add(el[k])); }
     await Promise.all([...flags].map((c) => new Promise((res) => { const i = new Image(); i.onload = i.onerror = res; i.src = `/assets/flags/${c}.svg`; })));
+    await Promise.all(TL.scenes.flatMap((s) => s.elements.filter((e) => e.type === "photo").map((e) => e._img && e._img.decode ? e._img.decode().catch(() => {}) : null)));
     return true;
   };
 })();

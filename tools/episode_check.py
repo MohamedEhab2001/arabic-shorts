@@ -17,9 +17,9 @@ import json, shutil, subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VIEWS = {"globe": "3D globe", "map": "flat map", "scene": "drawn scene"}
+VIEWS = {"globe": "3D globe", "map": "flat map", "scene": "drawn scene", "photo": "real photo"}
 GLOBE_MOVES = ("fly_to", "hop", "orbit", "camera")
-KNOWN_TYPES = {"highlight", "route", "arrow", "pin", "label", "year", "tag", "stat", "counter", "title", "follow", "flags", "pie", "illus"}
+KNOWN_TYPES = {"highlight", "route", "arrow", "pin", "label", "year", "tag", "stat", "counter", "title", "follow", "flags", "pie", "illus", "photo"}
 FLAG_SRC = ROOT / "node_modules" / "flag-icons" / "flags" / "4x3"
 
 
@@ -51,7 +51,7 @@ def check(ep_dir, ep, fix=False, strict=True):
     cast = lib["cast"] | set(ep_cast)
     paths = lib["paths"] | set(ep.get("paths", {}))
     problems, notes = [], []
-    missing = {k: {} for k in ("flag", "country", "path", "illus", "set", "cast", "pose", "prop", "wear", "outfit", "element type")}
+    missing = {k: {} for k in ("flag", "country", "path", "photo", "illus", "set", "cast", "pose", "prop", "wear", "outfit", "element type")}
 
     def need(kind, name, where):
         missing[kind].setdefault(name, []).append(where)
@@ -70,6 +70,8 @@ def check(ep_dir, ep, fix=False, strict=True):
             problems.append(f"scene {sid}: a globe scene needs a camera move: one of {', '.join(GLOBE_MOVES)}")
         elif view == "scene" and not any(e.get("type") == "illus" for e in sc.get("elements", [])):
             problems.append(f"scene {sid}: a drawn scene needs an \"illus\" element")
+        elif view == "photo" and not any(e.get("type") == "photo" for e in sc.get("elements", [])):
+            problems.append(f"scene {sid}: a photo scene needs a \"photo\" element (tools/photos.py fetches one with its licence)")
         elif view == "map" and "camera" not in sc:
             problems.append(f"scene {sid}: a map scene needs \"camera\" keys")
         # the assets
@@ -86,6 +88,11 @@ def check(ep_dir, ep, fix=False, strict=True):
                         need("country", iso, where)
             if t == "route" and el.get("path") not in paths:
                 need("path", el.get("path"), where)
+            if t == "photo":
+                pidx = ROOT / "assets" / "photos" / "index.json"
+                known = json.loads(pidx.read_text()) if pidx.exists() else {}
+                if el.get("id") not in known or not (ROOT / "assets" / "photos" / known[el["id"]]["file"]).exists():
+                    need("photo", el.get("id"), where)
             if t == "illus":
                 name = el.get("name")
                 if name not in lib["illus"]:
@@ -127,7 +134,7 @@ def check(ep_dir, ep, fix=False, strict=True):
         elif not src.exists() and FLAG_SRC.exists():
             missing["flag"][code] = where + ["(not in flag-icons either: check the code, ISO 3166-1 alpha-2, lower case)"]
     hint = {"flag": "run with --fix (or npm install first)", "country": "not in assets/geo: use a pin instead",
-            "path": "add it to engine/paths.js or the episode's \"paths\"", "illus": "write it in engine/illus.js, or use \"stage\"",
+            "path": "add it to engine/paths.js or the episode's \"paths\"", "photo": "python3 tools/photos.py search ... then fetch \"File:...\" <id> (free licences only)", "illus": "write it in engine/illus.js, or use \"stage\"",
             "set": "draw it in engine/sets.js", "cast": "add it to engine/cast.js (docs/CHARACTERS.md)",
             "pose": "add it to POSES in engine/characters.js", "prop": "add it to PROPS in engine/characters.js",
             "wear": "add a case to headwear() in engine/characters.js", "outfit": "add it to the outfits in engine/characters.js",

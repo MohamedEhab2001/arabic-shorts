@@ -577,6 +577,10 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
         scenes.append(s); cursor = end
 
     timeline = {"duration": round(cursor, 3), "digits": ep.get("digits", "western"), "paths": ep.get("paths", {}), "cast": ep.get("cast", {}), "scenes": scenes}
+    pids = {e["id"] for sc in ep["scenes"] for e in sc.get("elements", []) if e.get("type") == "photo"}
+    if pids:
+        idx = json.loads((ROOT / "assets" / "photos" / "index.json").read_text())
+        timeline["photos"] = {k: idx[k] for k in pids if k in idx}
     if uses_globe(ep):  # 3D globe scenes: build any relief texture the episode lists that is not there yet
         sys.path.insert(0, str(ROOT / "tools")); import terrain
         timeline["terrain"] = terrain.ensure(ep)
@@ -644,6 +648,12 @@ def description(ep):
         urls = list(dict.fromkeys(s["url"] for s in ep["sources"] if s.get("url")))
         parts.append("Sources:\n" + "\n".join(urls))
     credits = ["Map data: Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com."]
+    pids = [e["id"] for sc in ep.get("scenes", []) for e in sc.get("elements", []) if e.get("type") == "photo"]
+    if pids:  # real photos: author, licence and source for each, as their licences require
+        idx = json.loads((ROOT / "assets" / "photos" / "index.json").read_text())
+        for pid in dict.fromkeys(pids):
+            p = idx[pid]
+            credits.append(f"Photo: \"{p['title']}\" by {p['author']}, {p['licence']} ({p['licence_url']}), via Wikimedia Commons: {p['source']}")
     if uses_globe(ep):
         credits.append((ROOT / "assets" / "terrain" / "CREDITS.txt").read_text().strip())
     parts.append("Credits:\n" + "\n".join(credits))

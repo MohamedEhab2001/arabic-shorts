@@ -152,6 +152,13 @@
     const h = spec.hair || {}; const c = h.color || "#1d1712"; const ol = dark(c, 0.3);
     const st = h.style || "short";
     if (st === "none" || st === "bald") return st === "bald" ? (view === "front" ? `<path d="M-37,-4 q-2,-14 4,-22 M37,-4 q2,-14 -4,-22" stroke="${c}" stroke-width="9" fill="none" stroke-linecap="round"/>` : `<path d="M-30,-6 q-6,-14 0,-24" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round"/>`) : "";
+    if (st === "long") { // shoulder-length curls (17th-century periwig)
+      const curls = (pts) => pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="13" fill="${c}" stroke="${ol}" stroke-width="2.5"/>`).join("");
+      if (view === "front") return curls([[-44, 0], [-46, 22], [-44, 44], [-36, 62], [44, 0], [46, 22], [44, 44], [36, 62]])
+        + blob([[-40, -2], [-40, -30], [-22, -48], [0, -50], [22, -48], [40, -30], [40, -2], [26, -26], [0, -32], [-26, -26]], c, ol, 3);
+      return curls([[-34, 10], [-38, 32], [-34, 54], [-24, 70], [-12, 60]])
+        + blob([[-38, 6], [-40, -20], [-26, -42], [4, -48], [30, -38], [36, -22], [14, -28], [-6, -22], [-20, -8], [-26, 10]], c, ol, 3);
+    }
     if (view === "front") {
       if (st === "side_part") return blob([[-38, -2], [-40, -26], [-24, -44], [6, -48], [32, -40], [40, -18], [38, -2], [30, -22], [10, -30], [-14, -26]], c, ol, 3);
       if (st === "curly") return blob([[-40, 0], [-44, -24], [-30, -44], [-8, -50], [16, -50], [36, -40], [44, -20], [40, 0], [30, -22], [0, -28], [-28, -22]], c, ol, 3);
@@ -193,6 +200,11 @@
       case "bowler":
         return fr ? `<ellipse cx="0" cy="-26" rx="48" ry="9" fill="${c}" stroke="${ol}" stroke-width="3"/><path d="M-32,-28 q0,-46 32,-46 q32,0 32,46z" fill="${c}" stroke="${ol}" stroke-width="3"/>`
           : `<path d="M-48,-22 q48,-14 88,-8" stroke="${c}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M-32,-24 q0,-46 30,-48 q30,2 32,40z" fill="${c}" stroke="${ol}" stroke-width="3"/>`;
+      case "cavalier": { // 17th-century wide-brimmed felt hat with a plume
+        const pl = w.plume || "#f4efe2", br = dark(c, 0.1), bd = w.band || "#c9a24a";
+        return fr ? `<path d="M-30,-60 q-50,-30 -70,4 q30,-14 56,6z" fill="${pl}" stroke="${dark(pl, 0.3)}" stroke-width="2"/><ellipse cx="0" cy="-30" rx="74" ry="15" fill="${br}" stroke="${ol}" stroke-width="3"/><path d="M-32,-32 q0,-42 32,-42 q32,0 32,42z" fill="${c}" stroke="${ol}" stroke-width="3"/><path d="M-32,-38 h64" stroke="${bd}" stroke-width="6"/>`
+          : `<path d="M-24,-58 q-52,-36 -80,0 q34,-16 62,10z" fill="${pl}" stroke="${dark(pl, 0.3)}" stroke-width="2"/><path d="M-74,-10 q66,-40 142,-18" stroke="${ol}" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M-74,-10 q66,-40 142,-18" stroke="${br}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M-32,-26 q2,-42 34,-42 q30,2 32,34z" fill="${c}" stroke="${ol}" stroke-width="3"/><path d="M-32,-32 L34,-36" stroke="${bd}" stroke-width="6"/>`;
+      }
       case "pith_helmet": {
         const ln = dark(c, 0.15);
         return fr ? `<ellipse cx="0" cy="-22" rx="56" ry="12" fill="${c}" stroke="${ol}" stroke-width="3"/><path d="M-40,-24 q0,-50 40,-52 q40,2 40,52z" fill="${c}" stroke="${ol}" stroke-width="3"/><path d="M-38,-34 h76" stroke="${ln}" stroke-width="6"/><circle cx="0" cy="-76" r="5" fill="${ln}"/>`

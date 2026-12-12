@@ -177,7 +177,49 @@
       s += `<path d="M860,${F} V780" stroke="#3a3a44" stroke-width="6"/><circle cx="860" cy="770" r="26" fill="#3a3a44"/><path d="M836,760 L900,700" stroke="#3a3a44" stroke-width="6"/><path d="M880,690 l50,-10 l-6,40z" fill="#3a3a44"/>`;
       return s;
     },
+    // ---- rock shelter in the Gilf Kebir: sandstone overhang with red-ochre painted figures (drawn, not a copy of the real panel) ----
+    rock_shelter(t, p, o = {}) {
+      const r = rng(o.seed || 1933), G = o.ground || 1150;
+      let s = grad("rs_sky", [[0, "#f2a65a"], [0.6, "#ffd8a0"], [1, "#fff0d0"]]);
+      s += `<rect width="1080" height="${G}" fill="url(#rs_sky)"/><circle cx="860" cy="${G - 330}" r="80" fill="#fff4d8" opacity=".9"/>`;
+      // distant mesas of the plateau
+      s += `<path d="M0,${G - 160} L120,${G - 170} L150,${G - 240} L330,${G - 245} L360,${G - 170} L560,${G - 175} L600,${G - 220} L760,${G - 225} L790,${G - 165} L1080,${G - 170} L1080,${G} L0,${G}Z" fill="#c98a5a" opacity=".55"/>`;
+      // the overhang: a dark hollow under a heavy sandstone lip
+      s += `<path d="M-20,180 L1100,140 L1100,330 Q860,420 600,400 Q330,385 160,450 L-20,470Z" fill="#a8623a"/>`;
+      for (let i = 0; i < 6; i++) s += `<path d="M-20,${210 + i * 40} Q540,${170 + i * 44} 1100,${160 + i * 30}" stroke="#8e4f2c" stroke-width="${f(4 + i)}" fill="none" opacity=".5"/>`;
+      s += `<path d="M-20,470 L160,450 Q330,385 600,400 Q860,420 1100,330 L1100,${G - 120} Q800,${G - 60} 540,${G - 90} Q260,${G - 120} -20,${G - 60}Z" fill="#c98656"/>`;
+      s += `<path d="M-20,470 L160,450 Q330,385 600,400 Q860,420 1100,330 L1100,420 Q800,500 540,490 Q260,480 -20,560Z" fill="#7a4026" opacity=".55"/>`;
+      // painted panel: small red-ochre people with spread arms and legs, hand stencils
+      const ochre = "#9c2f1c", fig = (x, y, sc, a) => `<g transform="translate(${f(x)},${f(y)}) rotate(${f(a)}) scale(${f(sc)})" fill="${ochre}" stroke="${ochre}" stroke-linecap="round"><circle r="7" cx="0" cy="-16"/><path d="M0,-9 L0,10 M-18,-6 L0,-2 L18,-8 M0,10 L-16,22 M0,10 L14,24" stroke-width="5" fill="none"/></g>`;
+      const k = Math.min(1, 0.4 + p * 1.2);
+      for (let i = 0; i < 16; i++) { const x = 140 + r() * 800, y = 560 + r() * 260, sc = 1 + r() * 0.8, a = -70 + r() * 40; if (r() < k) s += fig(x, y, sc, a); }
+      for (const [x, y] of [[230, 610], [820, 580], [700, 760]]) s += `<path d="M${x},${y} m-14,20 q-4,-30 2,-44 m6,44 q0,-34 6,-50 m4,50 q4,-32 10,-46 m2,48 q8,-24 16,-30 m-38,52 q14,22 34,0 q6,-8 4,-22" stroke="#e8d0b0" stroke-width="7" fill="none" opacity=".5"/>`;
+      // sand floor with ripples and scattered stones
+      s += `<rect y="${G}" width="1080" height="${1920 - G}" fill="#e2b77c"/>`;
+      for (let i = 0; i < 9; i++) s += `<path d="M0,${G + 40 + i * 70} Q270,${G + 20 + i * 70} 540,${G + 44 + i * 70} T1080,${G + 30 + i * 70}" stroke="#d2a265" stroke-width="5" fill="none" opacity=".6"/>`;
+      for (let i = 0; i < 26; i++) s += `<ellipse cx="${f(r() * 1080)}" cy="${f(G + 30 + r() * 700)}" rx="${f(6 + r() * 16)}" ry="${f(4 + r() * 7)}" fill="#8e5a34" opacity=".55"/>`;
+      return s;
+    },
     // ---- palace hall interior (1870s) ----
+    // ---- 17th-century hall for signing a treaty: two tapestries, tall windows, candles, a table with the document ----
+    treaty_hall_1659(t, p, o = {}) {
+      const F = o.floor || 1080;
+      let s = grad("th_wall", [[0, "#5a4632"], [1, "#7a5e40"]]) + grad("th_floor", [[0, "#6b4a2a"], [1, "#3a2614"]]);
+      s += `<rect width="1080" height="${F}" fill="url(#th_wall)"/>`;
+      for (const x of [140, 940]) {
+        s += `<rect x="${x - 90}" y="260" width="180" height="520" rx="90" fill="#2a1e12"/><rect x="${x - 72}" y="280" width="144" height="480" rx="72" fill="#f4dca0" opacity=".85"/>`;
+        s += `<path d="M${x},280 V760 M${x - 72},520 H${x + 72}" stroke="#2a1e12" stroke-width="8"/>`;
+      }
+      s += `<rect x="300" y="240" width="210" height="430" fill="#9a2a22" stroke="#c9a24a" stroke-width="8"/><rect x="330" y="300" width="150" height="40" fill="#e9c44a"/><rect x="330" y="380" width="150" height="40" fill="#e9c44a"/><rect x="330" y="460" width="150" height="40" fill="#e9c44a"/>`;
+      s += `<rect x="570" y="240" width="210" height="430" fill="#24407a" stroke="#c9a24a" stroke-width="8"/>`;
+      for (const [x, y] of [[620, 320], [730, 320], [675, 430], [620, 540], [730, 540]]) s += `<path d="M${x},${y + 20} q-14,-14 0,-34 q14,20 0,34 M${x - 16},${y + 6} h32" stroke="#e9c44a" stroke-width="6" fill="none"/>`;
+      s += `<rect y="${F}" width="1080" height="${1920 - F}" fill="url(#th_floor)"/>`;
+      for (let i = 0; i < 9; i++) s += `<path d="M${i * 150 - 60},${F} L${(i * 150 - 60 - 540) * 1.8 + 540},1920" stroke="#2a1a0c" stroke-width="4" opacity=".45"/>`;
+      s += `<path d="M300,${F + 40} H780 L820,${F + 170} H260Z" fill="#7a1e1e" stroke="#3a0e0e" stroke-width="5"/><path d="M290,${F + 170} V${F + 330} M790,${F + 170} V${F + 330}" stroke="#3a2614" stroke-width="18"/>`;
+      s += `<g opacity="${f(Math.min(1, p * 3))}"><rect x="470" y="${F + 50}" width="140" height="90" fill="#fbf2dc" stroke="#8a6d3b" stroke-width="3" transform="rotate(-4 540 ${F + 95})"/><path d="M490,${F + 75} h90 M490,${F + 92} h80 M490,${F + 109} h60" stroke="#8a6d3b" stroke-width="3" transform="rotate(-4 540 ${F + 95})"/><circle cx="585" cy="${F + 122}" r="12" fill="#b8322a"/></g>`;
+      for (const x of [340, 740]) { const fl = 1 + 0.12 * Math.sin(t * 9 + x); s += `<rect x="${x - 8}" y="${F - 20}" width="16" height="60" fill="#f4efe2"/><ellipse cx="${x}" cy="${F - 32}" rx="${f(7 * fl)}" ry="${f(14 * fl)}" fill="#ffc94a"/><circle cx="${x}" cy="${F - 30}" r="40" fill="#ffd27a" opacity=".18"/>`; }
+      return s;
+    },
     palace_hall(t, p, o = {}) {
       const F = o.floor || 1050;
       let s = grad("ph_wall", [[0, "#5a2a2e"], [1, "#7a3a36"]]) + grad("ph_floor", [[0, "#8a5a34"], [1, "#4a2a18"]]);

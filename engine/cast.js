@@ -164,6 +164,32 @@
       outfit: { type: "suit", color: "#4a5262", shirt: "#f4f1ea", tie: "#2f4f8a" },
       legs: { type: "trousers", color: "#4a5262" }, feet: { type: "shoes", color: "#2a1a10" },
     },
+    // ---------------- 1930s desert exploration ----------------
+    explorer_europe_1930s: {
+      note: "European desert explorer of the 1930s: khaki shirt with rolled sleeves, sun helmet, trousers and boots, neat moustache. A generic type, not a portrait of anyone.",
+      tags: ["europe", "1930s", "explorer", "desert"],
+      skin: "#e2b08a", hair: { style: "side_part", color: "#4a3420" }, face: { mustache: "thick", brows: "thick", color: "#4a3420" },
+      head: { wear: "pith_helmet", color: "#d9c79a" },
+      outfit: { type: "shirt", color: "#b9a476", sleeves: "rolled" },
+      legs: { type: "trousers", color: "#7a6a4a" }, feet: { type: "boots", color: "#4a2e16" },
+    },
+    // ---------------- 1659: Peace of the Pyrenees ----------------
+    diplomat_spain_1659: {
+      note: "Spanish envoy of the 1650s: black coat, white collar, wide-brimmed hat, moustache and small beard. A generic type, not a portrait.",
+      tags: ["spain", "1650s", "diplomat", "official"],
+      skin: "#e2b08a", hair: { style: "side_part", color: "#2a1a10" }, face: { mustache: "handlebar", beard: "short", color: "#2a1a10" },
+      head: { wear: "cavalier", color: "#1c1820", plume: "#2a2430", band: "#4a4450" },
+      outfit: { type: "frock_coat", color: "#1f1c24", shirt: "#f7f3ea", cravat: "#f7f3ea", vest: "#3a3440" },
+      legs: { type: "trousers", color: "#1f1c24" }, feet: { type: "shoes", color: "#141018" },
+    },
+    diplomat_france_1659: {
+      note: "French envoy of the 1650s: long curled wig, red coat with gold trim, lace cravat, plumed hat. A generic type, not a portrait.",
+      tags: ["france", "1650s", "diplomat", "official"],
+      skin: "#f0c8a4", hair: { style: "long", color: "#5a3a1c" }, face: { mustache: "thick", color: "#5a3a1c" },
+      head: { wear: "cavalier", color: "#2f2a3a", plume: "#f4efe2", band: "#c9a24a" },
+      outfit: { type: "frock_coat", color: "#9a2a2a", shirt: "#f7f3ea", cravat: "#f7f3ea", vest: "#c9a24a" },
+      legs: { type: "trousers", color: "#3a2a2a" }, feet: { type: "shoes", color: "#141018" },
+    },
   };
   if (typeof module !== "undefined" && module.exports) module.exports = CAST; else root.CAST = CAST;
 })(typeof window !== "undefined" ? window : globalThis);
