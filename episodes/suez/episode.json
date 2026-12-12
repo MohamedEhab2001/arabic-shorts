@@ -2,6 +2,15 @@
   "id": "suez",
   "title": "قناة السويس",
   "target_seconds": 54,
+  "editorial": {
+    "hook": "contrast",
+    "arc": "timeline",
+    "angle": {
+      "type": "egypt",
+      "scene": "britain",
+      "note": "Connect the canal’s financing and sale of Egypt’s stake to the timeline of British occupation."
+    }
+  },
   "digits": "western",
   "terrain": [
     {
@@ -197,7 +206,8 @@
           "in": 0.74,
           "color": "#ff6b5b"
         }
-      ]
+      ],
+      "view": "map"
     },
     {
       "id": "dig",
@@ -255,7 +265,8 @@
           "in": 0.62,
           "color": "#ffd27a"
         }
-      ]
+      ],
+      "view": "scene"
     },
     {
       "id": "opening",
@@ -378,7 +389,8 @@
           "in": 0.8,
           "color": "#3ee08f"
         }
-      ]
+      ],
+      "view": "scene"
     },
     {
       "id": "britain",
@@ -484,7 +496,8 @@
           "in": 0.8,
           "size": 130
         }
-      ]
+      ],
+      "view": "scene"
     },
     {
       "id": "nasser",
@@ -624,18 +637,19 @@
           "in": 0.82,
           "color": "#3ee08f"
         }
-      ]
+      ],
+      "view": "scene"
     },
     {
       "id": "today",
-      "chapter": "اليوم",
+      "chapter": "أزمة 2021",
       "say": {
-        "msa": "واليومَ يمرُّ عبرَها نحوُ اثنَي عشرَ بالمئةِ من تجارةِ العالم، وحينَ علِقَت سفينةُ إيفر غيفن عامَ ألفينِ وواحدٍ وعشرين، ارتبكَ العالمُ ستةَ أيام.",
-        "egy": "والنهارده، حوالي اتناشر في المية من تجارة العالم بتعدي منها، ولما سفينة إيفر جيفن اتزنقت فيها سنة ألفين واحد وعشرين، الدنيا كلها اتلخبطت ست أيام."
+        "msa": "عامَ ألفينِ وواحدٍ وعشرين، مرَّ عبرَها نحوُ اثنَي عشرَ بالمئةِ من تجارةِ السِّلَعِ العالمية. وعطَّلت سفينةٌ واحدة، إيفر غيفن، الملاحةَ ستةَ أيام.",
+        "egy": "سنة ألفين واحد وعشرين، كان حوالي اتناشر في المية من تجارة البضايع في العالم بيعدّي من هنا. سفينة واحدة، إيفر جيفن، عطّلت القناة ست أيام."
       },
       "caption": {
-        "msa": "واليوم يمر عبرها نحو 12% من تجارة العالم، وحين علقت سفينة «إيفر غيفن» عام 2021، ارتبك العالم ستة أيام.",
-        "egy": "والنهارده حوالي 12% من تجارة العالم بتعدي منها، ولما سفينة «إيفر جيفن» اتزنقت فيها سنة 2021، الدنيا كلها اتلخبطت 6 أيام."
+        "msa": "عام 2021 مرّ عبرها نحو 12% من تجارة السلع العالمية. وعطّلت سفينة واحدة، إيفر غيفن، الملاحة 6 أيام.",
+        "egy": "سنة 2021 كان حوالي 12% من تجارة البضايع في العالم بيعدّي من هنا. سفينة واحدة، إيفر جيفن، عطّلت القناة 6 أيام."
       },
       "camera": [
         {
@@ -686,7 +700,7 @@
         {
           "type": "stat",
           "text": "12%",
-          "sub": "من تجارة العالم",
+          "sub": "من تجارة السلع سنة 2021",
           "pos": [
             540,
             420
@@ -720,18 +734,19 @@
           "size": 120,
           "dur": 0.15
         }
-      ]
+      ],
+      "view": "scene"
     },
     {
       "id": "outro",
       "chapter": "قناة السويس",
       "say": {
-        "msa": "مئةٌ وثلاثةٌ وتسعونَ كيلومترًا فقط... صنعَت تاريخًا كاملًا. تابِعْنا لقصصٍ أكثر!",
-        "egy": "مية تلاتة وتسعين كيلو بس... عملوا تاريخ بحاله. تابعنا عشان حكايات أكتر!"
+        "msa": "تخيّل أن تضطرَّ كلُّ سفينةٍ للدوران حولَ أفريقيا مجددًا. تابعنا للمزيد من قصص الملاحة.",
+        "egy": "تخيّل لو كل سفينة اضطرت تلف حوالين أفريقيا تاني. تابعنا نكمّل حكايات الملاحة."
       },
       "caption": {
-        "msa": "193 كيلومترًا فقط… صنعت تاريخًا كاملًا. تابعنا لقصص أكثر!",
-        "egy": "193 كيلو بس… عملوا تاريخ بحاله. تابعنا عشان حكايات أكتر!"
+        "msa": "تخيّل أن تضطر كل سفينة للدوران حول أفريقيا مجددًا. تابعنا للمزيد من قصص الملاحة.",
+        "egy": "تخيّل لو كل سفينة اضطرت تلف حوالين أفريقيا تاني. تابعنا نكمّل حكايات الملاحة."
       },
       "camera": [
         {
@@ -788,7 +803,50 @@
           ],
           "in": 0.55
         }
-      ]
+      ],
+      "view": "map"
+    }
+  ],
+  "youtube": {
+    "title": "قناة السويس في دقيقة | من الحفر لتعطّل الملاحة #shorts",
+    "tags": [
+      "قناة السويس",
+      "مصر",
+      "التجارة العالمية",
+      "تاريخ",
+      "shorts"
+    ],
+    "description": "ليه سفينة واحدة عطّلت حركة التجارة؟ رحلة من بداية حفر قناة السويس لحد أزمة إيفر جيفن.",
+    "thumbnail_at": 4.4
+  },
+  "sources": [
+    {
+      "claim": "The Suez Canal measures 193.30 km.",
+      "url": "https://www.suezcanal.gov.eg/English/Pages/FAQ.aspx"
+    },
+    {
+      "claim": "The canal shortens the sea route via the Cape of Good Hope.",
+      "url": "https://www.suezcanal.gov.eg/English/About/Pages/WhySuezCanal.aspx"
+    },
+    {
+      "claim": "The canal project under de Lesseps began in 1859 and opened on 17 November 1869.",
+      "url": "https://www.suezcanal.gov.eg/English/About/SuezCanal/Pages/CanalHistory.aspx"
+    },
+    {
+      "claim": "Hundreds of thousands of Egyptian workers laboured on the canal. Death estimates vary. Egypt sold its 44% stake in 1875 and British occupation followed in 1882.",
+      "url": "https://news.cnrs.fr/articles/the-turbulent-history-of-the-suez-canal"
+    },
+    {
+      "claim": "Nationalisation, invasion and international pressure to withdraw in the 1956 Suez Crisis.",
+      "url": "https://history.state.gov/milestones/1953-1960/suez"
+    },
+    {
+      "claim": "The World Bank estimated the canal carried 12% of merchandise trade at the time of the Ever Given incident.",
+      "url": "https://documents1.worldbank.org/curated/en/158331617393164245/pdf/COVID-19-Trade-Watch-March-2021.pdf#page=5"
+    },
+    {
+      "claim": "The Ever Given blocked the canal for six days in March 2021.",
+      "url": "https://apnews.com/article/e464615cbec0641e7ef4b8c9a721ac54"
     }
   ]
 }

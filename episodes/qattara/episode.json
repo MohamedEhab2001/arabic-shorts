@@ -2,6 +2,15 @@
   "id": "qattara",
   "title": "منخفض القطارة",
   "target_seconds": 54,
+  "editorial": {
+    "hook": "number",
+    "arc": "what_if",
+    "angle": {
+      "type": "egypt",
+      "scene": "no",
+      "note": "Connect the proposal to Egypt’s decision and the landscape seen today."
+    }
+  },
   "digits": "western",
   "tts": "batch",
   "youtube": {

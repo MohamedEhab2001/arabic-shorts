@@ -57,8 +57,17 @@ def check(ep_dir, ep, fix=False, strict=True, originality=True):
         missing[kind].setdefault(name, []).append(where)
 
     variants = list(ep.get("variants", {}))
+    if not variants:
+        problems.append("declare at least one narration variant")
+    ids = set()
     for sc in ep.get("scenes", []):
         sid = sc.get("id", "?")
+        if not sc.get("id") or sid in ids:
+            problems.append(f"scene {sid}: expected a unique scene id")
+        ids.add(sid)
+        if not isinstance(sc.get("elements"), list):
+            problems.append(f"scene {sid}: expected an elements array")
+            continue
         for v in variants:
             if not (sc.get("say") or {}).get(v):
                 problems.append(f"scene {sid}: no narration for variant {v!r}")
@@ -72,11 +81,16 @@ def check(ep_dir, ep, fix=False, strict=True, originality=True):
             problems.append(f"scene {sid}: a drawn scene needs an \"illus\" element")
         elif view == "photo" and not any(e.get("type") == "photo" for e in sc.get("elements", [])):
             problems.append(f"scene {sid}: a photo scene needs a \"photo\" element (tools/photos.py fetches one with its licence)")
-        elif view == "map" and "camera" not in sc:
+        elif view == "map" and not sc.get("camera"):
             problems.append(f"scene {sid}: a map scene needs \"camera\" keys")
         # the assets
         for el in sc.get("elements", []):
             t, where = el.get("type"), f"scene {sid}"
+            start, end = el.get("in", 0), el.get("out", 1)
+            if not (type(start) in (float, int) and type(end) in (float, int) and 0 <= start < end <= 1):
+                problems.append(f"{where}: {t} needs 0 <= in < out <= 1")
+            if t == "route" and el.get("path") in ep.get("paths", {}) and len(ep["paths"][el["path"]]) < 2:
+                problems.append(f"{where}: a route needs at least two points")
             if t not in KNOWN_TYPES:
                 need("element type", t, where)
             for code in (el.get("codes") or []) + [el.get(k) for k in ("flag", "to_flag") if el.get(k)]:

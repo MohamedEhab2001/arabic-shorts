@@ -2,6 +2,15 @@
   "id": "gibraltar",
   "title": "مضيق جبل طارق",
   "target_seconds": 54,
+  "editorial": {
+    "hook": "number",
+    "arc": "journey",
+    "angle": {
+      "type": "comparison",
+      "scene": "water",
+      "note": "Contrast the two currents to explain why a narrow strait connects two very different bodies of water."
+    }
+  },
   "digits": "western",
   "tts": "batch",
   "youtube": {
@@ -199,8 +208,9 @@
             540,
             430
           ],
-          "in": 0.6,
-          "size": 150
+          "in": 0.12,
+          "size": 150,
+          "dur": 0.32
         },
         {
           "type": "pin",
@@ -780,10 +790,10 @@
         }
       ],
       "say": {
-        "egy": "مضيق صغير... بس غيّر تاريخ قارتين! تابعنا عشان حكايات أكتر."
+        "egy": "كل ده في تلتاشر كيلو. تفتكر لو المضيق اتقفل، مية المتوسط هتتغيّر إزاي؟ تابعنا لحكايات البحر."
       },
       "caption": {
-        "egy": "مضيق صغير… بس غيّر تاريخ قارتين! تابعنا عشان حكايات أكتر."
+        "egy": "كل ده في 13 كيلو. تفتكر لو المضيق اتقفل، ميّة المتوسط هتتغيّر إزاي؟ تابعنا لحكايات البحر."
       },
       "elements": [
         {

@@ -2,10 +2,19 @@
   "id": "llivia",
   "title": "ليفيا",
   "target_seconds": 52,
+  "editorial": {
+    "hook": "contrast",
+    "arc": "mystery_reveal",
+    "angle": {
+      "type": "conclusion",
+      "scene": "trick",
+      "note": "A distinction between a town and a village still shapes a journey by road."
+    }
+  },
   "digits": "western",
   "tts": "batch",
   "youtube": {
-    "title": "بلد إسبانية محبوسة جوه فرنسا 😳 ليفيا #shorts",
+    "title": "إزاي كلمة في معاهدة خلّت ليفيا تفضل إسبانية؟ 🇪🇸 #shorts",
     "description": "ليفيا بلد إسبانية صغيرة في جبال البرانس، بس فرنسا محوطاها من كل ناحية. السبب؟ كلمة واحدة في معاهدة سنة 1659: \"قرية\".\n\nحدود ليفيا على الخريطة: © OpenStreetMap contributors (ODbL)",
     "tags": [
       "ليفيا",
@@ -30,12 +39,12 @@
       "url": "https://www.idescat.cat/emex/?id=170940&lang=en"
     },
     {
-      "claim": "By the Treaty of the Pyrenees (7 November 1659) Spain ceded to France the northern part of Cerdanya, 33 villages",
-      "url": "https://en.wikipedia.org/wiki/Treaty_of_the_Pyrenees"
+      "claim": "The 1659 agreement ceded 33 Cerdanya villages. Llívia had received town status in 1528.",
+      "url": "https://llivia.org/files/2022/poum/POUM_LLI_ai_a_Memoria/POUM_LLI_ai_A_Memoria_descriptiva_i_justificativa_Informacio_diligenciat.pdf#page=47"
     },
     {
-      "claim": "Llívia was not ceded because it had the status of a town (vila), not a village, having been the old capital of Cerdanya; this was settled by the Treaty of Llívia (1660)",
-      "url": "https://en.wikipedia.org/wiki/Treaty_of_Ll%C3%ADvia"
+      "claim": "Llívia’s status as a town explains the enclave in France.",
+      "url": "https://www.europarl.europa.eu/RegData/etudes/note/join/2012/474568/IPOL-REGI_NT%282012%29474568_EN.pdf#page=29"
     },
     {
       "claim": "Llívia is joined to the rest of Spain by a road (N-154) about 4 km long that crosses French territory from Puigcerdà",
@@ -322,22 +331,25 @@
     {
       "id": "hook",
       "chapter": "ليفيا",
-      "view": "globe",
-      "fly_to": {
-        "to": [
-          1.98,
-          42.46
-        ],
-        "width": 1.6,
-        "tilt": 36,
-        "from": [
-          30,
-          30
-        ],
-        "spin": 0.1,
-        "approach": 0.6
-      },
+      "view": "map",
       "elements": [
+        {
+          "type": "highlight",
+          "iso": [
+            "FRA"
+          ],
+          "color": "#9b7fd4"
+        },
+        {
+          "type": "route",
+          "path": "llivia",
+          "color": "#ffd23f",
+          "width": 7,
+          "glow": true,
+          "fill": "#e8412c",
+          "fill_opacity": 0.85,
+          "draw": 0.18
+        },
         {
           "type": "pin",
           "at": [
@@ -345,7 +357,7 @@
             42.464
           ],
           "text": "ليفيا",
-          "in": 0.55,
+          "in": 0.22,
           "side": "right",
           "color": "#ffd23f"
         },
@@ -359,7 +371,7 @@
             540,
             420
           ],
-          "in": 0.35,
+          "in": 0.07,
           "size": 130
         }
       ],
@@ -368,7 +380,26 @@
       },
       "caption": {
         "egy": "تخيل بلد إسبانية… بس فرنسا محوطاها من كل ناحية!"
-      }
+      },
+      "camera": [
+        {
+          "t": 0,
+          "center": [
+            1.981,
+            42.464
+          ],
+          "width": 0.24
+        },
+        {
+          "t": 1,
+          "center": [
+            1.981,
+            42.464
+          ],
+          "width": 0.145,
+          "ease": "sine.inOut"
+        }
+      ]
     },
     {
       "id": "where",
@@ -446,7 +477,8 @@
       },
       "caption": {
         "egy": "دي ليفيا، في جبال البرانس، على الحدود بين إسبانيا وفرنسا."
-      }
+      },
+      "transition": 0.6
     },
     {
       "id": "inside",
@@ -575,7 +607,7 @@
         }
       ],
       "say": {
-        "egy": "مساحتها حوالي 13 كيلو متر مربع، وعايش فيها حوالي ألف وخمسميت واحد بس."
+        "egy": "مساحتها حوالي تلتاشر كيلو متر مربع، وعايش فيها حوالي ألف وخمسميت واحد بس."
       },
       "caption": {
         "egy": "مساحتها حوالي 13 كيلو متر مربع، وعايش فيها حوالي 1,500 واحد بس."
@@ -676,7 +708,7 @@
         }
       ],
       "say": {
-        "egy": "الحكاية بدأت سنة 1659، لما إسبانيا وفرنسا مضوا معاهدة البرانس، وإسبانيا سابت لفرنسا 33 قرية في منطقة سردانية."
+        "egy": "الحكاية بدأت سنة ألف ستمية تسعة وخمسين، لما إسبانيا وفرنسا مضوا معاهدة البرانس، وإسبانيا سابت لفرنسا تلاتة وتلاتين قرية في منطقة سردانية."
       },
       "caption": {
         "egy": "الحكاية بدأت سنة 1659، لما إسبانيا وفرنسا مضوا معاهدة البرانس، وإسبانيا سابت لفرنسا 33 قرية في منطقة سردانية."
@@ -892,7 +924,7 @@
         }
       ],
       "say": {
-        "egy": "بلد إسبانية صغيرة، عايشة في حضن فرنسا من أكتر من 350 سنة. تابعنا عشان حكايات أغرب عن الحدود!"
+        "egy": "بلد إسبانية صغيرة، عايشة في حضن فرنسا من أكتر من تلتُمية وخمسين سنة. تابعنا عشان حكايات أغرب عن الحدود!"
       },
       "caption": {
         "egy": "بلد إسبانية صغيرة، عايشة في حضن فرنسا من أكتر من 350 سنة. تابعنا عشان حكايات أغرب عن الحدود!"

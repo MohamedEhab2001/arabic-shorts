@@ -1,0 +1,778 @@
+{
+  "id": "misr",
+  "title": "مصر ولا Egypt؟",
+  "target_seconds": 50,
+  "digits": "western",
+  "tts": "batch",
+  "reconstruction": {
+    "media_commit": "8b4f51e11f7e8256ad9469a72e2310fe696820a6",
+    "note": "Rebuilt from media/misr-name subtitles, published metadata and reference frames. Shots, voice and timings are approximate. The historical derivations are qualified."
+  },
+  "editorial": {
+    "hook": "question",
+    "arc": "comparison",
+    "angle": {
+      "type": "conclusion",
+      "scene": "outro",
+      "note": "Compare the names passed down through neighbours with the one that may have travelled from Memphis through Greek."
+    }
+  },
+  "youtube": {
+    "title": "ليه مصر اسمها مصر… والعالم بيقولها Egypt؟ 🇪🇬 #shorts",
+    "description": "من كيمت ودشرت لرسايل العمارنة ومعبد بتاح في منف. إيه اللي نعرفه عن أسامي مصر، وإيه اللي لسه فيه أكتر من تفسير؟",
+    "tags": [
+      "مصر",
+      "Egypt",
+      "كيمت",
+      "منف",
+      "تاريخ مصر",
+      "مصر القديمة",
+      "جغرافيا",
+      "تاريخ",
+      "shorts"
+    ],
+    "thumbnail_at": 4.3
+  },
+  "variants": {
+    "egy": {
+      "label": "Egyptian Arabic",
+      "voice": "Orus",
+      "style": "Read the following Arabic text aloud in a natural Egyptian (Cairene) colloquial accent, like an energetic, warm YouTube Shorts storyteller. Keep a brisk pace and a confident, engaging tone. Do not add or skip any words:"
+    }
+  },
+  "terrain": [
+    {
+      "name": "egypt",
+      "bbox": [
+        18,
+        44,
+        16,
+        38
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "claim": "Kemet and Deshret refer to the dark fertile land and the surrounding desert.",
+      "url": "https://giza.fas.harvard.edu/faq/"
+    },
+    {
+      "claim": "The fourteenth-century BCE Amarna letters include diplomatic correspondence written in Akkadian.",
+      "url": "https://www.metmuseum.org/essays/the-amarna-letters"
+    },
+    {
+      "claim": "Forms of Miṣri designate Egypt in the Amarna tablets.",
+      "url": "https://www.mercaba.es/egipto/cartas_I_de_amarna.pdf#page=254"
+    },
+    {
+      "claim": "The conventional English name comes from Greek Aigyptos. A proposed origin is the name of the sanctuary of Ptah.",
+      "url": "https://assets.publishing.service.gov.uk/media/69285cc0ce50d215cae96149/Egypt_Toponymic_Factfile.pdf#page=1"
+    },
+    {
+      "claim": "Memphis and the name of Ptah’s temple are connected to the Greek name for Egypt.",
+      "url": "https://www.worldhistory.org/egypt/"
+    },
+    {
+      "claim": "The word Copt is related to the Greek term for Egyptian.",
+      "url": "https://www.bibalex.gov.eg/Attachments/Publications/Files/2018041710492646859_.pdf#page=15"
+    }
+  ],
+  "paths": {
+    "nile": [
+      [
+        32.9,
+        24.1
+      ],
+      [
+        32.72,
+        25.7
+      ],
+      [
+        32.74,
+        26.13
+      ],
+      [
+        31.7,
+        26.57
+      ],
+      [
+        31.18,
+        27.18
+      ],
+      [
+        30.75,
+        28.1
+      ],
+      [
+        31.11,
+        29.11
+      ],
+      [
+        31.24,
+        30.1
+      ],
+      [
+        31.04,
+        30.39
+      ],
+      [
+        30.43,
+        31.36
+      ]
+    ]
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "chapter": "مصر ولا Egypt؟",
+      "view": "map",
+      "say": {
+        "egy": "إحنا بنقول مصر... والعالم كله بيقول إيجيبت! طب إزاي بلد واحدة ليها اسمين؟"
+      },
+      "caption": {
+        "egy": "إحنا بنقول مصر… والعالم كله بيقول Egypt! طب إزاي بلد واحدة ليها اسمين؟"
+      },
+      "camera": [
+        {
+          "t": 0,
+          "center": [
+            30.3,
+            27.5
+          ],
+          "width": 37
+        },
+        {
+          "t": 1,
+          "center": [
+            30.3,
+            27.5
+          ],
+          "width": 16,
+          "ease": "sine.inOut"
+        }
+      ],
+      "elements": [
+        {
+          "type": "highlight",
+          "in": 0,
+          "iso": [
+            "EGY"
+          ],
+          "color": "#f2bc59"
+        },
+        {
+          "type": "route",
+          "in": 0,
+          "path": "nile",
+          "color": "#219777",
+          "width": 19,
+          "draw": 0.48,
+          "glow": true
+        },
+        {
+          "type": "tag",
+          "in": 0.02,
+          "text": "مصر",
+          "pos": [
+            540,
+            450
+          ],
+          "out": 0.34,
+          "color": "#ffd27a"
+        },
+        {
+          "type": "tag",
+          "in": 0.34,
+          "text": "مصر  ·  Egypt",
+          "pos": [
+            540,
+            450
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kemet",
+      "chapter": "كيمت",
+      "view": "map",
+      "say": {
+        "egy": "زمان أوي، المصريين القدام كانوا بيسموها كيمت، يعني الأرض السودا... على لون طمي النيل."
+      },
+      "caption": {
+        "egy": "زمان أوي، المصريين القدام كانوا بيسموها كيمت، يعني الأرض السودا... على لون طمي النيل."
+      },
+      "camera": [
+        {
+          "t": 0,
+          "center": [
+            31.3,
+            27.4
+          ],
+          "width": 13
+        },
+        {
+          "t": 1,
+          "center": [
+            31.3,
+            27.4
+          ],
+          "width": 9,
+          "ease": "sine.inOut"
+        }
+      ],
+      "elements": [
+        {
+          "type": "route",
+          "in": 0,
+          "path": "nile",
+          "color": "#219777",
+          "width": 19,
+          "draw": 0.48,
+          "glow": true
+        },
+        {
+          "type": "stat",
+          "in": 0.17,
+          "text": "كيمت",
+          "sub": "الأرض السودا",
+          "color": "#55e2b1",
+          "pos": [
+            540,
+            425
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deshret",
+      "chapter": "دشرت",
+      "view": "globe",
+      "say": {
+        "egy": "والصحرا اللي حواليها كانوا بيسموها دشرت... يعني الأرض الحمرا."
+      },
+      "caption": {
+        "egy": "والصحرا اللي حواليها كانوا بيسموها دشرت... يعني الأرض الحمرا."
+      },
+      "orbit": {
+        "at": [
+          29.5,
+          26.7
+        ],
+        "width": 13,
+        "tilt": 22,
+        "turn": 19
+      },
+      "elements": [
+        {
+          "type": "stat",
+          "in": 0.15,
+          "text": "دشرت",
+          "sub": "الأرض الحمرا",
+          "color": "#ff9873",
+          "pos": [
+            540,
+            425
+          ]
+        }
+      ]
+    },
+    {
+      "id": "letters",
+      "chapter": "رسايل العمارنة",
+      "view": "scene",
+      "say": {
+        "egy": "طب اسم مصر جه منين؟ من جيراننا! في رسايل العمارنة، من أكتر من تلات تلاف سنة، اسمها مكتوب مِصري."
+      },
+      "caption": {
+        "egy": "طب اسم مصر جه منين؟ من جيراننا! في رسايل العمارنة، من أكتر من 3,000 سنة، اسمها مكتوب «مِصري»."
+      },
+      "elements": [
+        {
+          "type": "illus",
+          "in": 0,
+          "name": "stage",
+          "set": "nile_court",
+          "set_opts": {
+            "exterior": false
+          },
+          "camera": [
+            {
+              "p": 0,
+              "z": 1.02,
+              "x": -14
+            },
+            {
+              "p": 1,
+              "z": 1.14,
+              "x": 20,
+              "y": -32
+            }
+          ],
+          "actors": [
+            {
+              "cast": "envoy",
+              "x": 90,
+              "y": 1175,
+              "scale": 1.08,
+              "pose": "hand_over",
+              "move": {
+                "to": [
+                  399,
+                  1175
+                ],
+                "from_p": 0.015,
+                "to_p": 0.54
+              },
+              "prop": {
+                "name": "scroll"
+              }
+            },
+            {
+              "cast": "scribe",
+              "x": 683,
+              "y": 1175,
+              "scale": 1.1,
+              "flip": -1,
+              "pose": "receive"
+            }
+          ]
+        },
+        {
+          "type": "tag",
+          "in": 0.2,
+          "text": "رسايل العمارنة",
+          "pos": [
+            540,
+            450
+          ],
+          "out": 0.49
+        },
+        {
+          "type": "counter",
+          "from": 0,
+          "to": 3000,
+          "prefix": "+",
+          "suffix": " سنة",
+          "pos": [
+            540,
+            460
+          ],
+          "in": 0.5,
+          "dur": 0.2,
+          "out": 0.81,
+          "size": 107
+        },
+        {
+          "type": "tag",
+          "in": 0.81,
+          "text": "مِصري",
+          "pos": [
+            540,
+            450
+          ],
+          "color": "#ffd27a"
+        }
+      ]
+    },
+    {
+      "id": "neighbours",
+      "chapter": "منين جت مصر؟",
+      "view": "map",
+      "say": {
+        "egy": "يعني من أيام ما ملوك بابل كانوا بيبعتوا رسايل للعمارنة، الاسم كان قريب أوي من مصر."
+      },
+      "caption": {
+        "egy": "يعني من أيام ما ملوك بابل كانوا بيبعتوا رسايل للعمارنة، الاسم كان قريب أوي من مصر."
+      },
+      "camera": [
+        {
+          "t": 0,
+          "center": [
+            37,
+            30
+          ],
+          "width": 35
+        },
+        {
+          "t": 1,
+          "center": [
+            37,
+            30
+          ],
+          "width": 27,
+          "ease": "sine.inOut"
+        }
+      ],
+      "transition": 0.35,
+      "elements": [
+        {
+          "type": "pin",
+          "in": 0.12,
+          "text": "بابل",
+          "at": [
+            44.42,
+            32.54
+          ],
+          "side": "left"
+        },
+        {
+          "type": "pin",
+          "in": 0.31,
+          "text": "العمارنة",
+          "at": [
+            30.9,
+            27.65
+          ],
+          "side": "right"
+        },
+        {
+          "type": "arrow",
+          "in": 0.3,
+          "from": [
+            44.42,
+            32.54
+          ],
+          "to": [
+            30.9,
+            27.65
+          ],
+          "color": "#27bad4",
+          "draw": 0.3
+        },
+        {
+          "type": "tag",
+          "in": 0.62,
+          "text": "مِصري  ←  مصر",
+          "pos": [
+            540,
+            450
+          ],
+          "color": "#ffd27a"
+        }
+      ]
+    },
+    {
+      "id": "memphis",
+      "chapter": "حت كا بتاح",
+      "view": "scene",
+      "say": {
+        "egy": "أما إيجيبت، فممكن تكون حكايتها بدأت في منف، في معبد اسمه حت كا بتاح، يعني بيت روح بتاح."
+      },
+      "caption": {
+        "egy": "أما Egypt، فممكن تكون حكايتها بدأت في منف، في معبد اسمه «حت كا بتاح»، يعني بيت روح بتاح."
+      },
+      "elements": [
+        {
+          "type": "illus",
+          "in": 0,
+          "name": "stage",
+          "set": "nile_court",
+          "set_opts": {
+            "exterior": true
+          },
+          "camera": [
+            {
+              "p": 0,
+              "z": 1.02,
+              "x": -14
+            },
+            {
+              "p": 1,
+              "z": 1.14,
+              "x": 20,
+              "y": -32
+            }
+          ],
+          "actors": [
+            {
+              "cast": "envoy",
+              "x": 90,
+              "y": 1175,
+              "scale": 1.08,
+              "pose": "hand_over",
+              "move": {
+                "to": [
+                  399,
+                  1175
+                ],
+                "from_p": 0.015,
+                "to_p": 0.54
+              },
+              "prop": {
+                "name": "scroll"
+              }
+            },
+            {
+              "cast": "scribe",
+              "x": 683,
+              "y": 1175,
+              "scale": 1.1,
+              "flip": -1,
+              "pose": "receive"
+            }
+          ]
+        },
+        {
+          "type": "tag",
+          "in": 0.12,
+          "text": "منف",
+          "pos": [
+            540,
+            450
+          ],
+          "out": 0.45
+        },
+        {
+          "type": "stat",
+          "in": 0.46,
+          "text": "حت كا بتاح",
+          "sub": "بيت روح بتاح",
+          "size": 100,
+          "color": "#ffda88",
+          "pos": [
+            540,
+            432
+          ]
+        }
+      ]
+    },
+    {
+      "id": "greece",
+      "chapter": "Aigyptos",
+      "view": "globe",
+      "say": {
+        "egy": "وفي اليوناني، اسم البلد كلها بقى أيجيبتوس، ومنه جت إيجيبت."
+      },
+      "caption": {
+        "egy": "وفي اليوناني، اسم البلد كلها بقى Aigyptos، ومنه جت Egypt."
+      },
+      "hop": {
+        "from": [
+          23.72,
+          37.97
+        ],
+        "to": [
+          31.25,
+          29.85
+        ],
+        "width": 14,
+        "tilt": 15
+      },
+      "elements": [
+        {
+          "type": "pin",
+          "in": 0.05,
+          "text": "اليونان",
+          "at": [
+            23.72,
+            37.97
+          ],
+          "side": "left"
+        },
+        {
+          "type": "pin",
+          "in": 0.45,
+          "text": "منف",
+          "at": [
+            31.25,
+            29.85
+          ],
+          "side": "right"
+        },
+        {
+          "type": "tag",
+          "in": 0.45,
+          "text": "Aigyptos → Egypt",
+          "pos": [
+            540,
+            450
+          ],
+          "color": "#ffd27a"
+        }
+      ]
+    },
+    {
+      "id": "copt",
+      "chapter": "قبطي",
+      "view": "map",
+      "say": {
+        "egy": "ومن الكلمة اليوناني اللي معناها مصري، جت كمان كلمة قبطي!"
+      },
+      "caption": {
+        "egy": "ومن الكلمة اليوناني اللي معناها مصري، جت كمان كلمة قبطي!"
+      },
+      "camera": [
+        {
+          "t": 0,
+          "center": [
+            30,
+            27
+          ],
+          "width": 23
+        },
+        {
+          "t": 1,
+          "center": [
+            30,
+            27
+          ],
+          "width": 17,
+          "ease": "sine.inOut"
+        }
+      ],
+      "elements": [
+        {
+          "type": "highlight",
+          "in": 0,
+          "iso": [
+            "EGY"
+          ],
+          "color": "#f2bc59"
+        },
+        {
+          "type": "route",
+          "in": 0,
+          "path": "nile",
+          "color": "#219777",
+          "width": 19,
+          "draw": 0.48,
+          "glow": true
+        },
+        {
+          "type": "tag",
+          "in": 0.05,
+          "text": "Aigyptios",
+          "pos": [
+            540,
+            450
+          ]
+        },
+        {
+          "type": "tag",
+          "in": 0.52,
+          "text": "قبطي",
+          "pos": [
+            540,
+            606
+          ],
+          "color": "#ffd27a"
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "chapter": "اسمين لبلد واحدة",
+      "view": "map",
+      "say": {
+        "egy": "يعني اسم فاضل من رسايل جيراننا، واسم غالبًا بدأ من معبد عندنا. تابعنا عشان تعرف حكايات أسامي تانية."
+      },
+      "caption": {
+        "egy": "يعني اسم فاضل من رسايل جيراننا، واسم غالبًا بدأ من معبد عندنا. تابعنا عشان تعرف حكايات أسامي تانية."
+      },
+      "camera": [
+        {
+          "t": 0,
+          "center": [
+            30,
+            27
+          ],
+          "width": 17
+        },
+        {
+          "t": 1,
+          "center": [
+            30,
+            27
+          ],
+          "width": 21,
+          "ease": "sine.inOut"
+        }
+      ],
+      "elements": [
+        {
+          "type": "highlight",
+          "in": 0,
+          "iso": [
+            "EGY"
+          ],
+          "color": "#f2bc59"
+        },
+        {
+          "type": "route",
+          "in": 0,
+          "path": "nile",
+          "color": "#219777",
+          "width": 19,
+          "draw": 0.48,
+          "glow": true
+        },
+        {
+          "type": "title",
+          "in": 0.04,
+          "text": "مصر  ·  Egypt",
+          "sub": "كيمت  ·  مِصري  ·  أيجيبتوس",
+          "pos": [
+            540,
+            465
+          ],
+          "size": 115
+        },
+        {
+          "type": "follow",
+          "in": 0.66,
+          "text": "تابعنا",
+          "pos": [
+            540,
+            725
+          ]
+        }
+      ]
+    }
+  ],
+  "cast": {
+    "scribe": {
+      "skin": "#985c33",
+      "hair": {
+        "style": "short",
+        "color": "#21181c"
+      },
+      "face": {},
+      "head": {
+        "wear": "none"
+      },
+      "outfit": {
+        "type": "linen",
+        "color": "#ffefc9",
+        "belt": "#198183"
+      },
+      "legs": {
+        "type": "bare"
+      },
+      "feet": {
+        "type": "bare"
+      }
+    },
+    "envoy": {
+      "skin": "#b47850",
+      "hair": {
+        "style": "curly",
+        "color": "#21181c"
+      },
+      "face": {},
+      "head": {
+        "wear": "none"
+      },
+      "outfit": {
+        "type": "linen",
+        "color": "#ebc797",
+        "belt": "#a2412a"
+      },
+      "legs": {
+        "type": "bare"
+      },
+      "feet": {
+        "type": "bare"
+      }
+    }
+  }
+}

@@ -23,40 +23,73 @@ Underneath, two commands do the mechanical part:
 
 ```bash
 python3 shorts.py check episodes/<id> [--fix]   # shot plan, missing assets (--fix adds flags), sources, title
-python3 shorts.py make episodes/<id>            # check, voice (one TTS request), render, subtitles, publishing files
+python3 shorts.py make episodes/<id>            # check, voice, render, subtitles and publishing files
 ```
 
 `make` writes to `out/<id>/`: `<id>_egy.mp4`, `.srt`, `.description.txt` (sources and credits), `.youtube.json`
-(title, description, tags) and `.thumbnail.png`. The episode `episodes/gibraltar` is the reference: it uses every
-field. To save the free TTS quota, `make` voices the whole script in one request and cuts it into scenes at its
-pauses; each cut is checked by transcribing the clips with a Gemini text model (`GEMINI_CHECK_MODEL`, default
-`gemini-3.5-flash-lite`, outside the TTS quota), and a wrong cut is moved to the right pause. A scene that still
-does not match is voiced on its own. The checked cuts are cached, so a re-render costs no API calls.
+(title, description, tags) and `.thumbnail.png`. Use `episodes/gibraltar` as a starting point for a new episode.
+By default, `make` voices a script in one request and checks the cuts by transcribing each clip
+with `GEMINI_CHECK_MODEL` (default `gemini-3.5-flash-lite`). A failed match can require more TTS calls.
+If transcription is unavailable, the run prints a warning and uses pause estimates. The next run retries
+verification. Only fully checked cuts are cached. Earlier cut caches are ignored, while cached audio remains usable.
 
 ## Run
 
 ```bash
-npm install                      # d3-geo, three, flag-icons; Playwright + Chromium + ffmpeg must already be on the machine
+python3 -m pip install -r requirements.txt
+npm ci
+npx playwright install chromium --only-shell    # alternatively set CHROMIUM_PATH to a local Chromium executable
+# Install FFmpeg (including ffprobe) on PATH. Node 22 and Python 3.12 are used for testing.
 python3 shorts.py voices         # list the Gemini TTS models your key can use
 python3 shorts.py build episodes/suez                  # both variants -> out/suez/suez_egy.mp4, suez_msa.mp4 (+ .srt)
 python3 shorts.py build episodes/suez --variant egy    # one variant
 python3 shorts.py stills episodes/suez --variant msa --at 2,10,20   # preview PNGs only
 python3 shorts.py build episodes/suez --placeholder    # silent voice, estimated timing, no API calls
 python3 shorts.py build episodes/suez --variant egy --motion-blur 3   # light motion blur (renders 3x slower)
+python3 shorts.py make episodes/misr --placeholder --fps 2 --workers 2
+python3 shorts.py publish episodes/misr --placeholder
 ```
+
+Use `--workers 1` (default) through `--workers 4` for video capture. Each page needs its own map and
+globe textures. Start with two pages and measure elapsed time on your machine. Frames are encoded in
+timeline order. The speedup depends on available CPU, GPU and memory.
+
+`--placeholder` keeps its own work folder, MP4, captions, description, thumbnail and upload manifest.
+The output files end in `_placeholder` before the extension. Stills use a separate working timeline
+and leave the previous video timeline intact. A standalone `publish` needs the previous MP4 and SRT.
+
+For an offline regression run, use `npm test` and `npm run test:render`. The latter exercises Chromium,
+WebGL, the audio mix and FFmpeg with a synthetic voice track. Neither command uses a Gemini key.
+
+The editable `episodes/misr` is reconstructed from the archived `media/misr-name` render, subtitles
+and metadata at `8b4f51e`. It has new scene geometry, timing and some revised wording.
+Existing media branches keep their original exports.
 
 The key comes from `GEMINI_API_KEY` (the misspelled `GEMENEI_API_KEY` also works). It is sent only in
 the `x-goog-api-key` header. It never goes in a URL or a log, and it is never written to disk. Set
 `GEMINI_TTS_MODEL` or pass `--model` to change the model (default `gemini-2.5-flash-preview-tts`).
-TTS results are cached in `cache/tts/`, keyed by model, voice, style and text, so a re-render costs
-no API calls.
+TTS audio is cached in `cache/tts/` by model, voice, style and text. To override the episode setting,
+use `--per-scene-tts` or `--batch-tts` with `make`, `build` or `stills`.
+
+## Timing and camera controls
+
+Automatic highlighting estimates word boundaries from speech and pauses. To use measured timings, add
+`"word_times": {"egy": [[0.04, 0.38], [0.42, 0.93]]}` to a two-word scene. Supply one pair per
+whitespace-separated caption token in seconds from the start of the trimmed voice clip, before speed
+adjustment. The renderer scales the timestamps to the final clip duration. Update these times if the voice changes.
+
+Map shots support a `transition` duration in seconds (zero for a cut) and an `ease` on the destination
+camera key, e.g. `"ease": "sine.inOut"`. The first shot opens directly on its own camera.
+Episode-level `drift`, `showCaptions` and `bloom` settings pass through to the renderer.
+For an illustrated Egyptian court use `"set": "nile_court"` with an optional
+`"set_opts": {"exterior": true}`. See the two examples and linen costumes in `episodes/misr`.
 
 ## How it works
 
 1. `episodes/<id>/episode.json`: the scenes. Each scene has the narration (`say`) for each variant,
    on-screen captions (`caption`, with numbers written as digits), a `camera` path and timed `elements`.
-2. Gemini TTS voices each scene (`build`), or the whole script in one request cut back into scenes (`make`,
-   `"tts": "batch"`), so the visuals stay in sync. Silence is trimmed, and if
+2. Gemini TTS voices each scene or cuts batch narration into scenes. Silence is trimmed,
+   speech levels are matched within a 4 dB gain limit per scene, and if
    the total runs past `target_seconds`, the voice is sped up (at most ×1.18) to fit.
 3. Scene lengths follow the audio. Element times are *fractions of their scene* (`in`, `out`, `draw`),
    so one visual spec fits both voices.
@@ -79,6 +112,7 @@ no API calls.
 | `pin` / `label` | `at` [lon,lat], `text`, `side` / `size`, `rotate` |
 | `year`, `tag`, `stat`, `counter`, `title`, `follow` | text cards; `pos` [x,y] |
 | `flags` | `codes` (files in `assets/flags/`, from lipis/flag-icons) |
+| `photo` | `id` in `assets/photos/index.json`, `fit` (card or cover), optional `from` and `to` crop settings |
 | `pie` | `value`, `flag`, `to_flag`, `transfer` |
 | `illus` | `name`: `dig`, `opening`, `shares`, `speech`, `stuck`, or `stage` (built from the element's `set`, `actors`, `crowd`). Old stick-figure versions: `dig_v1`, `opening_v1`, `speech_v1`. See [docs/CHARACTERS.md](docs/CHARACTERS.md) |
 
