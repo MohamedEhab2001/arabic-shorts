@@ -220,6 +220,76 @@
       for (const x of [340, 740]) { const fl = 1 + 0.12 * Math.sin(t * 9 + x); s += `<rect x="${x - 8}" y="${F - 20}" width="16" height="60" fill="#f4efe2"/><ellipse cx="${x}" cy="${F - 32}" rx="${f(7 * fl)}" ry="${f(14 * fl)}" fill="#ffc94a"/><circle cx="${x}" cy="${F - 30}" r="40" fill="#ffd27a" opacity=".18"/>`; }
       return s;
     },
+    // ---- Socotra highland: limestone plateau with dragon's blood trees (umbrella crowns) and bottle trees, sea far off.
+    //      o.resin: 0..1, red resin drips from a cut on the nearest trunk ----
+    socotra_highland(t, p, o = {}) {
+      const G = o.ground || 1180;
+      let s = grad("so_sky", [[0, "#9fd0ea"], [1, "#e9f2ec"]]) + grad("so_rock", [[0, "#c9b79a"], [1, "#8f7d62"]]);
+      s += `<rect width="1080" height="${G}" fill="url(#so_sky)"/>`;
+      s += `<rect y="${G - 260}" width="1080" height="40" fill="#5aa7c9" opacity=".7"/>`; // sea on the horizon
+      s += `<path d="M0,${G - 230} L140,${G - 300} L300,${G - 260} L470,${G - 330} L640,${G - 270} L820,${G - 320} L1080,${G - 250} V${G} H0Z" fill="#a8977c"/>`;
+      s += `<path d="M0,${G - 120} Q270,${G - 190} 540,${G - 140} T1080,${G - 130} V1920 H0Z" fill="url(#so_rock)"/>`;
+      for (let i = 0; i < 22; i++) { const x = (i * 211) % 1080, y = G - 60 + ((i * 137) % 700); s += `<ellipse cx="${x}" cy="${y}" rx="${18 + (i % 4) * 9}" ry="${8 + (i % 3) * 4}" fill="#7d6b52" opacity=".55"/>`; }
+      const tree = (x, y, k, sw) => { // trunk forking upward into a dense flat-topped umbrella
+        const lean = Math.sin(t * 0.8 + x) * 2 * sw;
+        let g = `<g transform="translate(${x} ${y}) scale(${k}) rotate(${f(lean)})">`;
+        g += `<path d="M-16,0 L-12,-150 L12,-150 L16,0Z" fill="#9a8a78" stroke="#5e5040" stroke-width="4"/>`;
+        for (const [ax, ay] of [[-90, -235], [-40, -260], [40, -262], [95, -232], [0, -270]]) g += `<path d="M0,-150 Q${ax * 0.4},${-190} ${ax},${ay}" stroke="#8d7d6b" stroke-width="12" fill="none" stroke-linecap="round"/>`;
+        g += `<path d="M-185,-238 Q-150,-330 0,-338 Q150,-330 185,-238 Q120,-222 0,-226 Q-120,-222 -185,-238Z" fill="#3f6b3a" stroke="#24401f" stroke-width="5"/>`;
+        g += `<path d="M-150,-262 Q0,-300 150,-262" stroke="#58874e" stroke-width="10" fill="none" opacity=".8"/>`;
+        return g + "</g>";
+      };
+      const bottle = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-34,0 Q-50,-70 -14,-120 L-8,-170 L8,-170 L14,-120 Q50,-70 34,0Z" fill="#b8a48c" stroke="#6e5c44" stroke-width="4"/><path d="M-8,-170 l-30,-22 M8,-170 l26,-26 M0,-172 l2,-30" stroke="#6e5c44" stroke-width="6" stroke-linecap="round"/><circle cx="-40" cy="-196" r="9" fill="#e86a8a"/><circle cx="30" cy="-200" r="9" fill="#e86a8a"/></g>`;
+      s += tree(150, G - 210, 0.42, 1) + tree(880, G - 200, 0.48, 1) + tree(640, G - 230, 0.33, 1) + bottle(380, G - 150, 0.5);
+      s += tree(300, G + 40, 0.95, 0.6) + bottle(860, G + 120, 1.0);
+      const r = o.resin == null ? 0 : o.resin;
+      if (r > 0) { // a cut on the near trunk, red resin running down
+        const len = 30 + 110 * Math.min(1, r);
+        s += `<path d="M290,${G - 80} l20,-6" stroke="#5a1010" stroke-width="5"/><path d="M300,${G - 80} q4,${len / 2} -2,${len}" stroke="#b3121b" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="298" cy="${f(G - 80 + len + 6)}" r="8" fill="#b3121b"/>`;
+      }
+      return s;
+    },
+    // ---- schematic of nested enclaves (not a real map): four layers, each inside the previous one.
+    //      o.layers: [{fill, label}] outermost first; layer i appears from p = i / n; a dashed "رسم توضيحي" note ----
+    nested_enclaves(t, p, o = {}) {
+      const L = o.layers || [];
+      let s = `<rect width="1080" height="1920" fill="#16324f"/>`;
+      const blob = (cx, cy, r, seed) => { let d = ""; const n = 14; for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2, k = 1 + 0.12 * Math.sin(a * 3 + seed) + 0.07 * Math.cos(a * 5 + seed * 2); d += (i ? "L" : "M") + f(cx + Math.cos(a) * r * k) + "," + f(cy + Math.sin(a) * r * k * 1.1); } return d + "Z"; };
+      const cx = 540, cy = 860, R = [470, 300, 175, 80], off = [[0, 0], [40, -20], [70, 10], [85, 0]];
+      L.forEach((ly, i) => {
+        const a = Math.max(0, Math.min(1, (p * L.length - i) * 2.2));
+        if (a <= 0 && i > 0) return;
+        const r = R[i] || 60, [dx, dy] = off[i] || [0, 0];
+        s += `<g opacity="${f(i === 0 ? 1 : a)}"><path d="${blob(cx + dx, cy + dy, r * (i === 0 ? 1 : 0.6 + 0.4 * a), i * 1.7 + 1)}" fill="${ly.fill}" stroke="#fff" stroke-width="${i === L.length - 1 ? 7 : 4}" ${i ? 'stroke-dasharray="14 8"' : ""}/></g>`;
+      });
+      L.forEach((ly, i) => { // labels in a column under the drawing, each with its colour chip
+        const a = Math.max(0, Math.min(1, (p * L.length - i) * 2.2));
+        if (a <= 0) return;
+        const y = 1430 + i * 0; // labels drawn by the episode's tags; here only a numbered dot on each layer
+        const r = R[i] || 60, [dx, dy] = off[i] || [0, 0];
+        const lx = i === L.length - 1 ? cx + dx : cx + dx - r * 0.78, ly2 = i === L.length - 1 ? cy + dy : cy + dy - r * 0.55;
+        s += `<g opacity="${f(a)}"><circle cx="${f(lx)}" cy="${f(ly2)}" r="30" fill="#fff"/><text x="${f(lx)}" y="${f(ly2 + 12)}" text-anchor="middle" font-family="Cairo" font-weight="800" font-size="36" fill="#16324f">${i + 1}</text></g>`;
+      });
+      s += `<text x="540" y="1280" text-anchor="middle" font-family="Cairo" font-size="34" fill="#cfe0f0" opacity=".85">رسم توضيحي — مش خريطة بالمقاس</text>`;
+      return s;
+    },
+    // ---- jute field in the Bengal plain: tall green stalks, a palm and a hut far off, monsoon sky ----
+    jute_field(t, p, o = {}) {
+      const G = o.ground || 1200;
+      let s = grad("ju_sky", [[0, "#8fb8cf"], [1, "#e6efe6"]]) + grad("ju_gr", [[0, "#6f9a3c"], [1, "#3f6a24"]]);
+      s += `<rect width="1080" height="${G}" fill="url(#ju_sky)"/>`;
+      s += `<ellipse cx="300" cy="300" rx="260" ry="70" fill="#fff" opacity=".7"/><ellipse cx="800" cy="380" rx="220" ry="60" fill="#fff" opacity=".6"/>`;
+      s += `<rect y="${G - 140}" width="1080" height="20" fill="#5a8a3a"/>`;
+      s += `<path d="M880,${G - 140} l0,-150" stroke="#6a4a2a" stroke-width="12"/><path d="M880,${G - 290} q-60,-10 -90,30 M880,${G - 290} q60,-14 90,26 M880,${G - 290} q-20,-50 -60,-60 M880,${G - 290} q24,-50 66,-56" stroke="#3f6a24" stroke-width="12" fill="none" stroke-linecap="round"/>`;
+      s += `<path d="M140,${G - 140} l50,-50 l50,50z" fill="#8a6a3a"/><rect x="150" y="${G - 140}" width="80" height="40" fill="#c9a46a"/>`;
+      s += `<rect y="${G - 120}" width="1080" height="${1920 - G + 120}" fill="url(#ju_gr)"/>`;
+      for (let row = 0; row < 3; row++) for (let i = 0; i < 26; i++) {
+        const x = i * 44 + (row % 2) * 22 - 10, base = G - 100 + row * 70, h = 230 + row * 90 + ((i * 37) % 40), sw = Math.sin(t * 1.6 + i * 0.7 + row) * (6 + row * 3);
+        s += `<path d="M${x},${base} q${f(sw / 2)},${-h / 2} ${f(sw)},${-h}" stroke="${row === 2 ? "#4f8a2c" : "#5f9a34"}" stroke-width="${5 + row * 2}" fill="none"/>`;
+        s += `<ellipse cx="${f(x + sw)}" cy="${base - h}" rx="${14 + row * 6}" ry="${6 + row * 2}" fill="#78b043" transform="rotate(${f(-20 + sw)} ${f(x + sw)} ${base - h})"/>`;
+      }
+      return s;
+    },
     palace_hall(t, p, o = {}) {
       const F = o.floor || 1050;
       let s = grad("ph_wall", [[0, "#5a2a2e"], [1, "#7a3a36"]]) + grad("ph_floor", [[0, "#8a5a34"], [1, "#4a2a18"]]);
