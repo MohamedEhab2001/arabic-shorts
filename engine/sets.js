@@ -33,6 +33,42 @@
   }
 
   const SETS = {
+    // A painted audience hall or an outdoor pylon court, sharing a palette.
+    nile_court(t, p, o = {}) {
+      const open = o.exterior, r = rng(281);
+      let s = grad("nc_sky", [[0,"#4a92bb"],[1,"#fff2c6"]])
+        + grad("nc_floor", [[0,"#dfb47e"],[1,"#704132"]])
+        + grad("nc_stone", [[0,"#b67143"],[.34,"#ffe0a1"],[1,"#94542f"]],1,0)
+        + '<rect width="1080" height="1140" fill="url(#nc_sky)"/>';
+      if (open) {
+        s += '<circle cx="833" cy="380" r="91" fill="#fff4cb"/><path d="M0 910 Q350 770 680 896 T1080 840 V1120 H0Z" fill="#d2a474"/>';
+        s += palm(82,1050,1.8,"#44745d") + palm(1040,1080,2.2,"#215e54");
+        for (const x of [65,621]) {
+          s += `<g transform="translate(${x} 0)"><path d="M45 451H349L394 1080H0Z" fill="#e4b677" stroke="#965e30" stroke-width="6"/>
+            <path d="M32 434H362L349 463H45Z" fill="#2f7877" stroke="#b77c38" stroke-width="7"/>
+            <path d="M76 1040V550H315V1040" fill="none" stroke="#b78451" stroke-width="5"/>
+            <circle cx="195" cy="655" r="47" fill="#bb6138"/><path d="M109 748H282M109 774H282" stroke="#ba834c" stroke-width="8"/>
+            <path d="M96 1080V330" stroke="#654530" stroke-width="9"/>
+            <path d="M96 330 q52 ${f(16*Math.sin(3*t))} 115 9 l-20 45 q-48 -18 -95 -5Z" fill="#af3e2e"/></g>`;
+        }
+        s += '<path d="M430 1080V625H650V1080" fill="#392438" stroke="#bd8955" stroke-width="28"/>';
+      } else {
+        s += '<rect width="1080" height="1080" fill="#efd19e"/><rect width="1080" height="320" fill="#173f4c"/>';
+        for (let x = 0; x < 1120; x += 54)
+          s += `<path d="M${x} 300h54l-27 44Z" fill="#b24a30" stroke="#e4b558" stroke-width="5"/>`;
+        for (const x of [60,307,773,1020])
+          s += `<g transform="translate(${x} 0)"><path d="M-50 1080L-42 395H42L50 1080Z" fill="url(#nc_stone)"/>
+            <path d="M-80 334H80L44 416H-44Z" fill="#20776e" stroke="#ac6a36" stroke-width="6"/>
+            <path d="M-60 372H60M-46 448H46M-50 1014H50" stroke="#d49640" stroke-width="13"/></g>`;
+      }
+      s += '<rect y="1080" width="1080" height="840" fill="url(#nc_floor)"/>';
+      for (let i=-6;i<=6;i++) s += `<path d="M${540+i*126} 1080L${540+i*500} 1920" stroke="#88512c" stroke-width="3" opacity=".32"/>`;
+      for (const y of [1103,1146,1224,1360,1580,1880]) s += `<path d="M0 ${y}H1080" stroke="#88512c" stroke-width="3" opacity=".36"/>`;
+      s += grad("nc_light", [[0,"#fff4c3",.52],[1,"#fff4c3",0]],1,.5)
+        + '<path d="M0 0H180L1040 1340H477Z" fill="url(#nc_light)"/>';
+      for (let i=0;i<32;i++) s += `<circle cx="${f(r()*1080+10*Math.sin(i+t))}" cy="${f(r()*920+180-5*t)}" r="${f(1+r()*3)}" fill="#fffad7" opacity=".4"/>`;
+      return s;
+    },
     // ---- open desert at dawn (canal digging) ----
     desert_dawn(t, p, o = {}) {
       const H = o.horizon || 760, r = rng(o.seed || 3);

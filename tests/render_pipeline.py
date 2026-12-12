@@ -1,0 +1,71 @@
+"""Browser and FFmpeg integration checks. No voice calls or committed fixtures."""
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import numpy as np
+from PIL import Image
+
+import shorts
+
+ROOT = shorts.ROOT
+
+
+def frames(video):
+    raw = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(video), "-vf", "scale=108:192",
+                                   "-f", "rawvideo", "-pix_fmt", "rgb24", "-"])
+    return np.frombuffer(raw, dtype=np.uint8).reshape(-1, 192, 108, 3).astype(float)
+
+
+class Capture(unittest.TestCase):
+    def test_audio_mix_and_ordered_parallel_frames(self):
+        e = shorts.load_episode(ROOT / "episodes/misr")[1]
+        e.update(id="test", scenes=e["scenes"][:1], drift=0)
+        e["youtube"]["thumbnail_at"] = 1
+        e["scenes"][0]["say"] = e["scenes"][0]["caption"] = {"egy": "مصر ولا إيجيبت؟"}
+        # A deterministic voice substitute exercises word timing, music ducking and the mux.
+        signal = .35 * np.sin(np.arange(shorts.SR) * (2 * np.pi * 360 / shorts.SR))
+        with tempfile.TemporaryDirectory() as tmp, patch.object(shorts, "scene_audio", return_value=[signal]):
+            out = Path(tmp)
+            work = out / "work_egy"
+            with patch.object(shorts, "render_paths", return_value=(out, work, "test_egy")):
+                shorts.build_variant(".", e, "egy", False, "mock", 3, workers=2)
+                shorts.publish_files(".", e, "egy")
+            meta = json.loads((out / "test_egy.youtube.json").read_text())
+            self.assertIn("مصر", (out / meta["subtitles"]).read_text())
+            with Image.open(out / meta["thumbnail"]) as image:
+                self.assertEqual(image.size, (1080, 1920))
+            video = out / meta["video"]
+            streams = json.loads(subprocess.check_output(["ffprobe", "-v", "error", "-show_streams",
+                                                          "-of", "json", str(video)]))["streams"]
+            self.assertEqual([s["codec_name"] for s in streams], ["h264", "aac"])
+            timeline = work / "timeline.json"
+            self.assertIn("data-a", timeline.read_text())
+            single = out / "serial.mp4"
+            subprocess.run(["node", str(ROOT / "engine/capture.js"), str(timeline), str(single),
+                            "--fps", "3", "--voice", str(work / "voice.wav")], check=True)
+            a, b = frames(video), frames(single)
+            self.assertEqual(len(a), 8)
+            self.assertGreater(np.abs(a[0]-a[-1]).mean(), 5)
+            self.assertLess(np.abs(a-b).mean(axis=(1, 2, 3)).max(), 1.0)
+
+    def test_globe_photo_and_cast(self):
+        cave = shorts.load_episode(ROOT / "episodes/swimmers-cave")[1]
+        misr = shorts.load_episode(ROOT / "episodes/misr")[1]
+        shots = [cave["scenes"][0], misr["scenes"][2], misr["scenes"][3]]
+        for i, scene in enumerate(shots):
+            scene.update(start=i*4, end=(i+1)*4)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            timeline = out / "timeline.json"
+            timeline.write_text(json.dumps(dict(duration=12, scenes=shots, cast=misr["cast"],
+                terrain=["global", "egypt"], photos=json.loads((ROOT/"assets/photos/index.json").read_text()))))
+            subprocess.run(["node", str(ROOT / "engine/capture.js"), str(timeline), str(out / "unused.mp4"),
+                            "--stills", "2,6,10", "--stills-dir", tmp], check=True)
+            for time in (2, 6, 10):
+                with Image.open(out / f"still_{time}.00.png") as image:
+                    self.assertEqual(image.size, (1080, 1920))
+                    self.assertGreater(np.asarray(image.resize((54, 96))).std(), 15)

@@ -1,16 +1,17 @@
 {
   "name": "arabic-shorts",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Arabic geography and history Shorts renderer",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "python3 -m unittest discover -s tests -p 'test_*.py' -v",
+    "test:render": "python3 -m unittest discover -s tests -p 'render_*.py' -v"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
     "d3-geo": "^3.1.2",
+    "playwright": "1.62.1",
     "three": "0.162.0"
   },
   "devDependencies": {

@@ -340,7 +340,7 @@
     return { o, c, ol: dark(c, 0.45), sh: dark(c, 0.14), hi: light(c, 0.16) };
   }
   const SKIRT = { galabiya: 150, milaya: 156, dress: 120, frock_coat: 96, stambouli: 92, suit: 26, shirt: 10, uniform: 30 };
-  const SLEEVE = { galabiya: "wide", milaya: "wide", dress: "long", frock_coat: "long", stambouli: "long", suit: "long", shirt: "long", uniform: "long" };
+  const SLEEVE = { galabiya: "wide", milaya: "wide", dress: "long", frock_coat: "long", stambouli: "long", suit: "long", shirt: "long", uniform: "long", linen: "none" };
 
   // skirt / coat-tail polygon (side view): from hip down to hemLen, following legs
   function skirtSide(hip, legs, hemLen, widen, col, ol, sway = 0) {
@@ -470,6 +470,19 @@
     // ---- torso shapes ----
     function torsoShape() {
       const w = (x) => x; let s = "";
+      if (type === "linen") {
+        // Pleated wrap with a diagonal sash and a blue-and-gold collar.
+        const shape = (pts, color) => `<path d="${pathD(pts.map(T))}Z" fill="${color}" stroke="${dark(color, .38)}" stroke-width="3"/>`;
+        const hem = 67, trail = sway * 8;
+        s += shape([[-31,-122],[29,-122],[30,-6],[-33,-6]], sk);
+        s += shape([[-33,-124],[-11,-124],[31,-26],[14,-12]], oc);
+        s += shape([[-35,-19],[36,-19],[56+trail,hem],[-54+trail,hem]], oc);
+        s += shape([[-35,-17],[35,-17],[36,-6],[-36,-6]], outfit.belt || "#bd8129");
+        for (let i = -2; i <= 2; i++) s += `<path d="M${P(T([12*i,-4]))} L${P(T([18*i+trail,hem-3]))}" stroke="${osh}" stroke-width="2"/>`;
+        if (!backView) for (const [dy, color] of [[0,"#ba7d2b"],[6,"#147589"],[12,"#dfad47"]])
+          s += `<path d="M${P(T([-30,-123+dy]))} Q${P(T([0,-73+dy]))} ${P(T([29,-123+dy]))}" stroke="${color}" stroke-width="6" fill="none"/>`;
+        return s;
+      }
       if (front) {
         const pts = [[-44, -124], [44, -124], [40, -60], [36, 0], [-36, 0], [-40, -60]].map((p) => T(p));
         s += `<path d="${smooth(pts)}" fill="${oc}" stroke="${ool}" stroke-width="4"/>`;
@@ -526,7 +539,12 @@
     const skirtLen = outfit.length != null ? outfit.length : (SKIRT[type] || 0);
     const isRobe = type === "galabiya" || type === "milaya" || type === "dress";
     const prop = opts.prop; const pHand = prop && prop.hand !== "head" ? (prop.hand || "F") : null;
-    let s = `<ellipse cx="0" cy="4" rx="${f(70 * bw)}" ry="12" fill="#000" opacity=".16"/>`;
+    // Contact shadows stay on the ground and weaken as the feet lift.
+    let s = `<ellipse cx="0" cy="4" rx="${f(76 * bw)}" ry="12" fill="#26142a" opacity=".11"/>`;
+    if (!pose.seated) for (const leg of [legB, legF]) {
+      const contact = clamp(1 - Math.max(0, -leg[2][1] - 14) / 36);
+      s += `<ellipse cx="${f(leg[2][0])}" cy="3" rx="28" ry="6" fill="#2d1621" opacity="${f(.24 * contact)}"/>`;
+    }
     s += neckAndHead("back").replace(/^/, ""); // scarf back layer sits behind everything
     if (!front) { s += drawArm(arm.B, true); if (pHand === "B") s += drawProp(arm.B, prop); s += drawHand(arm.B, true, false, pose.grip); }
     s += drawLeg(legB, !front); s += drawLeg(legF, false);

@@ -12,7 +12,7 @@
 The Gemini key is read from GEMINI_API_KEY (or the misspelled GEMENEI_API_KEY) and is only ever
 sent in the x-goog-api-key request header. It is never printed, logged, cached or written to disk.
 """
-import argparse, base64, hashlib, json, os, re, shutil, subprocess, sys, time, urllib.error, urllib.request, wave
+import argparse, base64, hashlib, html, json, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.request, wave
 from pathlib import Path
 
 import numpy as np
@@ -84,6 +84,24 @@ def trim_silence(a, sr, thr=0.012, pad=0.06):
         return a
     s, e = max(0, idx[0] - int(pad * sr)), min(len(a), idx[-1] + int(pad * sr))
     return a[s:e]
+
+
+def level_clips(clips):
+    """Trim jumps between voices by up to 4 dB. Keep dynamics within a scene."""
+    def speech_level(c):
+        hop = SR // 50
+        windows = c[:len(c) // hop * hop].reshape(-1, hop)
+        if not len(windows):
+            return 0
+        rms = np.sqrt(np.mean(windows ** 2, axis=1))
+        speech = rms[rms > max(.005, rms.max() * .1)]
+        return float(np.median(speech)) if len(speech) else 0
+
+    levels = [speech_level(c) for c in clips]
+    target = np.median([level for level in levels if level]) if any(levels) else 0
+    limit = 10 ** (4 / 20)
+    return [c * float(np.clip(target / level, 1 / limit, limit)) if level else c
+            for c, level in zip(clips, levels)]
 
 
 def atempo(a, factor, tmp):
@@ -235,12 +253,42 @@ def word_times(clip, words, weights=None):
             return segs[-1][1]
         for n, j in enumerate(idx):
             out[j] = (round(clock(c[n]), 3), round(clock(c[n + 1]), 3))
+    # A proportional boundary can fall *inside* the first syllable after a
+    # pause. Snap the nearest word boundary, without reordering neighbours.
+    for left, right in pauses:
+        candidates = [(min(abs(out[i][1] - left), abs(out[i][1] - right)), i)
+                      for i in range(len(out) - 1)
+                      if out[i][0] + .04 <= left and right + .04 <= out[i + 1][1]]
+        if candidates:
+            distance, i = min(candidates)
+            if distance <= .14:
+                out[i] = (out[i][0], left)
+                out[i + 1] = (right, out[i + 1][1])
     return out
+
+
+def caption_times(scene, variant, clip, words, say, original_size):
+    """Optional measured [start,end] seconds per caption token, relative to the trimmed scene voice."""
+    pairs = scene.get("word_times", {}).get(variant)
+    if pairs is None:
+        return word_times(clip, words, spoken_weights(words, say))
+    previous = 0
+    if not isinstance(pairs, list) or len(pairs) != len(words):
+        raise ValueError(f"{scene['id']}: expected {len(words)} word_times for {variant}")
+    for pair in pairs:
+        if not (isinstance(pair, list) and len(pair) == 2
+                and all(type(x) in (int, float) for x in pair)
+                and previous <= pair[0] < pair[1] <= original_size / SR + .001):
+            raise ValueError(f"{scene['id']}: invalid word_times for {variant}: {pair}")
+        previous = pair[1]
+    ratio = len(clip) / original_size
+    return [(a * ratio, b * ratio) for a, b in pairs]
 
 
 def caption_html(chunk, digits, times=None):
     """times: [(t0, t1)] per word, absolute seconds; words get data-a/data-b so the engine can light the word being spoken."""
     def fmt(w):
+        w = html.escape(w)
         if digits == "eastern":
             w = w.translate(str.maketrans("0123456789%,", "٠١٢٣٤٥٦٧٨٩٪٬"))
         return f"<b>{w}</b>" if re.search(r"[0-9٠-٩%٪]", w) else w
@@ -254,7 +302,7 @@ def srt_time(t):
     return f"{h:02}:{m:02}:{s:02},{ms:03}"
 
 
-# ---------------------------------------------------------------- sfx (no music by design)
+# ---------------------------------------------------------------- sound effects and music
 def whoosh(rng, length=0.55):
     L = int(length * SR); tt = np.arange(L) / SR
     nz = rng.standard_normal(L).astype(np.float32)
@@ -419,7 +467,10 @@ def transcribe_clips(clips, model=CHECK_MODEL):
                  {"inlineData": {"mimeType": "audio/wav", "data": _wav_b64(c)}}]
         body = {"contents": [{"parts": parts}], "generationConfig": {"temperature": 0}}
         for attempt in range(4):
-            status, data = _request("POST", f"{API}/models/{model}:generateContent", body)
+            try:
+                status, data = _request("POST", f"{API}/models/{model}:generateContent", body)
+            except (OSError, ValueError):
+                return None
             if status in (429, 500, 502, 503, 504):
                 time.sleep(15 * (attempt + 1)); continue
             break
@@ -436,7 +487,7 @@ def transcribe_clips(clips, model=CHECK_MODEL):
 
 def _norm_ar(t):
     t = re.sub(r"[\u064B-\u0652\u0640]", "", t)  # harakat and tatweel
-    t = t.translate(str.maketrans("أإآىةؤئ٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "اااهيوي01234567890123456789"))  # letters, Eastern digits
+    t = t.translate(str.maketrans("أإآىةؤئ٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "ااايهوي01234567890123456789"))  # letters, Eastern digits
     t = re.sub(r"(?<=\d)[,٬](?=\d)", "", t)  # 7,000 -> 7000
     return re.sub(r"[^\w\s]", " ", t).split()
 
@@ -453,16 +504,20 @@ def starts_like(transcript, texts, n=3):
 def align_narration(a, texts, captions, max_tries=4):
     """Cut a one-request narration into scenes and check every cut by transcription: the clip after a cut must start
     with its scene's first words. A cut that fails is heard again, then moved to the nearest pause where it passes.
-    Returns (cuts, ok): ok[i] is False when the cut before scene i is still in doubt (ok[0] is always True)."""
+    Returns (cuts, ok). Missing cuts trigger fresh narration. Missing ok means the
+    transcription service was unavailable and estimated cuts must not be cached."""
     runs = find_pauses(a)
     cuts = split_on_pauses(a, [len(t.split()) for t in texts], runs)
     if cuts is None:
         return None, None
     refs = [[t, c] for t, c in zip(texts, captions)]
     tr = transcribe_clips(cut_at(a, cuts))
-    if tr is None:
-        print("  could not check the cuts by transcription: keeping the cuts guessed from the pauses")
-        return cuts, [True] * len(texts)
+    if not tr or len(tr) != len(texts):
+        print("  transcription unavailable; using estimated cuts for this run only (not cached)")
+        return cuts, None
+    if not starts_like(tr[0], refs[0]):
+        print("  first clip does not start with the script; falling back to per-scene voice")
+        return None, None
     ok = [True] + [starts_like(t, r) for t, r in zip(tr[1:], refs[1:])]
     end = len(a) / SR
     for b in range(len(cuts)):
@@ -504,20 +559,23 @@ def scene_audio(ep, ep_dir, variant, placeholder, model, words_per_sec=2.5, batc
         a = trim_silence(resample(a, sr), SR)
         caps = [(sc.get("caption") or {}).get(variant, t) for sc, t in zip(ep["scenes"], texts)]
         # the checked cuts are cached next to the audio, so a re-render costs no API calls
-        key = hashlib.sha1(json.dumps([texts, caps], ensure_ascii=False).encode()).hexdigest()[:16]
+        # v2 excludes older entries where a failed transcription was marked OK.
+        key = hashlib.sha1(json.dumps(["v2", CHECK_MODEL, texts, caps], ensure_ascii=False).encode()).hexdigest()[:16]
         cut_file = Path(p).with_suffix(f".cuts-{key}.json")
         if cut_file.exists():
             saved = json.loads(cut_file.read_text()); cuts, ok = saved["cuts"], saved["ok"]
         else:
             cuts, ok = align_narration(a, texts, caps)
-            if cuts is not None:
-                cut_file.write_text(json.dumps({"cuts": cuts, "ok": ok}))
+            if cuts is not None and ok is not None and all(ok):
+                with tempfile.NamedTemporaryFile("w", dir=cut_file.parent, delete=False) as tmp:
+                    json.dump({"cuts": cuts, "ok": ok}, tmp)
+                Path(tmp.name).replace(cut_file)
         if cuts is None:
             print(f"  [{variant}] the pauses in the one-request narration did not line up with the scenes: voicing scene by scene")
         else:
             clips = [trim_silence(c, SR) for c in cut_at(a, cuts)]
             # a cut still in doubt: voice the two scenes around it on their own
-            redo = {j for i in range(1, len(ok)) if not ok[i] for j in (i - 1, i)}
+            redo = {j for i in range(1, len(ok or [])) if not ok[i] for j in (i - 1, i)}
             for i in sorted(redo):
                 print(f"  [{variant}] scene {ep['scenes'][i]['id']}: voicing it on its own")
                 q = tts(texts[i], v["voice"], v["style"], m, ROOT / "cache" / "tts")
@@ -534,16 +592,29 @@ def scene_audio(ep, ep_dir, variant, placeholder, model, words_per_sec=2.5, batc
     return clips
 
 
-def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx_on=True, motion_blur=1, batch_tts=False, word_sync=True, music=True):
-    out_dir = ROOT / "out" / ep["id"]; out_dir.mkdir(parents=True, exist_ok=True)
-    work = out_dir / f"work_{variant}"; work.mkdir(exist_ok=True)
-    clips = scene_audio(ep, ep_dir, variant, placeholder, model, batch=batch_tts or ep.get("tts") == "batch")
+def render_paths(ep, variant, placeholder):
+    folder = ROOT / "out" / ep["id"]
+    label = variant + ("_placeholder" if placeholder else "")
+    return folder, folder / f"work_{label}", f"{ep['id']}_{label}"
+
+
+def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx_on=True, motion_blur=1, batch_tts=None, word_sync=True, music=True, workers=1):
+    out_dir, work, stem = render_paths(ep, variant, placeholder)
+    if stills is not None:
+        work = work.with_name("preview_" + work.name)
+    work.mkdir(parents=True, exist_ok=True)
+    batch = ep.get("tts") == "batch" if batch_tts is None else batch_tts
+    clips = scene_audio(ep, ep_dir, variant, placeholder, model, batch=batch)
+    if not placeholder:
+        clips = level_clips(clips)
+    original_sizes = [len(c) for c in clips]
 
     LEAD, GAP, TAIL = 0.15, 0.32, 1.4
-    raw = LEAD + sum(len(c) / SR for c in clips) + GAP * (len(clips) - 1) + TAIL
+    padding = LEAD + (GAP + .08) * (len(clips) - 1) + TAIL
+    raw = sum(original_sizes) / SR + padding
     target = ep.get("target_seconds", 54)
     if raw > target + 1.5 and not placeholder:
-        factor = min(1.18, (raw - LEAD - TAIL - GAP * (len(clips) - 1)) / (target - LEAD - TAIL - GAP * (len(clips) - 1)))
+        factor = min(1.18, (raw - padding) / max(.01, target - padding))
         print(f"  speeding voice x{factor:.3f} to approach {target}s (was {raw:.1f}s)")
         clips = [atempo(c, factor, work / f"tempo{i}") for i, c in enumerate(clips)]
 
@@ -553,12 +624,14 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
         v0 = cursor + (LEAD if i == 0 else 0.08)
         end = v0 + d + (TAIL if i == len(clips) - 1 else GAP)
         voice_offsets.append(v0)
-        cap_text = sc.get("caption", sc["say"])[variant]
+        cap_text = (sc.get("caption") or {}).get(variant) or sc["say"][variant]
         chunks = chunk_caption(cap_text)
         caps = []
         if word_sync and not placeholder:  # captions follow the voice word by word
             words = cap_text.split(); say = sc["say"][variant].split()
-            wt = [(v0 + a, v0 + b) for a, b in word_times(clip, words, spoken_weights(words, say))]; k = 0
+            # Supplied timestamps describe the original audio, before atempo.
+            times = caption_times(sc, variant, clip, words, say, original_sizes[i])
+            wt = [(v0 + a, v0 + b) for a, b in times]; k = 0
             for ci, c in enumerate(chunks):
                 n_w = len(c.split()); ts = wt[k:k + n_w]; k += n_w
                 a = ts[0][0] if ci else v0
@@ -572,11 +645,14 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
                 cd = d * w / tot
                 caps.append({"start": round(tt, 3), "end": round(tt + cd, 3), "text": c, "html": caption_html(c, ep.get("digits", "western"))})
                 srt.append((tt, tt + cd, c)); tt += cd
-        s = {k: v for k, v in sc.items() if k not in ("say", "caption")}
+        s = {k: v for k, v in sc.items() if k not in ("say", "caption", "word_times")}
         s.update({"start": round(cursor, 3), "end": round(end, 3), "captions": caps})
         scenes.append(s); cursor = end
 
     timeline = {"duration": round(cursor, 3), "digits": ep.get("digits", "western"), "paths": ep.get("paths", {}), "cast": ep.get("cast", {}), "scenes": scenes}
+    for option in ("drift", "bloom", "showCaptions"):
+        if option in ep:
+            timeline[option] = ep[option]
     pids = {e["id"] for sc in ep["scenes"] for e in sc.get("elements", []) if e.get("type") == "photo"}
     if pids:
         idx = json.loads((ROOT / "assets" / "photos" / "index.json").read_text())
@@ -604,9 +680,9 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
     # --- audio mix
     rng = np.random.default_rng(11)
     sfx = np.zeros(n, np.float32)
-    for s in scenes[1:]:
-        w = whoosh(rng); s0 = max(0, int((s["start"] - 0.25) * SR)); sfx[s0:s0 + len(w)] += w[: n - s0]
     if sfx_on:
+        for s in scenes[1:]:
+            w = whoosh(rng); s0 = max(0, int((s["start"] - 0.25) * SR)); sfx[s0:s0 + len(w)] += w[: n - s0]
         sfx = sfx * 0.5 + element_sfx(scenes, n) * 0.6
     mix = voice + (sfx if sfx_on else 0)
     mix_path = work / "mix.wav"; write_wav(mix_path, mix / max(1.0, np.abs(mix).max() * 1.05))
@@ -615,13 +691,13 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
         music_path = work / "music.wav"; write_wav(music_path, music_bed(n) * 0.5)
 
     video = work / "video.mp4"
-    subprocess.run(["node", str(ROOT / "engine/capture.js"), str(tl_path), str(video), "--fps", str(fps), "--motion-blur", str(motion_blur)] + lip, check=True)
-    final = out_dir / f"{ep['id']}_{variant}{'_placeholder' if placeholder else ''}.mp4"
+    subprocess.run(["node", str(ROOT / "engine/capture.js"), str(tl_path), str(video), "--fps", str(fps), "--motion-blur", str(motion_blur), "--workers", str(workers)] + lip, check=True)
+    final = out_dir / f"{stem}.mp4"
     if music_path:  # music ducks under the voice (sidechain), then the whole mix is loudness-normalised
-        fc = ("[1:a]asplit=2[v][sc];[2:a]volume=0.32[m0];"
-              "[m0][sc]sidechaincompress=threshold=0.015:ratio=12:attack=12:release=420:makeup=1[m];"
-              "[v][m]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[a]")
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-i", str(mix_path), "-i", str(music_path),
+        fc = ("[2:a]volume=0.32[m0];"
+              "[m0][3:a]sidechaincompress=threshold=0.015:ratio=12:attack=12:release=420:makeup=1[m];"
+              "[1:a][m]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[a]")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-i", str(mix_path), "-i", str(music_path), "-i", str(voice_path),
                         "-filter_complex", fc, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
                         "-shortest", "-movflags", "+faststart", str(final)], check=True)
     else:
@@ -662,21 +738,23 @@ def description(ep):
     return "\n\n".join(p for p in parts if p) + "\n"
 
 
-def publish_files(ep_dir, ep, variant):
+def publish_files(ep_dir, ep, variant, placeholder=False):
     """Write what the upload needs next to the video: <id>_<variant>.youtube.json (title, description, tags) and a
     thumbnail PNG (a frame of the video, at youtube.thumbnail_at seconds). Nothing is uploaded."""
-    out_dir = ROOT / "out" / ep["id"]; work = out_dir / f"work_{variant}"
+    out_dir, work, stem = render_paths(ep, variant, placeholder)
     yt = ep.get("youtube") or {}
     at = float(yt.get("thumbnail_at", 1.0))
-    thumb_dir = out_dir / f"thumb_{variant}"
-    subprocess.run(["node", str(ROOT / "engine/capture.js"), str(work / "timeline.json"), str(work / "x.mp4"),
-                    "--stills", f"{at}", "--stills-dir", str(thumb_dir)], check=True, capture_output=True)
-    thumb = out_dir / f"{ep['id']}_{variant}.thumbnail.png"
-    shutil.move(str(next(thumb_dir.glob("*.png"))), thumb); shutil.rmtree(thumb_dir, ignore_errors=True)
+    thumb = out_dir / f"{stem}.thumbnail.png"
+    if not all((out_dir / f"{stem}.{ext}").is_file() for ext in ("mp4", "srt")):
+        raise SystemExit(f"Missing video or subtitles for {stem}. Run build or make first.")
+    with tempfile.TemporaryDirectory(dir=out_dir) as thumb_dir:
+        subprocess.run(["node", str(ROOT / "engine/capture.js"), str(work / "timeline.json"), str(work / "x.mp4"),
+                        "--stills", str(at), "--stills-dir", thumb_dir, "--voice", str(work / "voice.wav")], check=True)
+        next(Path(thumb_dir).glob("*.png")).replace(thumb)
     meta = {"title": yt.get("title", ep.get("title", "")), "description": description(ep), "tags": yt.get("tags", []),
-            "thumbnail": thumb.name, "video": f"{ep['id']}_{variant}.mp4", "subtitles": f"{ep['id']}_{variant}.srt"}
-    (out_dir / f"{ep['id']}_{variant}.youtube.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
-    print(f"  wrote {thumb.name} and {ep['id']}_{variant}.youtube.json (not uploaded: review, then upload by hand)")
+            "thumbnail": thumb.name, "video": f"{stem}.mp4", "subtitles": f"{stem}.srt"}
+    (out_dir / f"{stem}.youtube.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
+    print(f"  wrote {thumb.name} and {stem}.youtube.json (review before upload)")
 
 
 def check_cmd(ep_dir, ep, fix, strict, originality=True):
@@ -694,15 +772,17 @@ def main():
         b.add_argument("--placeholder", action="store_true", help="no TTS calls; silent voice with estimated timing")
         b.add_argument("--model", default=DEFAULT_MODEL)
         b.add_argument("--fps", type=int, default=30)
+        b.add_argument("--workers", type=int, choices=range(1, 5), default=1, help="parallel render pages (default 1)")
         b.add_argument("--no-sfx", action="store_true", help="voice only, no whooshes, pops or counter ticks")
         b.add_argument("--no-music", action="store_true", help="no music bed under the voice")
         b.add_argument("--no-word-sync", action="store_true", help="captions by line only, without the word-by-word highlight")
         b.add_argument("--motion-blur", type=int, default=1, help="light motion blur: N moments blended per frame (try 3; render takes N times longer)")
         if name == "make":
-            b.add_argument("--per-scene-tts", action="store_true", help="one TTS request per scene instead of one per voice")
             b.add_argument("--no-originality", action="store_true", help="skip the originality check (re-render of an episode already approved)")
-        else:
-            b.add_argument("--batch-tts", action="store_true", help="one TTS request per voice (the whole script), cut at the pauses")
+        mode = b.add_mutually_exclusive_group()
+        mode.add_argument("--per-scene-tts", dest="batch_tts", action="store_false", help="override batch mode with one TTS request per scene")
+        mode.add_argument("--batch-tts", action="store_true", help="voice the entire script and split at pauses")
+        b.set_defaults(batch_tts=True if name == "make" else None)
         if name == "stills":
             b.add_argument("--at", default="1,4,8,15,22,30,38,46,52")
     c = sub.add_parser("check", help="check the shot plan, the assets, the sources and the title before rendering")
@@ -713,26 +793,31 @@ def main():
     pb = sub.add_parser("publish", help="write the thumbnail and .youtube.json again (after changing youtube fields), no render")
     pb.add_argument("episode")
     pb.add_argument("--variant", nargs="+", default=["egy"])
+    pb.add_argument("--placeholder", action="store_true")
     sub.add_parser("voices")
     a = ap.parse_args()
+    if getattr(a, "fps", 1) < 1 or getattr(a, "motion_blur", 1) < 1:
+        ap.error("--fps and --motion-blur must be positive")
     if a.cmd == "voices":
         return list_tts_models()
     ep_dir, ep = load_episode(a.episode)
     if a.cmd == "publish":
         for v in a.variant:
-            publish_files(ep_dir, ep, v)
+            publish_files(ep_dir, ep, v, a.placeholder)
         return
     if a.cmd == "check":
         sys.exit(0 if check_cmd(ep_dir, ep, a.fix, not a.lenient, not a.no_originality) else 1)
     if a.cmd == "make":  # the one command: check (and add missing flags), voice, render, subtitles, publishing files
         if not check_cmd(ep_dir, ep, True, True, not a.no_originality):
             sys.exit("make stopped: fix the problems above (missing characters, sets, poses or props are drawn in the library, then committed)")
-        for v in a.variant:
-            build_variant(ep_dir, ep, v, a.placeholder, a.model, a.fps, sfx_on=not a.no_sfx, motion_blur=a.motion_blur, batch_tts=not a.per_scene_tts, word_sync=not a.no_word_sync, music=not a.no_music)
-            publish_files(ep_dir, ep, v)
-        return
     for v in a.variant or list(ep["variants"]):
-        build_variant(ep_dir, ep, v, a.placeholder, a.model, a.fps, stills=a.at if a.cmd == "stills" else None, sfx_on=not a.no_sfx, motion_blur=a.motion_blur, batch_tts=a.batch_tts, word_sync=not a.no_word_sync, music=not a.no_music)
+        if v not in ep["variants"]:
+            ap.error(f"unknown variant {v!r} for {ep['id']}")
+        build_variant(ep_dir, ep, v, a.placeholder, a.model, a.fps, stills=a.at if a.cmd == "stills" else None,
+                      sfx_on=not a.no_sfx, motion_blur=a.motion_blur, batch_tts=a.batch_tts,
+                      word_sync=not a.no_word_sync, music=not a.no_music, workers=a.workers)
+        if a.cmd == "make":
+            publish_files(ep_dir, ep, v, a.placeholder)
 
 
 if __name__ == "__main__":

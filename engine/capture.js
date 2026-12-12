@@ -5,6 +5,8 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const { spawn } = require("child_process");
+const { pipeline } = require("node:stream/promises");
+const { once } = require("node:events");
 const { chromium } = require("playwright");
 
 const ROOT = path.resolve(__dirname, "..");
@@ -42,42 +44,86 @@ function serve() {
   const port = srv.address().port;
   // 3D globe scenes need WebGL; headless Chromium on a server without a GPU gets it from SwiftShader (software, slower)
   const hasGlobe = (tl.scenes || []).some((s) => s.view === "globe");
-  const browser = await chromium.launch(hasGlobe ? { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] } : {});
-  const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
-  page.on("pageerror", (e) => console.error("[page error]", e.message));
-  page.on("console", (m) => { if (m.type() === "error") console.error("[console]", m.text()); });
-  await page.goto(`http://127.0.0.1:${port}/engine/render.html`);
-  await page.evaluate((t) => window.loadTimeline(t), tl);
-  const stage = await page.$("#stage");
-
-  if (stills) {
-    fs.mkdirSync(stillsDir, { recursive: true });
-    for (const s of stills.split(",").map(Number)) {
-      await page.evaluate((t) => window.renderAt(t), s);
-      const f = path.join(stillsDir, `still_${s.toFixed(2)}.png`);
-      await page.screenshot({ path: f, clip: { x: 0, y: 0, width: 1080, height: 1920 } });
-      console.log("still", f);
+  const workers = stills ? 1 : Number(opt("workers", 1));
+  if (!Number.isInteger(workers) || workers < 1 || workers > 4 || !Number.isInteger(fps) || fps < 1 || !Number.isFinite(blurN)) {
+    throw new Error("Expected 1–4 workers, a positive integer frame rate and a finite motion blur sample count");
+  }
+  let browser;
+  try {
+    browser = await chromium.launch({
+      executablePath: process.env.CHROMIUM_PATH || undefined,
+      args: hasGlobe ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] : [],
+    });
+    const viewport = { width: 1080, height: 1920 };
+    const startPage = async () => {
+      const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
+      let failure;
+      page.on("pageerror", (e) => { failure = e; });
+      page.on("response", (res) => {
+        if (res.status() >= 400 && !res.url().endsWith("/favicon.ico")) {
+          failure = new Error("Missing render asset " + res.url());
+        }
+      });
+      await page.goto(`http://127.0.0.1:${port}/engine/render.html`);
+      await page.evaluate((timeline) => window.loadTimeline(timeline), tl);
+      const session = await page.context().newCDPSession(page);
+      return async (time) => {
+        if (failure) throw failure;
+        await page.evaluate((t) => window.renderAt(t), time);
+        // One fixed viewport. Avoid repeating Playwright's layout and font checks per frame.
+        const options = stills ? { format: "png" } : { format: "jpeg", quality: 93 };
+        const { data } = await session.send("Page.captureScreenshot", options);
+        if (failure) throw failure;
+        return Buffer.from(data, "base64");
+      };
+    };
+    const capture = await Promise.all(Array.from({ length: workers }, startPage));
+    if (stills) {
+      fs.mkdirSync(stillsDir, { recursive: true });
+      for (const s of stills.split(",").map(Number)) {
+        if (!Number.isFinite(s) || s < 0) throw new Error("Invalid still time");
+        const f = path.join(stillsDir, `still_${s.toFixed(2)}.png`);
+        fs.writeFileSync(f, await capture[0](s));
+        console.log("still", f);
+      }
+      return;
     }
-  } else {
+
     const total = Math.ceil(tl.duration * fps);
-    // with motion blur, N sub-frames per frame go in at N x fps; tmix averages each group and select keeps one per frame
+    const t0 = Date.now();
+    async function* frames() {
+      // Render at most one frame per page at once. Promise.all keeps the
+      // input order, including when a blur group straddles two batches.
+      for (let start = 0; start < total * blurN; start += workers) {
+        const batch = capture.slice(0, total * blurN - start).map((draw, offset) => {
+          const n = start + offset;
+          const dt = ((n % blurN + .5) / blurN - .5) * .5;
+          return draw(Math.max(0, (Math.floor(n / blurN) + dt) / fps));
+        });
+        yield* await Promise.all(batch);
+        if (start % (150 * blurN) < workers) {
+          console.log(`frame ${Math.floor(start / blurN)}/${total} (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
+        }
+      }
+    }
+    // Average each group of shutter samples, then retain one image per frame.
     const blur = blurN > 1 ? ["-vf", `tmix=frames=${blurN},select=eq(mod(n\\,${blurN})\\,${blurN - 1}),setpts=N/(${fps}*TB)`] : [];
     const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(fps * blurN), "-c:v", "mjpeg", "-i", "-",
       ...blur, "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-r", String(fps), outPath], { stdio: ["pipe", "inherit", "inherit"] });
-    const t0 = Date.now();
-    for (let i = 0; i < total; i++) {
-      for (let j = 0; j < blurN; j++) {
-        const dt = blurN > 1 ? (((j + 0.5) / blurN - 0.5) * 0.5) / fps : 0; // spread over half a frame, centred on the frame time
-        await page.evaluate((t) => window.renderAt(t), Math.max(0, i / fps + dt));
-        const buf = await page.screenshot({ type: "jpeg", quality: 93, clip: { x: 0, y: 0, width: 1080, height: 1920 } });
-        if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once("drain", r));
-      }
-      if (i % 150 === 0) console.log(`frame ${i}/${total} (${((Date.now() - t0) / 1000).toFixed(0)}s)`);
+    try {
+      await Promise.all([
+        once(ff, "close").then(([code, signal]) => {
+          if (code !== 0) throw new Error("FFmpeg failed: " + (signal || code));
+        }),
+        pipeline(frames(), ff.stdin),
+      ]);
+      console.log("wrote", outPath);
+    } catch (err) {
+      ff.kill();
+      throw err;
     }
-    ff.stdin.end();
-    await new Promise((r) => ff.on("close", r));
-    console.log("wrote", outPath);
+  } finally {
+    await browser?.close();
+    srv.close();
   }
-  await browser.close();
-  srv.close();
 })().catch((e) => { console.error(e); process.exit(1); });

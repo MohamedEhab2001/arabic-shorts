@@ -65,7 +65,8 @@
     for (let i = 0; i < k.length - 1; i++) {
       const a = k[i], b = k[i + 1];
       if (p <= b.t) {
-        const u = easeInOut((p - a.t) / ((b.t - a.t) || 1));
+        const progress = (p - a.t) / ((b.t - a.t) || 1);
+        const u = b.ease && MO ? MO.ease(b.ease, progress) : easeInOut(progress);
         return { center: [lerp(a.center[0], b.center[0], u), lerp(a.center[1], b.center[1], u)], width: Math.exp(lerp(Math.log(a.width), Math.log(b.width), u)) };
       }
     }
@@ -77,7 +78,10 @@
     for (let i = 0; i < si; i++) { const c = camAt(TL.scenes[i], 1); if (c) prevEnd = c; }
     const own = camAt(TL.scenes[si], p);
     if (!own) return prevEnd;
-    const u = easeInOut(tl / 0.9);
+    // Start directly on the first subject. An explicit zero is a hard cut.
+    const transition = TL.scenes[si].transition ?? 0.9;
+    if (si === 0 || transition <= 0) return own;
+    const u = easeInOut(tl / transition);
     if (u >= 1) return own;
     return { center: [lerp(prevEnd.center[0], own.center[0], u), lerp(prevEnd.center[1], own.center[1], u)], width: Math.exp(lerp(Math.log(prevEnd.width), Math.log(own.width), u)) };
   }
@@ -163,9 +167,10 @@
     const feats = fc.features.filter((f) => { const bb = f._bb || (f._bb = d3.geoBounds(f)); const fx1 = bb[1][0] < bb[0][0] ? 180 : bb[1][0]; return !(fx1 < x0 || bb[0][0] > x1 || bb[1][1] < y0 || bb[0][1] > y1); });
     return { type: "FeatureCollection", features: feats };
   }
-  let mapCache = { key: null, bmp: null };
+  const graticule = d3.geoGraticule10();
+  const mapCache = { key: null };
   function drawMap(proj, highlights) {
-    const key = JSON.stringify([proj.scale().toFixed(2), proj.center ? proj.center().map((v) => v.toFixed(4)) : 0, proj.translate().map((v) => v.toFixed(1)), highlights.map((h) => h.a.toFixed(3))]);
+    const key = JSON.stringify([proj.scale(), proj.center(), proj.translate(), highlights]);
     if (mapCache.key === key) return;
     mapCache.key = key;
     const path = d3.geoPath(proj, ctx);
@@ -179,16 +184,18 @@
     og.addColorStop(0, "#1f6fa8"); og.addColorStop(1, "#0a2d52");
     ctx.fillStyle = og; ctx.fillRect(0, 0, W, H);
     // graticule
-    ctx.beginPath(); path(d3.geoGraticule10());
+    ctx.beginPath(); path(graticule);
     ctx.strokeStyle = "rgba(255,255,255,0.07)"; ctx.lineWidth = 2; ctx.stroke();
     // land with shadow
     const useDetail = proj.scale() > W / (32 * Math.PI / 180);
+    const land = ctx.createLinearGradient(0, 0, W, H);
+    land.addColorStop(0, "#fff1ce"); land.addColorStop(1, "#d8b486");
     ctx.beginPath(); path(world);
-    ctx.save(); ctx.translate(0, 9); ctx.fillStyle = "rgba(0,12,35,0.35)"; ctx.fill(); ctx.restore();
-    ctx.fillStyle = "#efdcb4"; ctx.fill();
+    ctx.save(); ctx.shadowColor = "rgba(0,12,35,.38)"; ctx.shadowOffsetY = 8;
+    ctx.fillStyle = land; ctx.fill(); ctx.restore();
     if (useDetail) {
       // replace coarse geometry near Egypt with 10m detail
-      ctx.beginPath(); path(detail); ctx.fillStyle = "#efdcb4"; ctx.fill();
+      ctx.beginPath(); path(detail); ctx.fillStyle = land; ctx.fill();
     }
     // highlights
     for (const h of highlights) {
@@ -231,6 +238,15 @@
   function mk(tag, cls, html) { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; n.style.display = "none"; ui.appendChild(n); return n; }
   function flagImg(code, w) { return `<img src="/assets/flags/${code}.svg" style="width:${w}px;height:${Math.round(w * 0.75)}px;object-fit:cover">`; }
 
+  function pinInk(color) {
+    if (!/^#[0-9a-f]{6}$/i.test(color)) return "#fff";
+    const [r, g, b] = color.slice(1).match(/../g).map((hex) => {
+      const c = parseInt(hex, 16) / 255;
+      return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
+    });
+    return .2126 * r + .7152 * g + .0722 * b > .21 ? "#10223b" : "#fff";
+  }
+
   function build() {
     for (const sc of TL.scenes) {
       for (const el of sc.elements) {
@@ -240,7 +256,10 @@
           case "tag": el._n = mk("div", "abs tag", fmtDigits(el.text)); if (el.color) el._n.style.background = el.color; break;
           case "year": el._n = mk("div", "abs year", fmtDigits(el.value)); break;
           case "flags": el._n = mk("div", "abs flagrow", el.codes.map((c) => flagImg(c, el.size || 150)).join("")); break;
-          case "title": el._n = mk("div", "abs title", `${el.text}${el.sub ? `<div class="sub">${fmtDigits(el.sub)}</div>` : ""}`); break;
+          case "title":
+            el._n = mk("div", "abs title", `${el.text}${el.sub ? `<div class="sub">${fmtDigits(el.sub)}</div>` : ""}`);
+            if (el.size) el._n.style.fontSize = el.size + "px";
+            break;
           case "follow": el._n = mk("div", "abs follow", `🔔 ${el.text}`); break;
           case "photo": { // a real photo (assets/photos, credited in index.json) with a slow Ken Burns move
             const ph = (TL.photos || {})[el.id] || {}; const card = el.fit === "card";
@@ -250,7 +269,7 @@
             el._box = [bw, bh]; el._img = el._n.querySelector("img"); el._ph = ph;
             break;
           }
-          case "pin": el._n = mk("div", "abs pinlabel", fmtDigits(el.text)); if (el.color) { el._n.style.background = el.color; el._n.style.color = "#fff"; } break;
+          case "pin": el._n = mk("div", "abs pinlabel", fmtDigits(el.text)); if (el.color) { el._n.style.background = el.color; el._n.style.color = pinInk(el.color); } break;
           case "pie":
             el._n = mk("div", "abs", `<div style="display:flex;align-items:center;gap:40px;direction:ltr">
               <div class="pf1">${flagImg(el.flag, 170)}</div>
@@ -285,6 +304,7 @@
   function drawRoute(el, tm, proj) {
     let geo = el._geo || (el._geo = catmull(PATHS[el.path] || [], 10));
     if (proj.globe) geo = geo.filter((p) => proj.visible(p)); // the far side of the globe
+    if (geo.length < 2) return;
     const pts = geo.map((p) => proj(p));
     const drawSecs = Math.max(0.01, (el.draw || 0.3) * tm.dur);
     const frac = el.draw <= 0.011 ? 1 : easeInOut(tm.k / drawSecs);
@@ -331,18 +351,24 @@
 
   function drawPin(el, tm, proj) {
     const [x, y] = proj(el.at);
+    if (x < 0 || x > W || y < 0 || y > H) return;
     const s = pop(tm.k) * (tm.so || 1);
     const col = el.color || "#e94b4b";
     const g = svgEl("g", { transform: `translate(${x},${y})`, opacity: tm.a });
-    svgEl("circle", { r: 26 * s, fill: col, opacity: 0.25 + 0.15 * Math.sin(tm.k * 5) });
+    const ripple = (tm.k % 1.5) / 1.5;
+    svgEl("circle", { r: (16 + 36 * ripple) * s, fill: col, opacity: .45 * (1 - ripple) }, g);
     svgEl("circle", { r: 14 * s, fill: col, stroke: "#fff", "stroke-width": 5 }, g);
-    const side = el.side === "left" ? -1 : 1;
+    let side = el.side === "left" ? -1 : 1;
     // label: offset horizontally so it does not cover the point
     const n = el._n;
-    n.style.display = "block";
-    const lw = n.offsetWidth || 200;
-    const lx = Math.max(lw / 2 + 16, Math.min(W - lw / 2 - 16, x + side * (lw / 2 + 34)));
-    place(n, lx, y, s, tm.a);
+    const lw = el._width;
+    if ((side > 0 ? W - x : x) < lw + 66 && (side > 0 ? x : W - x) >= lw + 66) side *= -1;
+    const scale = Math.min(s, (W - 64) / lw);
+    const half = lw * scale / 2;
+    const lx = clamp(x + side * (half + 34), half + 32, W - half - 32);
+    const ly = TL.showCaptions !== false && y > 1210 && y < 1510 ? 1200 : y;
+    if (ly !== y) svgEl("line", { x1: x, y1: y, x2: lx, y2: ly, stroke: col, "stroke-width": 4, opacity: tm.a });
+    place(n, lx, ly, scale, tm.a);
   }
 
   function drawLabel(el, tm, proj) {
@@ -462,11 +488,16 @@
     // chapter pill
     const ch = TL.chapterNode;
     if (sc.chapter) { ch.textContent = sc.chapter; place(ch, 540, 170, pop(tl), clamp(tl / 0.25)); }
+    else ch.style.display = "none";
     // captions
     const cap = (sc.captions || []).find((c) => t >= c.start && t < c.end) || (sc.captions || []).filter((c) => t >= c.start).slice(-1)[0];
     const capN = TL.capNode;
     if (cap && TL.showCaptions !== false) {
-      if (capN._key !== cap.text) { capN.innerHTML = `<span>${cap.html}</span>`; capN._key = cap.text; capN._words = [...capN.querySelectorAll("i[data-a]")]; }
+      if (capN._key !== cap) {
+        capN.innerHTML = `<span>${cap.html}</span>`;
+        capN._key = cap;
+        capN._words = [...capN.querySelectorAll("i[data-a]")];
+      }
       for (const w of capN._words || []) { // word-by-word highlight from the voice timing
         const a = +w.dataset.a, b = +w.dataset.b, cls = t >= b ? "said" : t >= a - 0.04 ? "now" : "";
         if (w.className !== cls) w.className = cls;
@@ -477,6 +508,8 @@
   };
 
   window.loadTimeline = async function (tl) {
+    ui.replaceChildren();
+    mapCache.key = null;
     TL = tl;
     digitsMode = tl.digits || "western";
     window.VOICE = tl.voice_env && window.VOICE_ENV ? window.VOICE_ENV.track(tl.voice_env) : null; // lip sync source
@@ -489,6 +522,12 @@
     drawGrain();
     await document.fonts.load('60px "Cairo"'); await document.fonts.load('60px "Lalezar"'); await document.fonts.load('40px "Noto Color Emoji"');
     await document.fonts.ready;
+    // Measure once, after the actual fonts load. Reading offsetWidth after
+    // every pin update forces the whole scene through layout for every pin.
+    const pins = tl.scenes.flatMap((s) => s.elements.filter((el) => el.type === "pin"));
+    for (const el of pins) el._n.style.display = "block";
+    for (const el of pins) el._width = el._n.offsetWidth || 200;
+    for (const el of pins) el._n.style.display = "none";
     // warm flag images
     const flags = new Set();
     for (const s of TL.scenes) for (const el of s.elements) { (el.codes || []).forEach((c) => flags.add(c)); ["flag", "to_flag"].forEach((k) => el[k] && flags.add(el[k])); }

@@ -243,7 +243,7 @@
   }
   // a walk that cruises at constant speed and stops with a short slow-down; returns {x, vel, since, stopVel, walking}
   function walkTo(t, x0, x1, tStart, speed) {
-    const dist = Math.abs(x1 - x0), sgn = Math.sign(x1 - x0) || 1, dec = 0.35; // seconds of slow-down
+    const dist = Math.abs(x1 - x0), sgn = Math.sign(x1 - x0) || 1, dec = Math.min(0.35, 2 * dist / speed);
     const cruise = Math.max(0, dist - speed * dec / 2) / speed, tEnd = tStart + cruise + dec;
     const pos = (tt) => {
       const u = tt - tStart;
@@ -366,16 +366,31 @@
     let s = dofDefs() + layer(setFn ? setFn(t, p, el.set_opts || {}) : `<rect width="1080" height="1920" fill="${el.bg || "#f3ead8"}"/>`, el.camera ? dp.set : 1, cam);
     const span = p > 0 ? t / p : 1; // seconds the illustration lasts
     const list = (el.actors || []).map((a, i) => {
-      let x = a.x || 540, y = a.y || 1250, extra = {};
+      let x = a.x ?? 540, y = a.y ?? 1250, extra = {};
       if (a.move) {
         // a walk: cruises, then slows down and stops; cloth swings on after the stop. "pose_moving" while walking.
         const t0 = (a.move.from_p || 0) * span, t1 = (a.move.to_p || 1) * span;
-        const dist = Math.hypot(a.move.to[0] - x, a.move.to[1] - y), speed = Math.max(40, dist / Math.max(0.3, t1 - t0));
+        const dist = Math.hypot(a.move.to[0] - x, a.move.to[1] - y);
+        const duration = Math.max(.001, t1 - t0);
+        // Account for the easing tail so feet reach their mark exactly at to_p.
+        const speed = dist / (duration - Math.min(.35, duration) / 2) || 1;
         const w = walkTo(t, 0, dist, t0, speed), u = dist ? w.x / dist : 1;
         const dx = a.move.to[0] - x;
         x += dx * u; y += (a.move.to[1] - y) * u;
         extra = { vel: w.vel * Math.sign(dx || 1), since: w.since, stopVel: w.stopVel * Math.sign(dx || 1), from: w.since != null && t0 < t1 ? w.from : null };
-        if (w.walking && a.pose_moving !== null) extra.pose = a.pose_moving || "walk";
+        if (w.walking && a.pose_moving !== null) {
+          extra.pose = a.pose_moving || "walk";
+          if (extra.pose === "walk" && a.speed == null) {
+            // Keep the gait phase continuous as the actor decelerates.
+            extra.phase = (a.phase || 0) + w.x / (240 * (a.scale || 1)) - t * 1.6;
+          }
+        }
+        if (w.since != null && w.from && a.pose_moving !== null) {
+          extra.from = { ...w.from, pose: a.pose_moving || "walk" };
+          if (extra.from.pose === "walk" && a.speed == null) {
+            extra.from.t = dist / (240 * (a.scale || 1) * 1.6);
+          }
+        } else if (a.pose_moving === null) extra.from = null;
       }
       return Object.assign({}, a, { id: a.cast, seed: a.seed || i + 1, x, y }, extra);
     });
