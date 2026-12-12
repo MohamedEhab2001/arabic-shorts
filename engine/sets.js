@@ -255,7 +255,7 @@
       const L = o.layers || [];
       let s = `<rect width="1080" height="1920" fill="#16324f"/>`;
       const blob = (cx, cy, r, seed) => { let d = ""; const n = 14; for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2, k = 1 + 0.12 * Math.sin(a * 3 + seed) + 0.07 * Math.cos(a * 5 + seed * 2); d += (i ? "L" : "M") + f(cx + Math.cos(a) * r * k) + "," + f(cy + Math.sin(a) * r * k * 1.1); } return d + "Z"; };
-      const cx = 540, cy = 860, R = [470, 300, 175, 80], off = [[0, 0], [40, -20], [70, 10], [85, 0]];
+      const cx = 540, cy = 860, R = [400, 260, 150, 70], off = [[0, 0], [30, -15], [55, 8], [65, 0]];
       L.forEach((ly, i) => {
         const a = Math.max(0, Math.min(1, (p * L.length - i) * 2.2));
         if (a <= 0 && i > 0) return;
