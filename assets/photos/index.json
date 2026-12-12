@@ -1,0 +1,26 @@
+{
+ "swim_swimmers": {
+  "file": "swim_swimmers.jpg",
+  "title": "WadiSuraSwimmers.jpg",
+  "author": "Roland Unger",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "source": "https://commons.wikimedia.org/wiki/File%3AWadiSuraSwimmers.jpg",
+  "size": [
+   800,
+   533
+  ]
+ },
+ "swim_single": {
+  "file": "swim_single.jpg",
+  "title": "WadiSuraSingleSwimmer.jpg",
+  "author": "Roland Unger",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "source": "https://commons.wikimedia.org/wiki/File%3AWadiSuraSingleSwimmer.jpg",
+  "size": [
+   800,
+   534
+  ]
+ }
+}

@@ -106,6 +106,48 @@
     2048,
     2048
    ]
+  },
+  "pyrenees": {
+   "file": "pyrenees.jpg",
+   "bounds": {
+    "lon0": -2.5,
+    "lon1": 4.5,
+    "lat0": 41.0,
+    "lat1": 44.0
+   },
+   "zoom": 9,
+   "size": [
+    2048,
+    1024
+   ]
+  },
+  "cerdanya": {
+   "file": "cerdanya.jpg",
+   "bounds": {
+    "lon0": 1.8,
+    "lon1": 2.15,
+    "lat0": 42.36,
+    "lat1": 42.56
+   },
+   "zoom": 13,
+   "size": [
+    2048,
+    1024
+   ]
+  },
+  "gilf": {
+   "file": "gilf.jpg",
+   "bounds": {
+    "lon0": 23.5,
+    "lon1": 27.5,
+    "lat0": 22.0,
+    "lat1": 25.5
+   },
+   "zoom": 10,
+   "size": [
+    4096,
+    2048
+   ]
   }
  }
 }

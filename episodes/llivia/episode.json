@@ -1,0 +1,910 @@
+{
+  "id": "llivia",
+  "title": "ليفيا",
+  "target_seconds": 52,
+  "digits": "western",
+  "tts": "batch",
+  "youtube": {
+    "title": "بلد إسبانية محبوسة جوه فرنسا 😳 ليفيا #shorts",
+    "description": "ليفيا بلد إسبانية صغيرة في جبال البرانس، بس فرنسا محوطاها من كل ناحية. السبب؟ كلمة واحدة في معاهدة سنة 1659: \"قرية\".",
+    "tags": [
+      "ليفيا",
+      "Llívia",
+      "إسبانيا",
+      "فرنسا",
+      "جبال البرانس",
+      "معاهدة البرانس",
+      "جغرافيا",
+      "تاريخ",
+      "shorts"
+    ],
+    "thumbnail_at": 3.0
+  },
+  "sources": [
+    {
+      "claim": "Llívia is a town of Cerdanya, province of Girona, Catalonia, Spain, forming an exclave surrounded by France (Pyrénées-Orientales); about 12.8 km2, population about 1,500",
+      "url": "https://en.wikipedia.org/wiki/Ll%C3%ADvia"
+    },
+    {
+      "claim": "Population of Llívia: 1,511 (2023)",
+      "url": "https://www.idescat.cat/emex/?id=170940&lang=en"
+    },
+    {
+      "claim": "By the Treaty of the Pyrenees (7 November 1659) Spain ceded to France the northern part of Cerdanya, 33 villages",
+      "url": "https://en.wikipedia.org/wiki/Treaty_of_the_Pyrenees"
+    },
+    {
+      "claim": "Llívia was not ceded because it had the status of a town (vila), not a village, having been the old capital of Cerdanya; this was settled by the Treaty of Llívia (1660)",
+      "url": "https://en.wikipedia.org/wiki/Treaty_of_Ll%C3%ADvia"
+    },
+    {
+      "claim": "Llívia is joined to the rest of Spain by a road (N-154) about 4 km long that crosses French territory from Puigcerdà",
+      "url": "https://en.wikipedia.org/wiki/Ll%C3%ADvia"
+    },
+    {
+      "claim": "Boundary of Llívia (outline drawn in the video), © OpenStreetMap contributors, ODbL",
+      "url": "https://www.openstreetmap.org/relation/340041"
+    }
+  ],
+  "paths": {
+    "llivia": [
+      [
+        2.0024,
+        42.4585
+      ],
+      [
+        1.9917,
+        42.4625
+      ],
+      [
+        1.992,
+        42.4657
+      ],
+      [
+        1.9895,
+        42.4688
+      ],
+      [
+        1.9874,
+        42.4697
+      ],
+      [
+        1.9863,
+        42.4754
+      ],
+      [
+        1.9893,
+        42.4773
+      ],
+      [
+        1.9907,
+        42.4801
+      ],
+      [
+        1.9929,
+        42.4844
+      ],
+      [
+        1.9985,
+        42.4852
+      ],
+      [
+        1.9897,
+        42.4936
+      ],
+      [
+        1.9801,
+        42.4953
+      ],
+      [
+        1.9771,
+        42.4905
+      ],
+      [
+        1.9781,
+        42.4861
+      ],
+      [
+        1.9718,
+        42.4844
+      ],
+      [
+        1.9702,
+        42.4805
+      ],
+      [
+        1.9627,
+        42.4788
+      ],
+      [
+        1.9568,
+        42.4577
+      ],
+      [
+        1.9603,
+        42.4534
+      ],
+      [
+        1.9692,
+        42.4521
+      ],
+      [
+        1.9838,
+        42.4469
+      ],
+      [
+        1.99,
+        42.447
+      ],
+      [
+        2.0025,
+        42.4474
+      ],
+      [
+        2.01,
+        42.4497
+      ],
+      [
+        2.0133,
+        42.4497
+      ],
+      [
+        2.0144,
+        42.4518
+      ],
+      [
+        2.0119,
+        42.453
+      ],
+      [
+        2.0105,
+        42.4559
+      ],
+      [
+        2.0064,
+        42.4566
+      ],
+      [
+        2.0024,
+        42.4585
+      ]
+    ],
+    "fr_es_border": [
+      [
+        1.7927,
+        42.4817
+      ],
+      [
+        1.8137,
+        42.4752
+      ],
+      [
+        1.8698,
+        42.4468
+      ],
+      [
+        1.8932,
+        42.4427
+      ],
+      [
+        1.912,
+        42.442
+      ],
+      [
+        1.9275,
+        42.4369
+      ],
+      [
+        1.9411,
+        42.4201
+      ],
+      [
+        1.9542,
+        42.3827
+      ],
+      [
+        1.9637,
+        42.3672
+      ],
+      [
+        1.9834,
+        42.3545
+      ],
+      [
+        1.9957,
+        42.3487
+      ],
+      [
+        2.0092,
+        42.3471
+      ],
+      [
+        2.0353,
+        42.3493
+      ],
+      [
+        2.0517,
+        42.3524
+      ],
+      [
+        2.0633,
+        42.3579
+      ],
+      [
+        2.0801,
+        42.3713
+      ],
+      [
+        2.104,
+        42.3848
+      ],
+      [
+        2.1087,
+        42.3906
+      ],
+      [
+        2.1163,
+        42.4054
+      ],
+      [
+        2.121,
+        42.4106
+      ],
+      [
+        2.137,
+        42.4162
+      ],
+      [
+        2.1842,
+        42.4118
+      ]
+    ],
+    "llivia_road": [
+      [
+        1.9315,
+        42.4338
+      ],
+      [
+        1.9405,
+        42.4392
+      ],
+      [
+        1.949,
+        42.4445
+      ],
+      [
+        1.956,
+        42.45
+      ],
+      [
+        1.9603,
+        42.4534
+      ],
+      [
+        1.969,
+        42.458
+      ],
+      [
+        1.979,
+        42.4625
+      ]
+    ]
+  },
+  "terrain": [
+    {
+      "name": "pyrenees",
+      "bbox": [
+        -2.5,
+        4.5,
+        41.0,
+        44.0
+      ]
+    },
+    {
+      "name": "cerdanya",
+      "bbox": [
+        1.8,
+        2.15,
+        42.36,
+        42.56
+      ],
+      "zoom": 13
+    }
+  ],
+  "variants": {
+    "egy": {
+      "label": "Egyptian Arabic",
+      "voice": "Orus",
+      "style": "Read the following Arabic text aloud in a natural Egyptian (Cairene) colloquial accent, like an energetic, warm YouTube Shorts storyteller. Keep a brisk pace and a confident, engaging tone. Do not add or skip any words:"
+    }
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "chapter": "ليفيا",
+      "view": "globe",
+      "fly_to": {
+        "to": [
+          1.98,
+          42.46
+        ],
+        "width": 1.6,
+        "tilt": 36,
+        "from": [
+          30,
+          30
+        ],
+        "spin": 0.1,
+        "approach": 0.6
+      },
+      "elements": [
+        {
+          "type": "pin",
+          "at": [
+            1.981,
+            42.464
+          ],
+          "text": "ليفيا",
+          "in": 0.55,
+          "side": "right",
+          "color": "#ffd23f"
+        },
+        {
+          "type": "flags",
+          "codes": [
+            "es",
+            "fr"
+          ],
+          "pos": [
+            540,
+            420
+          ],
+          "in": 0.35,
+          "size": 130
+        }
+      ],
+      "say": {
+        "egy": "تخيل بلد إسبانية... بس فرنسا محوطاها من كل ناحية!"
+      },
+      "caption": {
+        "egy": "تخيل بلد إسبانية… بس فرنسا محوطاها من كل ناحية!"
+      }
+    },
+    {
+      "id": "where",
+      "chapter": "فين دي؟",
+      "view": "map",
+      "camera": [
+        {
+          "t": 0,
+          "center": [
+            2.0,
+            42.6
+          ],
+          "width": 7
+        },
+        {
+          "t": 1,
+          "center": [
+            2.0,
+            42.5
+          ],
+          "width": 3.2
+        }
+      ],
+      "elements": [
+        {
+          "type": "highlight",
+          "iso": [
+            "ESP"
+          ],
+          "color": "#f2b33d",
+          "in": 0
+        },
+        {
+          "type": "highlight",
+          "iso": [
+            "FRA"
+          ],
+          "color": "#9b7fd4",
+          "in": 0.1
+        },
+        {
+          "type": "label",
+          "at": [
+            0.6,
+            41.75
+          ],
+          "text": "إسبانيا",
+          "in": 0.2,
+          "size": 50
+        },
+        {
+          "type": "label",
+          "at": [
+            1.6,
+            43.35
+          ],
+          "text": "فرنسا",
+          "in": 0.3,
+          "size": 50
+        },
+        {
+          "type": "pin",
+          "at": [
+            1.981,
+            42.464
+          ],
+          "text": "ليفيا",
+          "in": 0.45,
+          "side": "right",
+          "color": "#ffd23f"
+        }
+      ],
+      "say": {
+        "egy": "دي ليفيا، في جبال البرانس، على الحدود بين إسبانيا وفرنسا."
+      },
+      "caption": {
+        "egy": "دي ليفيا، في جبال البرانس، على الحدود بين إسبانيا وفرنسا."
+      }
+    },
+    {
+      "id": "inside",
+      "chapter": "جوه فرنسا",
+      "view": "globe",
+      "camera": [
+        {
+          "t": 0,
+          "center": [
+            1.975,
+            42.455
+          ],
+          "width": 0.42,
+          "tilt": 30,
+          "heading": 0
+        },
+        {
+          "t": 1,
+          "center": [
+            1.985,
+            42.468
+          ],
+          "width": 0.17,
+          "tilt": 38,
+          "heading": 8
+        }
+      ],
+      "elements": [
+        {
+          "type": "route",
+          "path": "fr_es_border",
+          "color": "#ffffff",
+          "width": 5,
+          "dash": true,
+          "draw": 0.01,
+          "in": 0,
+          "opacity": 0.85
+        },
+        {
+          "type": "route",
+          "path": "llivia",
+          "color": "#ffd23f",
+          "width": 7,
+          "glow": true,
+          "fill": "#e8412c",
+          "fill_opacity": 0.5,
+          "draw": 0.35,
+          "in": 0.15
+        },
+        {
+          "type": "label",
+          "at": [
+            1.986,
+            42.468
+          ],
+          "text": "🇪🇸 ليفيا",
+          "in": 0.55,
+          "size": 46
+        },
+        {
+          "type": "label",
+          "at": [
+            2.04,
+            42.495
+          ],
+          "text": "فرنسا 🇫🇷",
+          "in": 0.6,
+          "size": 42
+        },
+        {
+          "type": "label",
+          "at": [
+            1.912,
+            42.428
+          ],
+          "text": "إسبانيا 🇪🇸",
+          "in": 0.3,
+          "size": 42
+        }
+      ],
+      "say": {
+        "egy": "بس لما تقرب... تلاقيها جزيرة إسبانية صغيرة، وكل اللي حواليها فرنسا!"
+      },
+      "caption": {
+        "egy": "بس لما تقرب… تلاقيها جزيرة إسبانية صغيرة، وكل اللي حواليها فرنسا!"
+      }
+    },
+    {
+      "id": "size",
+      "chapter": "صغيرة قوي",
+      "view": "photo",
+      "elements": [
+        {
+          "type": "photo",
+          "id": "ll_town",
+          "fit": "cover",
+          "in": 0,
+          "from": {
+            "x": 0.45,
+            "y": 0.5,
+            "z": 1.0
+          },
+          "to": {
+            "x": 0.58,
+            "y": 0.5,
+            "z": 1.15
+          }
+        },
+        {
+          "type": "stat",
+          "text": "📏 13 كم مربع",
+          "sub": "المساحة",
+          "pos": [
+            540,
+            330
+          ],
+          "in": 0.05,
+          "color": "#ffd23f"
+        },
+        {
+          "type": "counter",
+          "from": 0,
+          "to": 1500,
+          "prefix": "👥 ",
+          "pos": [
+            540,
+            560
+          ],
+          "in": 0.45,
+          "size": 90
+        }
+      ],
+      "say": {
+        "egy": "مساحتها حوالي 13 كيلو متر مربع، وعايش فيها حوالي ألف وخمسميت واحد بس."
+      },
+      "caption": {
+        "egy": "مساحتها حوالي 13 كيلو متر مربع، وعايش فيها حوالي 1,500 واحد بس."
+      }
+    },
+    {
+      "id": "treaty",
+      "chapter": "1659",
+      "view": "scene",
+      "elements": [
+        {
+          "type": "illus",
+          "name": "stage",
+          "in": 0,
+          "out": 1,
+          "set": "treaty_hall_1659",
+          "camera": [
+            {
+              "p": 0,
+              "x": 0,
+              "y": 20,
+              "z": 1.08
+            },
+            {
+              "p": 1,
+              "x": 0,
+              "y": -10,
+              "z": 1.0,
+              "ease": "sine.inOut"
+            }
+          ],
+          "depth": {
+            "set": 0.35,
+            "actors": 1,
+            "front": 1.5
+          },
+          "actors": [
+            {
+              "cast": "diplomat_spain_1659",
+              "x": 260,
+              "y": 1300,
+              "scale": 1.05,
+              "pose": "talk",
+              "view": "side",
+              "flip": 1,
+              "prop": {
+                "name": "scroll"
+              }
+            },
+            {
+              "cast": "diplomat_france_1659",
+              "x": 820,
+              "y": 1300,
+              "scale": 1.05,
+              "pose": "stand",
+              "view": "side",
+              "flip": -1
+            }
+          ]
+        },
+        {
+          "type": "year",
+          "value": 1659,
+          "in": 0.05
+        },
+        {
+          "type": "stat",
+          "text": "33 قرية",
+          "sub": "راحت لفرنسا",
+          "pos": [
+            540,
+            560
+          ],
+          "in": 0.6,
+          "color": "#ffd23f"
+        }
+      ],
+      "say": {
+        "egy": "الحكاية بدأت سنة 1659، لما إسبانيا وفرنسا مضوا معاهدة البرانس، وإسبانيا سابت لفرنسا 33 قرية في منطقة سردانية."
+      },
+      "caption": {
+        "egy": "الحكاية بدأت سنة 1659، لما إسبانيا وفرنسا مضوا معاهدة البرانس، وإسبانيا سابت لفرنسا 33 قرية في منطقة سردانية."
+      }
+    },
+    {
+      "id": "trick",
+      "chapter": "الثغرة",
+      "view": "globe",
+      "camera": [
+        {
+          "t": 0,
+          "center": [
+            1.99,
+            42.45
+          ],
+          "width": 0.5,
+          "tilt": 30,
+          "heading": -10
+        },
+        {
+          "t": 1,
+          "center": [
+            1.985,
+            42.463
+          ],
+          "width": 0.26,
+          "tilt": 36,
+          "heading": 0
+        }
+      ],
+      "elements": [
+        {
+          "type": "route",
+          "path": "fr_es_border",
+          "color": "#ffffff",
+          "width": 5,
+          "dash": true,
+          "draw": 0.01,
+          "in": 0,
+          "opacity": 0.85
+        },
+        {
+          "type": "route",
+          "path": "llivia",
+          "color": "#ffd23f",
+          "width": 7,
+          "glow": true,
+          "fill": "#e8412c",
+          "fill_opacity": 0.5,
+          "draw": 0.2,
+          "in": 0.35
+        },
+        {
+          "type": "tag",
+          "text": "🏘️ قرية ❌",
+          "pos": [
+            540,
+            330
+          ],
+          "in": 0.05,
+          "color": "#ff8a5c"
+        },
+        {
+          "type": "tag",
+          "text": "🏰 مدينة ✅",
+          "pos": [
+            540,
+            470
+          ],
+          "in": 0.3,
+          "color": "#3ee08f"
+        }
+      ],
+      "say": {
+        "egy": "بس ليفيا ماكانتش قرية... كانت مدينة، وعاصمة المنطقة زمان. فمادخلتش في الاتفاق، وفضلت إسبانية!"
+      },
+      "caption": {
+        "egy": "بس ليفيا ماكانتش قرية… كانت مدينة، وعاصمة المنطقة زمان. فمادخلتش في الاتفاق، وفضلت إسبانية!"
+      }
+    },
+    {
+      "id": "road",
+      "chapter": "الطريق",
+      "view": "globe",
+      "camera": [
+        {
+          "t": 0,
+          "center": [
+            1.952,
+            42.444
+          ],
+          "width": 0.21,
+          "tilt": 34,
+          "heading": 0
+        },
+        {
+          "t": 1,
+          "center": [
+            1.96,
+            42.45
+          ],
+          "width": 0.17,
+          "tilt": 40,
+          "heading": 10
+        }
+      ],
+      "elements": [
+        {
+          "type": "route",
+          "path": "fr_es_border",
+          "color": "#ffffff",
+          "width": 5,
+          "dash": true,
+          "draw": 0.01,
+          "in": 0,
+          "opacity": 0.85
+        },
+        {
+          "type": "route",
+          "path": "llivia",
+          "color": "#ffd23f",
+          "width": 7,
+          "glow": true,
+          "fill": "#e8412c",
+          "fill_opacity": 0.5,
+          "draw": 0.01,
+          "in": 0
+        },
+        {
+          "type": "pin",
+          "at": [
+            1.928,
+            42.432
+          ],
+          "text": "بوتشيردا 🇪🇸",
+          "in": 0.05,
+          "side": "left",
+          "color": "#f2b33d"
+        },
+        {
+          "type": "route",
+          "path": "llivia_road",
+          "color": "#ffffff",
+          "width": 9,
+          "glow": true,
+          "draw": 0.45,
+          "in": 0.2,
+          "ship": false
+        },
+        {
+          "type": "tag",
+          "text": "🚗 من جوه فرنسا",
+          "pos": [
+            540,
+            330
+          ],
+          "in": 0.45,
+          "color": "#5b8bd6",
+          "out": 0.68
+        },
+        {
+          "type": "photo",
+          "id": "ll_border",
+          "fit": "card",
+          "pos": [
+            540,
+            800
+          ],
+          "w": 820,
+          "h": 600,
+          "rot": -2,
+          "in": 0.68,
+          "from": {
+            "x": 0.5,
+            "y": 0.55,
+            "z": 1.0
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 1.12
+          },
+          "label": "حجر الحدود 🇫🇷 | 🇪🇸"
+        }
+      ],
+      "say": {
+        "egy": "ولحد النهارده، عشان تروح ليفيا من باقي إسبانيا، لازم تعدي بطريق صغير جوه أرض فرنسا."
+      },
+      "caption": {
+        "egy": "ولحد النهارده، عشان تروح ليفيا من باقي إسبانيا، لازم تعدي بطريق صغير جوه أرض فرنسا."
+      }
+    },
+    {
+      "id": "outro",
+      "chapter": "ليفيا",
+      "view": "globe",
+      "orbit": {
+        "at": [
+          1.98,
+          42.46
+        ],
+        "width": 1.4,
+        "tilt": 40,
+        "from": -20,
+        "turn": 40
+      },
+      "elements": [
+        {
+          "type": "pin",
+          "at": [
+            1.981,
+            42.464
+          ],
+          "text": "ليفيا",
+          "in": 0,
+          "side": "right",
+          "color": "#ffd23f"
+        },
+        {
+          "type": "title",
+          "text": "ليفيا",
+          "sub": "إسبانيا جوه فرنسا",
+          "pos": [
+            540,
+            430
+          ],
+          "in": 0.05
+        },
+        {
+          "type": "follow",
+          "text": "تابعنا",
+          "pos": [
+            540,
+            680
+          ],
+          "in": 0.6
+        }
+      ],
+      "say": {
+        "egy": "بلد إسبانية صغيرة، عايشة في حضن فرنسا من أكتر من 350 سنة. تابعنا عشان حكايات أغرب عن الحدود!"
+      },
+      "caption": {
+        "egy": "بلد إسبانية صغيرة، عايشة في حضن فرنسا من أكتر من 350 سنة. تابعنا عشان حكايات أغرب عن الحدود!"
+      }
+    }
+  ]
+}

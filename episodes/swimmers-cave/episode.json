@@ -1,0 +1,577 @@
+{
+  "id": "swimmers-cave",
+  "title": "كهف السباحين",
+  "target_seconds": 54,
+  "digits": "western",
+  "tts": "batch",
+  "youtube": {
+    "title": "رسومات ناس بتعوم في قلب صحرا مصر 😳 كهف السباحين #shorts",
+    "description": "في الجلف الكبير، في أقصى جنوب غرب مصر، كهف على حيطانه رسومات عمرها آلاف السنين لناس شكلها بتعوم… في نص الصحرا! الحكاية دي بتقول إن الصحرا الكبرى كانت زمان خضرا وفيها بحيرات.",
+    "tags": [
+      "كهف السباحين",
+      "الجلف الكبير",
+      "الصحرا الغربية",
+      "مصر",
+      "الصحرا الخضرا",
+      "تاريخ",
+      "جغرافيا",
+      "shorts"
+    ],
+    "thumbnail_at": 3.6
+  },
+  "sources": [
+    {
+      "claim": "The Cave of Swimmers is a rock shelter at Wadi Sura in the Gilf Kebir plateau, New Valley Governorate, southwest Egypt, near the Libyan border (about 23.59 N, 25.23 E)",
+      "url": "https://en.wikipedia.org/wiki/Cave_of_Swimmers"
+    },
+    {
+      "claim": "It was found in October 1933 by the Hungarian explorer Laszlo Almasy, who named it the Cave of Swimmers",
+      "url": "https://www.bradshawfoundation.com/africa/gilf_kebir_cave_of_swimmers/index.php"
+    },
+    {
+      "claim": "The paintings are roughly 9,000 to 6,000 years old, made during the African Humid Period",
+      "url": "https://www.livescience.com/archaeology/9000-year-old-rock-art-of-people-swimming-in-whats-now-the-arid-sahara"
+    },
+    {
+      "claim": "The rock art is at least 6,000 years old",
+      "url": "https://www.cam.ac.uk/research/news/the-wonderful-rubbish-of-the-gilf-kebir-desert"
+    },
+    {
+      "claim": "The paintings convinced Almasy that the Sahara had not always been a desert; geology later showed a savanna with rivers and lakes",
+      "url": "https://www.earthdate.org/files/000/003/801/EarthDate_366_C.pdf"
+    },
+    {
+      "claim": "The African Humid Period lasted from roughly 11,000 to about 5,000-6,000 years ago, when the Sahara was green; it dried within a few centuries",
+      "url": "https://news.mit.edu/2013/sahara-was-far-less-dusty-than-today-0405"
+    },
+    {
+      "claim": "Whether the figures show swimming is debated by scholars",
+      "url": "https://www.ancient-origins.net/node/2567"
+    }
+  ],
+  "terrain": [
+    {
+      "name": "egypt",
+      "bbox": [
+        18,
+        44,
+        16,
+        38
+      ]
+    },
+    {
+      "name": "gilf",
+      "bbox": [
+        23.5,
+        27.5,
+        22,
+        25.5
+      ]
+    }
+  ],
+  "variants": {
+    "egy": {
+      "label": "Egyptian Arabic",
+      "voice": "Orus",
+      "style": "Read the following Arabic text aloud in a natural Egyptian (Cairene) colloquial accent, like an energetic, warm YouTube Shorts storyteller. Keep a brisk pace and a confident, engaging tone. Do not add or skip any words:"
+    }
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "chapter": "كهف السباحين",
+      "view": "globe",
+      "fly_to": {
+        "to": [
+          25.6,
+          23.7
+        ],
+        "width": 3.2,
+        "tilt": 34,
+        "from": [
+          -20,
+          15
+        ],
+        "spin": 0.1,
+        "approach": 0.6
+      },
+      "say": {
+        "egy": "في قلب صحرا مصر، فيه كهف على حيطانه رسومات... لناس بتعوم!"
+      },
+      "caption": {
+        "egy": "في قلب صحرا مصر، فيه كهف على حيطانه رسومات… لناس بتعوم!"
+      },
+      "elements": [
+        {
+          "type": "pin",
+          "at": [
+            25.2335,
+            23.595
+          ],
+          "text": "كهف السباحين",
+          "in": 0.55,
+          "side": "left",
+          "color": "#ff8a5c"
+        },
+        {
+          "type": "tag",
+          "text": "🏊 في نص الصحرا؟",
+          "pos": [
+            540,
+            430
+          ],
+          "in": 0.6,
+          "color": "#ffd27a"
+        }
+      ]
+    },
+    {
+      "id": "where",
+      "chapter": "فين ده؟",
+      "view": "map",
+      "camera": [
+        {
+          "t": 0,
+          "center": [
+            28.5,
+            25.5
+          ],
+          "width": 16
+        },
+        {
+          "t": 1,
+          "center": [
+            27.5,
+            25.0
+          ],
+          "width": 13
+        }
+      ],
+      "say": {
+        "egy": "ده كهف السباحين، في هضبة الجلف الكبير، في أقصى جنوب غرب مصر، جنب الحدود مع ليبيا."
+      },
+      "caption": {
+        "egy": "ده كهف السباحين، في هضبة الجلف الكبير، في أقصى جنوب غرب مصر، جنب الحدود مع ليبيا."
+      },
+      "elements": [
+        {
+          "type": "highlight",
+          "iso": [
+            "EGY"
+          ],
+          "color": "#f4b860",
+          "in": 0
+        },
+        {
+          "type": "highlight",
+          "iso": [
+            "LBY"
+          ],
+          "color": "#d9c9a6",
+          "in": 0.4
+        },
+        {
+          "type": "pin",
+          "at": [
+            31.24,
+            30.04
+          ],
+          "text": "القاهرة",
+          "in": 0.1,
+          "side": "right"
+        },
+        {
+          "type": "pin",
+          "at": [
+            25.2335,
+            23.595
+          ],
+          "text": "الجلف الكبير",
+          "in": 0.3,
+          "side": "right",
+          "color": "#ff8a5c"
+        },
+        {
+          "type": "label",
+          "at": [
+            21.5,
+            26.5
+          ],
+          "text": "ليبيا",
+          "in": 0.55,
+          "size": 44
+        }
+      ]
+    },
+    {
+      "id": "paintings",
+      "chapter": "الرسومات",
+      "view": "photo",
+      "say": {
+        "egy": "الرسومات دي عمرها أكتر من ستة آلاف سنة... وشكلها ناس بتعوم في مية!"
+      },
+      "caption": {
+        "egy": "الرسومات دي عمرها أكتر من 6,000 سنة… وشكلها ناس بتعوم في ميّة!"
+      },
+      "elements": [
+        {
+          "type": "photo",
+          "id": "swim_swimmers",
+          "fit": "card",
+          "pos": [
+            540,
+            860
+          ],
+          "w": 960,
+          "h": 700,
+          "rot": -2,
+          "in": 0,
+          "from": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 1.0
+          },
+          "to": {
+            "x": 0.55,
+            "y": 0.45,
+            "z": 1.25
+          }
+        },
+        {
+          "type": "counter",
+          "from": 0,
+          "to": 6000,
+          "prefix": "+",
+          "suffix": " سنة",
+          "pos": [
+            540,
+            330
+          ],
+          "in": 0.12,
+          "size": 110
+        }
+      ]
+    },
+    {
+      "id": "dry",
+      "chapter": "النهارده",
+      "view": "photo",
+      "say": {
+        "egy": "بس النهارده، حواليه صحرا ناشفة على مد الشوف."
+      },
+      "caption": {
+        "egy": "بس النهارده، حواليه صحرا ناشفة على مد الشوف."
+      },
+      "elements": [
+        {
+          "type": "photo",
+          "id": "swim_caves",
+          "fit": "cover",
+          "in": 0,
+          "from": {
+            "x": 0.45,
+            "y": 0.5,
+            "z": 1.0
+          },
+          "to": {
+            "x": 0.6,
+            "y": 0.5,
+            "z": 1.12
+          }
+        },
+        {
+          "type": "tag",
+          "text": "☀️ صحرا ناشفة",
+          "pos": [
+            540,
+            330
+          ],
+          "in": 0.25,
+          "color": "#ffd27a"
+        }
+      ]
+    },
+    {
+      "id": "found",
+      "chapter": "1933",
+      "view": "scene",
+      "say": {
+        "egy": "المستكشف المجري ألماشي لقاه سنة ألف تسعمية تلاتة وتلاتين، وقال: الصحرا دي زمان ماكانتش صحرا!"
+      },
+      "caption": {
+        "egy": "المستكشف المجري ألماشي لقاه سنة 1933، وقال: الصحرا دي زمان ماكانتش صحرا!"
+      },
+      "elements": [
+        {
+          "type": "illus",
+          "name": "stage",
+          "in": 0,
+          "out": 1,
+          "set": "rock_shelter",
+          "camera": [
+            {
+              "p": 0,
+              "x": -20,
+              "y": 0,
+              "z": 1.05
+            },
+            {
+              "p": 1,
+              "x": 20,
+              "y": -10,
+              "z": 1.0,
+              "ease": "sine.inOut"
+            }
+          ],
+          "depth": {
+            "set": 0.35,
+            "actors": 1,
+            "front": 1.5
+          },
+          "actors": [
+            {
+              "cast": "explorer_europe_1930s",
+              "x": 180,
+              "y": 1290,
+              "scale": 1.1,
+              "pose": "point",
+              "move": {
+                "to": [
+                  430,
+                  1290
+                ],
+                "from_p": 0.0,
+                "to_p": 0.35
+              }
+            }
+          ]
+        },
+        {
+          "type": "year",
+          "value": 1933,
+          "in": 0.05
+        }
+      ]
+    },
+    {
+      "id": "green",
+      "chapter": "الصحرا الخضرا",
+      "view": "map",
+      "camera": [
+        {
+          "t": 0,
+          "center": [
+            12,
+            22
+          ],
+          "width": 48
+        },
+        {
+          "t": 1,
+          "center": [
+            14,
+            22
+          ],
+          "width": 42
+        }
+      ],
+      "say": {
+        "egy": "وفعلًا، من حوالي عشر تلاف سنة، الصحرا الكبرى كانت خضرا، وفيها بحيرات وأنهار."
+      },
+      "caption": {
+        "egy": "وفعلًا، من حوالي 10,000 سنة، الصحرا الكبرى كانت خضرا، وفيها بحيرات وأنهار."
+      },
+      "elements": [
+        {
+          "type": "highlight",
+          "iso": [
+            "EGY",
+            "LBY",
+            "TCD",
+            "NER",
+            "SDN",
+            "DZA",
+            "MLI",
+            "MRT",
+            "TUN",
+            "ESH",
+            "MAR"
+          ],
+          "color": "#3ea86a",
+          "in": 0.08
+        },
+        {
+          "type": "pin",
+          "at": [
+            25.2335,
+            23.595
+          ],
+          "text": "الكهف",
+          "in": 0.3,
+          "side": "right",
+          "color": "#ff8a5c"
+        },
+        {
+          "type": "stat",
+          "text": "🌿 الصحرا الخضرا",
+          "sub": "من حوالي 10,000 سنة",
+          "pos": [
+            540,
+            330
+          ],
+          "in": 0.2,
+          "color": "#3ee08f"
+        }
+      ]
+    },
+    {
+      "id": "dried",
+      "chapter": "الجفاف",
+      "view": "map",
+      "camera": [
+        {
+          "t": 0,
+          "center": [
+            14,
+            22
+          ],
+          "width": 42
+        },
+        {
+          "t": 1,
+          "center": [
+            18,
+            23
+          ],
+          "width": 36
+        }
+      ],
+      "say": {
+        "egy": "ومن حوالي خمس تلاف سنة، المطر قلّ، والبحيرات نشفت... وبقت الصحرا اللي نعرفها."
+      },
+      "caption": {
+        "egy": "ومن حوالي 5,000 سنة، المطر قلّ، والبحيرات نشفت… وبقت الصحرا اللي نعرفها."
+      },
+      "elements": [
+        {
+          "type": "highlight",
+          "iso": [
+            "EGY",
+            "LBY",
+            "TCD",
+            "NER",
+            "SDN",
+            "DZA",
+            "MLI",
+            "MRT",
+            "TUN",
+            "ESH",
+            "MAR"
+          ],
+          "color": "#e3b871",
+          "in": 0.15
+        },
+        {
+          "type": "pin",
+          "at": [
+            25.2335,
+            23.595
+          ],
+          "text": "الكهف",
+          "in": 0,
+          "side": "right",
+          "color": "#ff8a5c"
+        },
+        {
+          "type": "stat",
+          "text": "🏜️ الصحرا الكبرى",
+          "sub": "من حوالي 5,000 سنة",
+          "pos": [
+            540,
+            330
+          ],
+          "in": 0.3,
+          "color": "#ffd27a"
+        }
+      ]
+    },
+    {
+      "id": "witness",
+      "chapter": "شاهد على زمن",
+      "view": "photo",
+      "say": {
+        "egy": "ورسومات الكهف فضلت لحد النهارده... صورة من زمن الصحرا الخضرا."
+      },
+      "caption": {
+        "egy": "ورسومات الكهف فضلت لحد النهارده… صورة من زمن الصحرا الخضرا."
+      },
+      "elements": [
+        {
+          "type": "photo",
+          "id": "swim_single",
+          "fit": "card",
+          "pos": [
+            540,
+            860
+          ],
+          "w": 900,
+          "h": 680,
+          "rot": 2,
+          "in": 0,
+          "from": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 1.15
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "chapter": "كهف السباحين",
+      "view": "globe",
+      "orbit": {
+        "at": [
+          25.6,
+          23.6
+        ],
+        "width": 2.6,
+        "tilt": 40,
+        "from": -20,
+        "turn": 40
+      },
+      "say": {
+        "egy": "مين كان يصدق إن الصحرا دي كان فيها عوم؟ تابعنا عشان حكايات أكتر."
+      },
+      "caption": {
+        "egy": "مين كان يصدق إن الصحرا دي كان فيها عوم؟ تابعنا عشان حكايات أكتر."
+      },
+      "elements": [
+        {
+          "type": "title",
+          "text": "كهف السباحين",
+          "sub": "الجلف الكبير · مصر",
+          "pos": [
+            540,
+            430
+          ],
+          "in": 0.05
+        },
+        {
+          "type": "follow",
+          "text": "تابعنا",
+          "pos": [
+            540,
+            680
+          ],
+          "in": 0.55
+        }
+      ]
+    }
+  ]
+}
