@@ -19,11 +19,45 @@ the figure the better sources give, soften it ("حوالي"), or drop the claim.
 Legends stay out, or are told as legends.
 
 Record each claim with its URL in the episode's `"sources"`. `shorts.py check` refuses an episode without them.
+Use **at least 3 sources from at least 2 different sites**, and not mostly one encyclopaedia: an article that only
+re-tells one Wikipedia page is the "reading of others' material" YouTube does not pay for. Read them, close them,
+then write the story in our own words.
+
+## 1b. Our angle and our shape (YouTube's inauthentic-content policy)
+
+YouTube does not monetize channels whose videos feel templated or mass-produced, repeat with small changes, or
+read out other people's text (support.google.com/youtube/answer/1311392). Every episode must be its own:
+
+- **Angle**: say what the facts mean, not just the facts. One scene (not the hook) carries it:
+  `egypt` (how it touches Egypt: a comparison with an Egyptian place, a link to Egyptian history, why it matters
+  to us), `comparison` (with something the viewer knows), `conclusion` (what it shows, a lesson, a twist), or
+  `viewer_question` (a real question back to the viewer, with the reason to care).
+- **Hook**: pick a hook type that differs from the last two episodes: `question`, `number` (a shocking figure),
+  `scene` (open on a drawn moment or a photo, not the globe), `mystery`, `contrast`, `myth` (a belief to bust).
+- **Arc**: pick the story shape, and don't repeat the last two: `mystery_reveal`, `timeline`, `comparison`,
+  `myth_bust`, `countdown`, `journey`, `what_if`. The shot order follows the story, not a fixed pattern; don't
+  always open on the globe dive or always end on the globe orbit.
+- **Words**: no stock phrases carried from episode to episode. The closing line is this episode's own; the follow
+  call can stay but its words change (tie it to the topic or the next one).
+- **Title**: its own wording and shape, not "<fact> 😳 <name> #shorts" every time.
+
+Write these choices into the episode:
+```json
+"editorial": {"hook": "scene", "arc": "mystery_reveal",
+              "angle": {"type": "egypt", "scene": "choice", "note": "one line: what our angle adds"}}
+```
+`python3 tools/originality.py episodes/<id>` (also run by `check` and `make`) compares the episode with the 6 most
+recent ones on every branch: hook, arc, opening shot, shot order, wording, closing line, follow call, title shape;
+and checks the angle, the sources, the length and the mix of shots. When it reports a problem, **rewrite**; never
+voice a weak or look-alike episode. Add `--sources` to also compare the script with any Arabic source page word for
+word. A deliberate exception goes into the episode as `"editorial": {"override": "<why>"}` and is reported to the
+user. `docs/originality-demo/` has a before/after pair on one topic.
 
 ## 2. Script (Egyptian Arabic)
 
 - 7–9 scenes, about 110–140 words in all: that reads in about 54 s. One idea per scene.
-- Scene 1 is the hook (a surprising number or question). The last scene ends with "تابعنا عشان حكايات أكتر".
+- Scene 1 is the hook, of the type chosen in 1b. The last scene closes the story in its own words, then a follow
+  call worded for this episode (not the same sentence every time).
 - `say`: what the voice reads. Write numbers as words, the way an Egyptian says them ("سبعمية وحداشر").
 - `caption`: what is on screen. Same words, numbers as digits ("711"), Arabic punctuation.
 - Natural Cairene colloquial, short sentences, no Modern Standard Arabic unless the user asks for it.
@@ -38,7 +72,8 @@ Every scene gets `"view"`, and `check` refuses a scene without one:
 | `"map"` (flat) | borders, countries to highlight, routes and arrows, before/after, anything with several labels | `camera` keys |
 | `"scene"` (drawn) | people and events: a battle, a speech, a crossing, workers, a ceremony | an `illus` element (`stage` or a scene in engine/illus.js) |
 
-Rules of thumb: open with a globe `fly_to` when the place is the subject; use at most 3 globe scenes (they cost
+Rules of thumb: a globe `fly_to` is a strong opening when the place is the subject, but not every time (the check
+refuses a fourth episode in a row that opens on the same kind of shot); use at most 3 globe scenes (they cost
 render time); don't put many labels on the globe; every drawn scene needs real period detail.
 List the regions the globe gets close to under `"terrain"` (bbox `[lon0, lon1, lat0, lat1]`): one wide (≈15°),
 one medium (≈4°) and, for an `orbit`, one close (≈1°). They are built from free elevation data on the first render.
@@ -77,7 +112,7 @@ node tools/cast-sheet.js docs/cast-sheet.svg                            # all ch
 ```
 
 Read the PNGs in `out/<id>/stills_egy/`. Fix overlaps, wrong places and anything that reads badly. Run `check`
-again until it says `ready`. Commit the new assets and the episode on the branch.
+again until it says `ready` (that includes the originality check). Commit the new assets and the episode on the branch.
 
 ## 6. Make
 
@@ -85,7 +120,7 @@ again until it says `ready`. Commit the new assets and the episode on the branch
 python3 shorts.py make episodes/<id>
 ```
 
-It checks again, voices the whole script in **one** TTS request (the free tier allows only a few a day), cuts it
+It checks again (re-rendering an episode already approved: `--no-originality`), voices the whole script in **one** TTS request (the free tier allows only a few a day), cuts it
 into scenes, checks every cut by transcription (a Gemini text model, outside the TTS quota) and moves wrong cuts,
 renders, mixes, and writes to `out/<id>/`: `<id>_egy.mp4`, `.srt`, `.description.txt` (sources + credits),
 `.youtube.json` (title, description, tags) and `.thumbnail.png`. Re-renders cost no API calls (cache/).
@@ -100,7 +135,8 @@ Never print or log the key.
 - The thumbnail (`out/<id>/<id>_egy.thumbnail.png`): the frame at `youtube.thumbnail_at` seconds of the real
   voice. If it misses the strong card, change `thumbnail_at` and run `python3 shorts.py publish episodes/<id>`
   (no re-render).
-- Send the user the video, the title and description, the branch name and what you could not check.
+- Send the user the video, the title and description, the branch name, the episode's angle and hook in one line
+  each, any originality override, and what you could not check.
   Stop there: the user approves the upload and the merge.
 
 Limits to keep in mind: the free Gemini TTS quota (a few requests a day; `make` uses one per episode plus any scene

@@ -1,0 +1,113 @@
+{
+  "id": "bir-tawil",
+  "title": "بير طويل",
+  "youtube": {
+    "title": "ليه مصر بترفض أرض ببلاش؟ لغز بير طويل #shorts"
+  },
+  "editorial": {
+    "hook": "scene",
+    "arc": "mystery_reveal",
+    "angle": {
+      "type": "egypt",
+      "scene": "choice",
+      "note": "the real reason is Egypt's own choice: taking Bir Tawil would mean giving up Halaib, about ten times bigger"
+    }
+  },
+  "sources": [
+    {
+      "claim": "Bir Tawil is about 2,060 km2 and claimed by neither Egypt nor Sudan",
+      "url": "https://en.wikipedia.org/wiki/Bir_Tawil"
+    },
+    {
+      "claim": "The gap comes from the 1899 political line (22nd parallel) and the 1902 administrative line; claiming Bir Tawil means giving up Halaib",
+      "url": "https://www.worldatlas.com/geography/the-egypt-sudan-border-dispute.html"
+    },
+    {
+      "claim": "Halaib Triangle is about 20,580 km2 and controlled by Egypt in practice",
+      "url": "https://en.wikipedia.org/wiki/Halaib_Triangle"
+    },
+    {
+      "claim": "Self-declared claims on Bir Tawil are recognised by no government",
+      "url": "https://www.thecollector.com/bir-tawil-unclaimed-land/"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "hook",
+      "view": "scene",
+      "say": {
+        "egy": "راجل لوحده في نص الصحرا، بيغرس علم... وبيقول: الأرض دي بقت بتاعتي! والغريبة؟ محدش هيعترض."
+      },
+      "caption": {
+        "egy": "راجل لوحده في نص الصحرا، بيغرس علم… وبيقول: الأرض دي بقت بتاعتي! والغريبة؟ محدش هيعترض."
+      },
+      "elements": []
+    },
+    {
+      "id": "where",
+      "view": "globe",
+      "say": {
+        "egy": "المكان ده اسمه بير طويل، على الحدود بين مصر والسودان، وأي دولة في العالم مش عايزاه."
+      },
+      "caption": {
+        "egy": "المكان ده اسمه بير طويل، على الحدود بين مصر والسودان، وأي دولة في العالم مش عايزاه."
+      },
+      "elements": []
+    },
+    {
+      "id": "two_lines",
+      "view": "map",
+      "say": {
+        "egy": "السر في خطين: خط مستقيم اترسم سنة ألف تمنمية تسعة وتسعين، وخط تاني متعرّج سنة ألف وتسعمية واتنين."
+      },
+      "caption": {
+        "egy": "السر في خطين: خط مستقيم اترسم سنة 1899، وخط تاني متعرّج سنة 1902."
+      },
+      "elements": []
+    },
+    {
+      "id": "swap",
+      "view": "map",
+      "say": {
+        "egy": "الخط الأول بيدّي مصر حلايب، والخط التاني بيدّي مصر بير طويل. يعني لازم تختار واحدة بس."
+      },
+      "caption": {
+        "egy": "الخط الأول بيدّي مصر حلايب، والخط التاني بيدّي مصر بير طويل. يعني لازم تختار واحدة بس."
+      },
+      "elements": []
+    },
+    {
+      "id": "choice",
+      "view": "scene",
+      "say": {
+        "egy": "ومصر اختارت حلايب، وده منطقي جداً: حلايب أكبر حوالي عشر مرات، وعلى البحر الأحمر. لو مصر خدت بير طويل، تبقى بتعترف إن حلايب مش بتاعتها."
+      },
+      "caption": {
+        "egy": "ومصر اختارت حلايب، وده منطقي جداً: حلايب أكبر حوالي 10 مرات، وعلى البحر الأحمر. لو مصر خدت بير طويل، تبقى بتعترف إن حلايب مش بتاعتها."
+      },
+      "elements": []
+    },
+    {
+      "id": "result",
+      "view": "map",
+      "say": {
+        "egy": "والنتيجة؟ ألفين وستين كيلو متر مربع من غير صاحب، وأي حد بيعلن نفسه ملك عليها، ولا حكومة بتعترف بيه."
+      },
+      "caption": {
+        "egy": "والنتيجة؟ 2,060 كم² من غير صاحب، وأي حد بيعلن نفسه ملك عليها، ولا حكومة بتعترف بيه."
+      },
+      "elements": []
+    },
+    {
+      "id": "outro",
+      "view": "globe",
+      "say": {
+        "egy": "يعني أرض ببلاش بتتساب، عشان تحافظ على أرض أكبر. لو إنت مكان مصر، كنت هتعمل إيه؟ قولنا في الكومنتات، وتابعنا للغز الحدود الجاي."
+      },
+      "caption": {
+        "egy": "يعني أرض ببلاش بتتساب، عشان تحافظ على أرض أكبر. لو إنت مكان مصر، كنت هتعمل إيه؟ قولنا في الكومنتات، وتابعنا للغز الحدود الجاي."
+      },
+      "elements": []
+    }
+  ]
+}

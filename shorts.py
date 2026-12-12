@@ -679,9 +679,9 @@ def publish_files(ep_dir, ep, variant):
     print(f"  wrote {thumb.name} and {ep['id']}_{variant}.youtube.json (not uploaded: review, then upload by hand)")
 
 
-def check_cmd(ep_dir, ep, fix, strict):
+def check_cmd(ep_dir, ep, fix, strict, originality=True):
     sys.path.insert(0, str(ROOT / "tools")); import episode_check
-    return episode_check.report(ep_dir, ep, fix=fix, strict=strict)
+    return episode_check.report(ep_dir, ep, fix=fix, strict=strict, originality=originality)
 
 
 def main():
@@ -700,6 +700,7 @@ def main():
         b.add_argument("--motion-blur", type=int, default=1, help="light motion blur: N moments blended per frame (try 3; render takes N times longer)")
         if name == "make":
             b.add_argument("--per-scene-tts", action="store_true", help="one TTS request per scene instead of one per voice")
+            b.add_argument("--no-originality", action="store_true", help="skip the originality check (re-render of an episode already approved)")
         else:
             b.add_argument("--batch-tts", action="store_true", help="one TTS request per voice (the whole script), cut at the pauses")
         if name == "stills":
@@ -708,6 +709,7 @@ def main():
     c.add_argument("episode")
     c.add_argument("--fix", action="store_true", help="add missing flags from the flag-icons package")
     c.add_argument("--lenient", action="store_true", help="only report a missing shot choice, sources or title")
+    c.add_argument("--no-originality", action="store_true", help="skip the originality check (for re-checking an episode already approved)")
     pb = sub.add_parser("publish", help="write the thumbnail and .youtube.json again (after changing youtube fields), no render")
     pb.add_argument("episode")
     pb.add_argument("--variant", nargs="+", default=["egy"])
@@ -721,9 +723,9 @@ def main():
             publish_files(ep_dir, ep, v)
         return
     if a.cmd == "check":
-        sys.exit(0 if check_cmd(ep_dir, ep, a.fix, not a.lenient) else 1)
+        sys.exit(0 if check_cmd(ep_dir, ep, a.fix, not a.lenient, not a.no_originality) else 1)
     if a.cmd == "make":  # the one command: check (and add missing flags), voice, render, subtitles, publishing files
-        if not check_cmd(ep_dir, ep, True, True):
+        if not check_cmd(ep_dir, ep, True, True, not a.no_originality):
             sys.exit("make stopped: fix the problems above (missing characters, sets, poses or props are drawn in the library, then committed)")
         for v in a.variant:
             build_variant(ep_dir, ep, v, a.placeholder, a.model, a.fps, sfx_on=not a.no_sfx, motion_blur=a.motion_blur, batch_tts=not a.per_scene_tts, word_sync=not a.no_word_sync, music=not a.no_music)

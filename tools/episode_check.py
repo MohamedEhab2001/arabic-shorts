@@ -44,7 +44,7 @@ def shot_of(sc):
     return VIEWS.get(v, f"not chosen (\"view\" is {v!r})" if v else "not chosen")
 
 
-def check(ep_dir, ep, fix=False, strict=True):
+def check(ep_dir, ep, fix=False, strict=True, originality=True):
     """Returns (problems, notes). problems block a render; notes are information (fixed assets, builds to come)."""
     lib, isos = library(), countries()
     ep_cast = ep.get("cast", {})
@@ -166,11 +166,16 @@ def check(ep_dir, ep, fix=False, strict=True):
             problems.append("no youtube title (\"youtube\": {\"title\": ...})")
         elif len(yt["title"]) > 100:
             problems.append(f"youtube title is {len(yt['title'])} characters; YouTube allows 100")
+    if strict and originality:  # inauthentic-content guard: varied structure, own angle, several sources, not a copy
+        import originality as orig
+        p2, n2 = orig.check(ep_dir, ep)
+        problems += [f"originality: {p}" for p in p2]
+        notes += [f"originality: {n}" for n in n2]
     return problems, notes
 
 
-def report(ep_dir, ep, fix=False, strict=True):
-    problems, notes = check(ep_dir, ep, fix, strict)
+def report(ep_dir, ep, fix=False, strict=True, originality=True):
+    problems, notes = check(ep_dir, ep, fix, strict, originality)
     print(f"{ep.get('id')}: {len(ep.get('scenes', []))} scenes")
     print("  shot plan:")
     for sc in ep.get("scenes", []):
