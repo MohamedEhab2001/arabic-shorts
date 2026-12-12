@@ -2,7 +2,9 @@
 
 Vertical 1080×1920, 30 fps, ~54 s YouTube Shorts about geography and history. Animated maps,
 flags, icons and illustrated history scenes, voiced by Gemini TTS in Egyptian Arabic or MSA.
-No music: the soundtrack is voice plus a soft whoosh on scene changes (`--no-sfx` gives voice only).
+Soundtrack: the voice, a quiet music bed generated in code that ducks under the voice, a whoosh on scene changes,
+a pop when a card appears and ticks while a counter runs. `--no-music` drops the music, `--no-sfx` the effects.
+Captions light up word by word with the voice (`--no-word-sync` for plain lines).
 
 ## One command: a topic in, a finished Short out
 
@@ -60,7 +62,11 @@ no API calls.
    so one visual spec fits both voices.
 4. `engine/render.html` draws any frame at time `t` (map on canvas, overlays in SVG/HTML).
    `engine/capture.js` screenshots every frame with Playwright and pipes them to ffmpeg.
-5. The voice and transition whooshes are mixed, normalised to −14 LUFS and muxed. An SRT file and a
+5. Word timing: each scene's speech runs come from its quiet stretches; phrase breaks (punctuation) are matched
+   to the nearest pauses and words share the speech time by the letters actually spoken (a number written "133"
+   takes the length of "مية تلاتة وتلاتين"). An estimate from the audio, not speech recognition.
+6. The voice, whooshes, pops and counter ticks are mixed; the procedural music bed is ducked under the voice with
+   ffmpeg `sidechaincompress`; the result is normalised to −14 LUFS and muxed. An SRT file and a
    `.description.txt` (title + data credits for the YouTube description) are written too.
 
 ## Element types
@@ -86,9 +92,10 @@ and the right edge.
 ## Assets and licences
 - Map data: Natural Earth (public domain). Terrain for the 3D globe: Terrain Tiles on AWS (credits required, see
   [assets/terrain/ATTRIBUTION.md](assets/terrain/ATTRIBUTION.md); `shorts.py build` writes them into a
-  `.description.txt` next to each video). Three.js (MIT). Fonts: Cairo, Lalezar, Reem Kufi (SIL OFL).
+  `.description.txt` next to each video). Three.js and its post-processing addons (MIT; globe bloom is opt-in). Fonts: Cairo, Lalezar, Reem Kufi (SIL OFL).
 - Flags: lipis/flag-icons (MIT). Ship icon: Noto Color Emoji (OFL).
 - Characters, props and scene sets (`engine/characters.js`, `cast.js`, `sets.js`): drawn in code in this repo, no third-party artwork.
+- Music and sound effects: synthesised in `shorts.py` (no samples), nothing to credit.
 
 ## Characters
 

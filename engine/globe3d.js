@@ -310,7 +310,24 @@ void main(){
         } else uni["uReg" + k].value = blank;
       });
       uni.uRW.value.set(...rw); uni.uRF.value.set(...rf);
-      renderer.render(scene, cam);
+      // bloom only when the Earth is seen from space: close to the ground the bright desert would glow
+      const bk = composer ? Math.min(1, Math.max(0, (state.dist - 0.8) / 1.6)) : 0;
+      if (bk > 0.01) { bloomPass.strength = bloomStrength * bk; composer.render(); } else renderer.render(scene, cam);
+    }
+    // cinematic bloom: bright parts (the lit atmosphere rim, sun glint on the sea) glow softly
+    let composer = null, bloomPass = null, bloomStrength = 0;
+    const FX = opts.fx ? (typeof window !== "undefined" && window.THREE_FX) : null;
+    if (FX) {
+      try {
+        const bo = Object.assign({ strength: 0.55, radius: 0.6, threshold: 0.62 }, opts.bloom || {});
+        bloomStrength = bo.strength;
+        composer = new FX.EffectComposer(renderer);
+        composer.setPixelRatio(1); composer.setSize(W, H);
+        composer.addPass(new FX.RenderPass(scene, cam));
+        bloomPass = new FX.UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), bo.strength, bo.radius, bo.threshold);
+        composer.addPass(bloomPass);
+        composer.addPass(new FX.OutputPass());
+      } catch (e) { console.warn("bloom off:", e); composer = null; }
     }
 
     return { render, renderer, regionsUsed: (s) => pickRegions(s).map((x) => x.r.name) };

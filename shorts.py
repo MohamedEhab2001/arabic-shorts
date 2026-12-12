@@ -158,11 +158,94 @@ def chunk_caption(text, max_words=5):
     return chunks
 
 
-def caption_html(chunk, digits):
+PUNCT = re.compile(r"[،,.!؟?…:»]+$")
+
+
+def spoken_weights(cap_words, say_words):
+    """Letters actually spoken for each caption word: a number written as digits in the caption
+    ("133") takes the length of its spoken words in the narration ("مية تلاتة وتلاتين")."""
+    import difflib
+    L = lambda w: len(PUNCT.sub("", w)) + 1.5
+    a = [" ".join(_norm_ar(w)) for w in cap_words]; b = [" ".join(_norm_ar(w)) for w in say_words]
+    wt = [L(w) for w in cap_words]
+    for op, i0, i1, j0, j1 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if op == "replace":
+            tot = sum(L(w) for w in say_words[j0:j1])
+            for i in range(i0, i1):
+                wt[i] = tot / (i1 - i0)
+        elif op == "insert" and i0 > 0:
+            wt[i0 - 1] += sum(L(w) for w in say_words[j0:j1])
+    return wt
+
+
+def word_times(clip, words, weights=None):
+    """Estimated (start, end) seconds of each word inside a narration clip, from the voice itself.
+    Speech runs come from the clip's quiet stretches; phrase breaks (punctuation) are matched to the
+    nearest pauses in order, and words share each phrase's speech time by letter count."""
+    d = len(clip) / SR
+    if not words:
+        return []
+    env = np.abs(clip); thr = max(0.004, 0.05 * np.percentile(env, 99))
+    loud = np.where(env > thr)[0]
+    s0, s1 = (loud[0] / SR, loud[-1] / SR) if len(loud) else (0.0, d)
+    pauses = [(a, b) for a, b in find_pauses(clip, 0.12) if s0 < a and b < s1]
+    wt = weights or [len(PUNCT.sub("", w)) + 1.5 for w in words]
+    breaks = [i for i, w in enumerate(words[:-1]) if PUNCT.search(w)]  # phrase ends after word i
+
+    def speech_between(a, b):  # speech segments in [a, b], pauses removed
+        segs, cur = [], a
+        for p0, p1 in pauses:
+            if p1 <= a or p0 >= b:
+                continue
+            if p0 > cur:
+                segs.append((cur, p0))
+            cur = max(cur, p1)
+        if cur < b:
+            segs.append((cur, b))
+        return segs or [(a, b)]
+
+    # where each phrase break would fall if speech were spread evenly by letters, then snap to a pause in order
+    tot_speech = sum(e - b for b, e in speech_between(s0, s1))
+    def at_speech(x):  # speech-time -> clock time
+        for b, e in speech_between(s0, s1):
+            if x <= e - b:
+                return b + x
+            x -= e - b
+        return s1
+    cum = np.cumsum(wt) / sum(wt)
+    bounds, used = [], -1
+    for i in breaks:
+        est = at_speech(cum[i] * tot_speech)
+        cands = [(abs((p0 + p1) / 2 - est), k) for k, (p0, p1) in enumerate(pauses) if k > used and abs((p0 + p1) / 2 - est) < 0.6]
+        if cands:
+            k = min(cands)[1]; used = k; bounds.append((i, pauses[k][0], pauses[k][1]))
+    # distribute words inside each phrase over its speech time
+    out = [None] * len(words)
+    starts = [(-1, None, s0)] + bounds
+    ends = bounds + [(len(words) - 1, s1, None)]
+    for (i0, _, a), (i1, b, _) in zip(starts, ends):
+        idx = list(range(i0 + 1, i1 + 1))
+        segs = speech_between(a, b); span = sum(e - c for c, e in segs)
+        w = np.array([wt[j] for j in idx]); c = np.concatenate([[0], np.cumsum(w)]) / w.sum() * span
+        def clock(x):
+            for c0, e0 in segs:
+                if x <= e0 - c0 + 1e-9:
+                    return c0 + x
+                x -= e0 - c0
+            return segs[-1][1]
+        for n, j in enumerate(idx):
+            out[j] = (round(clock(c[n]), 3), round(clock(c[n + 1]), 3))
+    return out
+
+
+def caption_html(chunk, digits, times=None):
+    """times: [(t0, t1)] per word, absolute seconds; words get data-a/data-b so the engine can light the word being spoken."""
     def fmt(w):
         if digits == "eastern":
             w = w.translate(str.maketrans("0123456789%,", "٠١٢٣٤٥٦٧٨٩٪٬"))
         return f"<b>{w}</b>" if re.search(r"[0-9٠-٩%٪]", w) else w
+    if times:
+        return " ".join(f'<i data-a="{a:.3f}" data-b="{b:.3f}">{fmt(w)}</i>' for w, (a, b) in zip(chunk.split(), times))
     return " ".join(fmt(w) for w in chunk.split())
 
 
@@ -182,6 +265,79 @@ def whoosh(rng, length=0.55):
         acc += cut[i] * (nz[i] - acc); y[i] = acc
     env = np.sin(np.pi * tt / length) ** 2
     return 0.35 * y * env
+
+
+def pop_sfx(length=0.09):
+    """A short, soft 'pop' for a card or label appearing: a falling sine blip."""
+    L = int(length * SR); tt = np.arange(L) / SR
+    f = 900 * np.exp(-tt * 18) + 380
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    return (0.32 * np.sin(ph) * np.exp(-tt * 38)).astype(np.float32)
+
+
+def tick_sfx(freq=2100, length=0.018):
+    L = int(length * SR); tt = np.arange(L) / SR
+    return (0.16 * np.sin(2 * np.pi * freq * tt) * np.exp(-tt * 260)).astype(np.float32)
+
+
+def ding_sfx(length=0.6):
+    L = int(length * SR); tt = np.arange(L) / SR
+    return (0.12 * (np.sin(2 * np.pi * 1320 * tt) + 0.45 * np.sin(2 * np.pi * 2640 * tt)) * np.exp(-tt * 7)).astype(np.float32)
+
+
+def element_sfx(scenes, n):
+    """Pops when cards appear, ticks while a counter runs (same easing as the engine), a soft ding when it lands."""
+    out = np.zeros(n, np.float32)
+    def add(t, w, g=1.0):
+        s0 = int(t * SR)
+        if 0 <= s0 < n:
+            m = min(len(w), n - s0); out[s0:s0 + m] += g * w[:m]
+    for s in scenes:
+        dur = s["end"] - s["start"]
+        for el in s.get("elements", []):
+            t0 = s["start"] + (el.get("in") or 0) * dur
+            ty = el.get("type")
+            if ty in ("tag", "stat", "title", "flags", "year", "follow", "label", "pin"):
+                add(t0, pop_sfx(), 0.55 if ty in ("label", "pin") else 1.0)
+            elif ty == "counter":
+                span = max(0.3, (el.get("dur") or 0) * dur or 1.3)
+                N = 18
+                for k in range(1, N):  # expo.out: u = 1 - 2^(-10x)  ->  x = -log2(1-u)/10
+                    x = -np.log2(1 - k / N) / 10
+                    add(t0 + span * x, tick_sfx(1900 + 25 * k))
+                add(t0 + span, ding_sfx())
+    return out
+
+
+def music_bed(n, seed=3):
+    """A quiet procedural pad (minor chords, soft saw-like tones, slow swell) with a gentle pulse.
+    Written in code: no samples, nothing to license."""
+    rng = np.random.default_rng(seed)
+    hz = lambda m: 440.0 * 2 ** ((m - 69) / 12)
+    prog = [[57, 60, 64, 45], [53, 57, 60, 41], [48, 55, 64, 36], [55, 59, 62, 43]]  # Am F C G (with bass)
+    seg = 4.0; L = int(seg * SR); xf = int(0.8 * SR)
+    out = np.zeros(n + L, np.float32); tt = np.arange(L + xf) / SR
+    env = np.minimum(1, np.minimum(tt / 0.8, (seg + 0.8 - tt) / 0.8)).astype(np.float32)
+    k = 0
+    for start in range(0, n, L):
+        chord = prog[k % len(prog)]; k += 1
+        y = np.zeros(len(tt), np.float32)
+        for m in chord:
+            for det in (-0.0018, 0.0018):
+                f0 = hz(m) * (1 + det); ph = rng.uniform(0, 2 * np.pi)
+                for h in range(1, 7):
+                    y += (np.sin(2 * np.pi * f0 * h * tt + ph * h) / h ** 1.7).astype(np.float32)
+        y *= env * (0.85 + 0.15 * np.sin(2 * np.pi * 0.25 * tt))
+        e = min(len(out), start + len(y)); out[start:e] += y[: e - start]
+    out = out[:n]
+    beat = 60 / 84; pulse = np.zeros(n, np.float32); pl = int(0.25 * SR); pt = np.arange(pl) / SR
+    thump = (np.sin(2 * np.pi * 55 * pt) * np.exp(-pt * 16)).astype(np.float32)
+    for i in range(int(n / SR / beat)):
+        s0 = int(i * beat * SR); m = min(pl, n - s0)
+        if m > 0: pulse[s0:s0 + m] += thump[:m] * (1.0 if i % 2 == 0 else 0.55)
+    y = out / max(1e-6, np.abs(out).max()) * 0.8 + 0.35 * pulse
+    fade = np.minimum(1, np.minimum(np.arange(n) / (1.2 * SR), (n - np.arange(n)) / (2.5 * SR)))
+    return (y * fade).astype(np.float32)
 
 
 # ---------------------------------------------------------------- build
@@ -378,7 +534,7 @@ def scene_audio(ep, ep_dir, variant, placeholder, model, words_per_sec=2.5, batc
     return clips
 
 
-def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx_on=True, motion_blur=1, batch_tts=False):
+def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx_on=True, motion_blur=1, batch_tts=False, word_sync=True, music=True):
     out_dir = ROOT / "out" / ep["id"]; out_dir.mkdir(parents=True, exist_ok=True)
     work = out_dir / f"work_{variant}"; work.mkdir(exist_ok=True)
     clips = scene_audio(ep, ep_dir, variant, placeholder, model, batch=batch_tts or ep.get("tts") == "batch")
@@ -399,12 +555,23 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
         voice_offsets.append(v0)
         cap_text = sc.get("caption", sc["say"])[variant]
         chunks = chunk_caption(cap_text)
-        weights = [len(c.replace(" ", "")) + 3 for c in chunks]
-        tot = sum(weights); tt = v0; caps = []
-        for c, w in zip(chunks, weights):
-            cd = d * w / tot
-            caps.append({"start": round(tt, 3), "end": round(tt + cd, 3), "text": c, "html": caption_html(c, ep.get("digits", "western"))})
-            srt.append((tt, tt + cd, c)); tt += cd
+        caps = []
+        if word_sync and not placeholder:  # captions follow the voice word by word
+            words = cap_text.split(); say = sc["say"][variant].split()
+            wt = [(v0 + a, v0 + b) for a, b in word_times(clip, words, spoken_weights(words, say))]; k = 0
+            for ci, c in enumerate(chunks):
+                n_w = len(c.split()); ts = wt[k:k + n_w]; k += n_w
+                a = ts[0][0] if ci else v0
+                b = wt[k][0] if k < len(wt) else v0 + d
+                caps.append({"start": round(a, 3), "end": round(b, 3), "text": c, "html": caption_html(c, ep.get("digits", "western"), ts)})
+                srt.append((a, b, c))
+        else:
+            weights = [len(c.replace(" ", "")) + 3 for c in chunks]
+            tot = sum(weights); tt = v0
+            for c, w in zip(chunks, weights):
+                cd = d * w / tot
+                caps.append({"start": round(tt, 3), "end": round(tt + cd, 3), "text": c, "html": caption_html(c, ep.get("digits", "western"))})
+                srt.append((tt, tt + cd, c)); tt += cd
         s = {k: v for k, v in sc.items() if k not in ("say", "caption")}
         s.update({"start": round(cursor, 3), "end": round(end, 3), "captions": caps})
         scenes.append(s); cursor = end
@@ -435,15 +602,28 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
     sfx = np.zeros(n, np.float32)
     for s in scenes[1:]:
         w = whoosh(rng); s0 = max(0, int((s["start"] - 0.25) * SR)); sfx[s0:s0 + len(w)] += w[: n - s0]
-    mix = voice + (sfx * 0.5 if sfx_on else 0)
+    if sfx_on:
+        sfx = sfx * 0.5 + element_sfx(scenes, n) * 0.6
+    mix = voice + (sfx if sfx_on else 0)
     mix_path = work / "mix.wav"; write_wav(mix_path, mix / max(1.0, np.abs(mix).max() * 1.05))
+    music_path = None
+    if music and ep.get("music", True) and not placeholder:
+        music_path = work / "music.wav"; write_wav(music_path, music_bed(n) * 0.5)
 
     video = work / "video.mp4"
     subprocess.run(["node", str(ROOT / "engine/capture.js"), str(tl_path), str(video), "--fps", str(fps), "--motion-blur", str(motion_blur)] + lip, check=True)
     final = out_dir / f"{ep['id']}_{variant}{'_placeholder' if placeholder else ''}.mp4"
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-i", str(mix_path),
-                    "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
-                    "-shortest", "-movflags", "+faststart", str(final)], check=True)
+    if music_path:  # music ducks under the voice (sidechain), then the whole mix is loudness-normalised
+        fc = ("[1:a]asplit=2[v][sc];[2:a]volume=0.32[m0];"
+              "[m0][sc]sidechaincompress=threshold=0.015:ratio=12:attack=12:release=420:makeup=1[m];"
+              "[v][m]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[a]")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-i", str(mix_path), "-i", str(music_path),
+                        "-filter_complex", fc, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+                        "-shortest", "-movflags", "+faststart", str(final)], check=True)
+    else:
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-i", str(mix_path),
+                        "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+                        "-shortest", "-movflags", "+faststart", str(final)], check=True)
     with open(final.with_suffix(".srt"), "w") as f:
         for i, (a, b, c) in enumerate(srt, 1):
             f.write(f"{i}\n{srt_time(a)} --> {srt_time(b)}\n{c}\n\n")
@@ -504,7 +684,9 @@ def main():
         b.add_argument("--placeholder", action="store_true", help="no TTS calls; silent voice with estimated timing")
         b.add_argument("--model", default=DEFAULT_MODEL)
         b.add_argument("--fps", type=int, default=30)
-        b.add_argument("--no-sfx", action="store_true", help="voice only, no transition whooshes")
+        b.add_argument("--no-sfx", action="store_true", help="voice only, no whooshes, pops or counter ticks")
+        b.add_argument("--no-music", action="store_true", help="no music bed under the voice")
+        b.add_argument("--no-word-sync", action="store_true", help="captions by line only, without the word-by-word highlight")
         b.add_argument("--motion-blur", type=int, default=1, help="light motion blur: N moments blended per frame (try 3; render takes N times longer)")
         if name == "make":
             b.add_argument("--per-scene-tts", action="store_true", help="one TTS request per scene instead of one per voice")
@@ -534,11 +716,11 @@ def main():
         if not check_cmd(ep_dir, ep, True, True):
             sys.exit("make stopped: fix the problems above (missing characters, sets, poses or props are drawn in the library, then committed)")
         for v in a.variant:
-            build_variant(ep_dir, ep, v, a.placeholder, a.model, a.fps, sfx_on=not a.no_sfx, motion_blur=a.motion_blur, batch_tts=not a.per_scene_tts)
+            build_variant(ep_dir, ep, v, a.placeholder, a.model, a.fps, sfx_on=not a.no_sfx, motion_blur=a.motion_blur, batch_tts=not a.per_scene_tts, word_sync=not a.no_word_sync, music=not a.no_music)
             publish_files(ep_dir, ep, v)
         return
     for v in a.variant or list(ep["variants"]):
-        build_variant(ep_dir, ep, v, a.placeholder, a.model, a.fps, stills=a.at if a.cmd == "stills" else None, sfx_on=not a.no_sfx, motion_blur=a.motion_blur, batch_tts=a.batch_tts)
+        build_variant(ep_dir, ep, v, a.placeholder, a.model, a.fps, stills=a.at if a.cmd == "stills" else None, sfx_on=not a.no_sfx, motion_blur=a.motion_blur, batch_tts=a.batch_tts, word_sync=not a.no_word_sync, music=not a.no_music)
 
 
 if __name__ == "__main__":

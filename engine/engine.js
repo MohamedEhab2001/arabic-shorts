@@ -132,7 +132,7 @@
       const img = new Image(); img.src = `/assets/terrain/${index[n].file}`; await img.decode();
       return { name: n, bounds: index[n].bounds, texture: new THREE.Texture(img) };
     }));
-    globe = G3.create({ THREE, canvas: $("globe"), textures });
+    globe = G3.create({ THREE, canvas: $("globe"), textures, fx: !!tl.bloom, bloom: tl.bloom }); // bloom is opt-in ("bloom": {...} in the timeline): bright desert blows out
     for (const sc of tl.scenes) if (isGlobe(sc)) {
       sc.camera = G3.sceneKeys(sc); // fly_to / hop / orbit become keys; they also give the next map scene its starting point
       sc._gcam = G3.keysToCamera(sc.camera);
@@ -441,7 +441,11 @@
     const cap = (sc.captions || []).find((c) => t >= c.start && t < c.end) || (sc.captions || []).filter((c) => t >= c.start).slice(-1)[0];
     const capN = TL.capNode;
     if (cap && TL.showCaptions !== false) {
-      if (capN._key !== cap.text) { capN.innerHTML = `<span>${cap.html}</span>`; capN._key = cap.text; }
+      if (capN._key !== cap.text) { capN.innerHTML = `<span>${cap.html}</span>`; capN._key = cap.text; capN._words = [...capN.querySelectorAll("i[data-a]")]; }
+      for (const w of capN._words || []) { // word-by-word highlight from the voice timing
+        const a = +w.dataset.a, b = +w.dataset.b, cls = t >= b ? "said" : t >= a - 0.04 ? "now" : "";
+        if (w.className !== cls) w.className = cls;
+      }
       const k = t - cap.start;
       place(capN, 540, 1360, 0.92 + 0.08 * backOut(k / 0.25), clamp(k / 0.12));
     } else capN.style.display = "none";
