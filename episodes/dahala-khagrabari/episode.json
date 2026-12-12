@@ -26,7 +26,7 @@
       "جغرافيا",
       "shorts"
     ],
-    "thumbnail_at": 15.0
+    "thumbnail_at": 23.6
   },
   "sources": [
     {
@@ -96,7 +96,7 @@
                 "fill": "#2e8b57"
               },
               {
-                "fill": "#f39c32"
+                "fill": "#ffd23f"
               }
             ]
           },
@@ -302,9 +302,10 @@
                 "fill": "#2e8b57"
               },
               {
-                "fill": "#f39c32"
+                "fill": "#ffd23f"
               }
-            ]
+            ],
+            "speed": 1.35
           },
           "camera": [
             {
@@ -472,16 +473,6 @@
           "in": 0.25,
           "side": "right",
           "color": "#ffb347"
-        },
-        {
-          "type": "pin",
-          "at": [
-            77.2,
-            28.6
-          ],
-          "text": "دلهي",
-          "in": 0.45,
-          "side": "left"
         }
       ],
       "say": {
