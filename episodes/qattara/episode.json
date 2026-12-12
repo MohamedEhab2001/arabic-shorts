@@ -1,0 +1,848 @@
+{
+  "id": "qattara",
+  "title": "منخفض القطارة",
+  "target_seconds": 54,
+  "digits": "western",
+  "tts": "batch",
+  "youtube": {
+    "title": "خطة 213 قنبلة نووية في صحرا مصر 😳 حكاية منخفض القطارة #shorts",
+    "description": "منخفض في الصحرا الغربية تحت مستوى البحر بحوالي 133 متر… وخطة لتوصيل البحر المتوسط بيه بقناة تتحفر بـ213 تفجير نووي عشان يولّد كهربا. ليه الفكرة اتولدت، وليه عمرها ما اتنفذت؟",
+    "tags": [
+      "منخفض القطارة",
+      "مصر",
+      "الصحرا الغربية",
+      "قنبلة نووية",
+      "جغرافيا",
+      "تاريخ",
+      "shorts"
+    ],
+    "thumbnail_at": 3.0
+  },
+  "sources": [
+    {
+      "claim": "The Qattara Depression's lowest point is about 133 m below sea level, the second-lowest point in Africa",
+      "url": "https://geology.com/below-sea-level/"
+    },
+    {
+      "claim": "The depression covers about 19,605 km2 with a maximum depth of -133 m (our own measurement from AWS Terrain Tiles: about 19,900 km2 below 0 m, lowest about -134 m)",
+      "url": "https://en.wikipedia.org/wiki/Qattara_Depression"
+    },
+    {
+      "claim": "In 1912 the German geographer Albrecht Penck suggested using the depression for hydroelectric power; John Ball studied and published the idea (1927, 1933)",
+      "url": "https://en.wikipedia.org/wiki/John_Ball_(geologist)"
+    },
+    {
+      "claim": "The plan: a canal or tunnel brings Mediterranean water into the depression to drive turbines; evaporation balances the inflow so the lake level stays constant",
+      "url": "https://en.wikipedia.org/wiki/Qattara_Depression_Project"
+    },
+    {
+      "claim": "Friedrich Bassler led the project's international Board of Advisers from 1964 and proposed digging the canal with 213 nuclear explosions of 1.5 megatons each, about 100 times the Hiroshima bomb",
+      "url": "https://en.wikipedia.org/wiki/Friedrich_Bassler"
+    },
+    {
+      "claim": "The canal would run roughly 55-80 km from the coast (about 75 km in an IAEA document); our measured coast-to-depression distance is about 60 km",
+      "url": "https://www.iaea.org/sites/default/files/gc/gc20inf-165-add1_en.pdf"
+    },
+    {
+      "claim": "Nuclear excavation for the Qattara canal was studied under the US Plowshare programme (Lawrence Livermore cratering calculations)",
+      "url": "https://www.osti.gov/biblio/5614487"
+    },
+    {
+      "claim": "Because of concerns about the nuclear solution the Egyptian government turned the plan down and it was never built",
+      "url": "https://www.futilitycloset.com/2016/01/22/the-qattara-depression-project/"
+    }
+  ],
+  "terrain": [
+    {
+      "name": "egypt",
+      "bbox": [
+        18,
+        44,
+        16,
+        38
+      ]
+    },
+    {
+      "name": "qattara",
+      "bbox": [
+        25.5,
+        30,
+        28.3,
+        31.3
+      ]
+    },
+    {
+      "name": "qattara_low",
+      "bbox": [
+        26.1,
+        27.4,
+        28.9,
+        29.9
+      ]
+    }
+  ],
+  "paths": {
+    "depression": [
+      [
+        26.3,
+        29.14
+      ],
+      [
+        26.47,
+        29.6
+      ],
+      [
+        26.65,
+        29.78
+      ],
+      [
+        26.82,
+        29.92
+      ],
+      [
+        27.0,
+        30.08
+      ],
+      [
+        27.17,
+        30.21
+      ],
+      [
+        27.35,
+        30.25
+      ],
+      [
+        27.52,
+        30.29
+      ],
+      [
+        27.7,
+        30.37
+      ],
+      [
+        27.87,
+        30.4
+      ],
+      [
+        28.05,
+        30.4
+      ],
+      [
+        28.22,
+        30.4
+      ],
+      [
+        28.4,
+        30.4
+      ],
+      [
+        28.57,
+        30.37
+      ],
+      [
+        28.75,
+        30.36
+      ],
+      [
+        28.92,
+        30.33
+      ],
+      [
+        29.1,
+        30.23
+      ],
+      [
+        28.92,
+        30.21
+      ],
+      [
+        28.75,
+        30.27
+      ],
+      [
+        28.57,
+        30.23
+      ],
+      [
+        28.4,
+        30.06
+      ],
+      [
+        28.22,
+        29.93
+      ],
+      [
+        28.05,
+        29.83
+      ],
+      [
+        27.87,
+        29.06
+      ],
+      [
+        27.7,
+        29.03
+      ],
+      [
+        27.52,
+        28.96
+      ],
+      [
+        27.35,
+        29.01
+      ],
+      [
+        27.17,
+        28.98
+      ],
+      [
+        27.0,
+        28.95
+      ],
+      [
+        26.82,
+        28.87
+      ],
+      [
+        26.65,
+        28.85
+      ],
+      [
+        26.47,
+        29.08
+      ],
+      [
+        26.3,
+        29.14
+      ]
+    ],
+    "canal": [
+      [
+        28.9,
+        30.89
+      ],
+      [
+        28.9,
+        30.62
+      ],
+      [
+        28.88,
+        30.34
+      ]
+    ]
+  },
+  "variants": {
+    "egy": {
+      "label": "Egyptian Arabic",
+      "voice": "Orus",
+      "style": "Read the following Arabic text aloud in a natural Egyptian (Cairene) colloquial accent, like an energetic, warm YouTube Shorts storyteller. Keep a brisk pace and a confident, engaging tone. Do not add or skip any words:"
+    }
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "chapter": "منخفض القطارة",
+      "view": "globe",
+      "fly_to": {
+        "to": [
+          27.8,
+          29.8
+        ],
+        "width": 5.5,
+        "tilt": 30,
+        "from": [
+          -15,
+          25
+        ],
+        "spin": 0.1,
+        "approach": 0.6
+      },
+      "say": {
+        "egy": "مرة، علما اقترحوا يفجّروا ميتين وتلاتاشر قنبلة نووية في صحرا مصر!"
+      },
+      "caption": {
+        "egy": "مرة، علما اقترحوا يفجّروا 213 قنبلة نووية في صحرا مصر!"
+      },
+      "elements": [
+        {
+          "type": "route",
+          "path": "depression",
+          "color": "#ff8a5c",
+          "width": 8,
+          "glow": true,
+          "in": 0.5,
+          "draw": 0.25
+        },
+        {
+          "type": "counter",
+          "from": 0,
+          "to": 213,
+          "suffix": " قنبلة نووية",
+          "pos": [
+            540,
+            430
+          ],
+          "in": 0.45,
+          "size": 120,
+          "color": "#ff6b5c"
+        }
+      ]
+    },
+    {
+      "id": "depth",
+      "chapter": "تحت سطح البحر",
+      "view": "globe",
+      "orbit": {
+        "at": [
+          26.75,
+          29.42
+        ],
+        "width": 1.1,
+        "tilt": 52,
+        "from": -30,
+        "turn": 50
+      },
+      "say": {
+        "egy": "المكان ده اسمه منخفض القطارة، وأوطى نقطة فيه تحت سطح البحر بحوالي مية تلاتة وتلاتين متر."
+      },
+      "caption": {
+        "egy": "المكان ده اسمه منخفض القطارة، وأوطى نقطة فيه تحت سطح البحر بحوالي 133 متر."
+      },
+      "elements": [
+        {
+          "type": "pin",
+          "at": [
+            26.73,
+            29.39
+          ],
+          "text": "أوطى نقطة",
+          "in": 0.2,
+          "side": "right",
+          "color": "#ff8a5c"
+        },
+        {
+          "type": "counter",
+          "from": 0,
+          "to": 133,
+          "prefix": "− ",
+          "suffix": " متر",
+          "pos": [
+            540,
+            470
+          ],
+          "in": 0.55,
+          "size": 130,
+          "color": "#ffd27a"
+        }
+      ]
+    },
+    {
+      "id": "size",
+      "chapter": "قد إيه؟",
+      "view": "map",
+      "camera": [
+        {
+          "t": 0,
+          "center": [
+            27.8,
+            29.9
+          ],
+          "width": 6
+        },
+        {
+          "t": 1,
+          "center": [
+            27.8,
+            29.9
+          ],
+          "width": 5.2
+        }
+      ],
+      "say": {
+        "egy": "ومساحته حوالي عشرين ألف كيلو مربع... كلها تحت مستوى البحر."
+      },
+      "caption": {
+        "egy": "ومساحته حوالي 20,000 كيلو مربع… كلها تحت مستوى البحر."
+      },
+      "elements": [
+        {
+          "type": "highlight",
+          "iso": [
+            "EGY"
+          ],
+          "color": "#e8c88a",
+          "in": 0
+        },
+        {
+          "type": "route",
+          "path": "depression",
+          "color": "#ff8a5c",
+          "width": 8,
+          "glow": true,
+          "in": 0.05,
+          "draw": 0.35
+        },
+        {
+          "type": "label",
+          "at": [
+            27.6,
+            29.6
+          ],
+          "text": "منخفض القطارة",
+          "in": 0.3,
+          "size": 40
+        },
+        {
+          "type": "stat",
+          "text": "≈ 20,000 كم مربع",
+          "sub": "تحت مستوى البحر",
+          "pos": [
+            540,
+            470
+          ],
+          "in": 0.25,
+          "color": "#ff8a5c"
+        }
+      ]
+    },
+    {
+      "id": "idea",
+      "chapter": "الفكرة",
+      "view": "map",
+      "camera": [
+        {
+          "t": 0,
+          "center": [
+            28.0,
+            30.2
+          ],
+          "width": 6
+        },
+        {
+          "t": 1,
+          "center": [
+            28.4,
+            30.4
+          ],
+          "width": 4.6
+        }
+      ],
+      "say": {
+        "egy": "ومن أكتر من مية سنة، علما فكروا: طب ليه منوصلش البحر المتوسط بيه بقناة؟"
+      },
+      "caption": {
+        "egy": "ومن أكتر من 100 سنة، علما فكروا: طب ليه منوصلش البحر المتوسط بيه بقناة؟"
+      },
+      "elements": [
+        {
+          "type": "highlight",
+          "iso": [
+            "EGY"
+          ],
+          "color": "#e8c88a",
+          "in": 0
+        },
+        {
+          "type": "route",
+          "path": "depression",
+          "color": "#ff8a5c",
+          "width": 8,
+          "glow": true,
+          "in": 0,
+          "draw": 0.01
+        },
+        {
+          "type": "label",
+          "at": [
+            28.2,
+            31.45
+          ],
+          "text": "البحر المتوسط",
+          "in": 0.1,
+          "size": 40
+        },
+        {
+          "type": "year",
+          "value": 1912,
+          "in": 0.05,
+          "out": 0.5
+        },
+        {
+          "type": "route",
+          "path": "canal",
+          "color": "#38d6ff",
+          "width": 14,
+          "glow": true,
+          "in": 0.55,
+          "draw": 0.25
+        }
+      ]
+    },
+    {
+      "id": "power",
+      "chapter": "كهربا من البحر",
+      "view": "scene",
+      "say": {
+        "egy": "المية هتنزل لتحت بقوة، تلف توربينات وتعمل كهربا... والشمس تبخّرها، فالمنخفض عمره ما يتملي."
+      },
+      "caption": {
+        "egy": "الميّة هتنزل لتحت بقوة، تلف توربينات وتعمل كهربا… والشمس تبخّرها، فالمنخفض عمره ما يتملي."
+      },
+      "elements": [
+        {
+          "type": "illus",
+          "name": "stage",
+          "in": 0,
+          "out": 1,
+          "set": "sea_to_depression",
+          "camera": [
+            {
+              "p": 0,
+              "x": -40,
+              "y": 0,
+              "z": 1.1
+            },
+            {
+              "p": 1,
+              "x": 30,
+              "y": 0,
+              "z": 1,
+              "ease": "sine.inOut"
+            }
+          ],
+          "depth": {
+            "set": 0.35,
+            "actors": 1,
+            "front": 1.5
+          },
+          "actors": []
+        },
+        {
+          "type": "tag",
+          "text": "البحر المتوسط",
+          "pos": [
+            260,
+            560
+          ],
+          "in": 0.05,
+          "out": 0.45,
+          "color": "#38d6ff"
+        },
+        {
+          "type": "tag",
+          "text": "توربينات ⚡",
+          "pos": [
+            540,
+            470
+          ],
+          "in": 0.25,
+          "out": 0.6,
+          "color": "#ffd27a"
+        },
+        {
+          "type": "tag",
+          "text": "والشمس بتبخّرها ☀️",
+          "pos": [
+            540,
+            470
+          ],
+          "in": 0.62,
+          "color": "#ffffff"
+        }
+      ]
+    },
+    {
+      "id": "bassler",
+      "chapter": "الخطة النووية",
+      "view": "scene",
+      "say": {
+        "egy": "وبعدها، العالم الألماني فريدريش باسلر اقترح يحفر القناة دي بالقنابل النووية."
+      },
+      "caption": {
+        "egy": "وبعدها، العالم الألماني فريدريش باسلر اقترح يحفر القناة دي بالقنابل النووية."
+      },
+      "elements": [
+        {
+          "type": "illus",
+          "name": "stage",
+          "in": 0,
+          "out": 1,
+          "set": "office_1960s",
+          "camera": [
+            {
+              "p": 0,
+              "x": 0,
+              "y": 0,
+              "z": 1
+            },
+            {
+              "p": 1,
+              "x": -20,
+              "y": -10,
+              "z": 1.06,
+              "ease": "sine.inOut"
+            }
+          ],
+          "depth": {
+            "set": 0.35,
+            "actors": 1,
+            "front": 1.5
+          },
+          "actors": [
+            {
+              "cast": "engineer_europe_1960s",
+              "x": 700,
+              "y": 1300,
+              "scale": 1.25,
+              "flip": -1,
+              "pose": "point",
+              "prop": {
+                "name": "plans",
+                "hand": "B"
+              }
+            }
+          ]
+        },
+        {
+          "type": "tag",
+          "text": "فريدريش باسلر",
+          "pos": [
+            540,
+            820
+          ],
+          "in": 0.1,
+          "color": "#ffd27a"
+        }
+      ]
+    },
+    {
+      "id": "bombs",
+      "chapter": "213 تفجير",
+      "view": "map",
+      "camera": [
+        {
+          "t": 0,
+          "center": [
+            28.9,
+            30.6
+          ],
+          "width": 3.4
+        },
+        {
+          "t": 1,
+          "center": [
+            28.9,
+            30.6
+          ],
+          "width": 2.8
+        }
+      ],
+      "say": {
+        "egy": "ميتين وتلاتاشر تفجير، كل واحد أقوى من قنبلة هيروشيما بحوالي مية مرة!"
+      },
+      "caption": {
+        "egy": "213 تفجير، كل واحد أقوى من قنبلة هيروشيما بحوالي 100 مرة!"
+      },
+      "elements": [
+        {
+          "type": "highlight",
+          "iso": [
+            "EGY"
+          ],
+          "color": "#e8c88a",
+          "in": 0
+        },
+        {
+          "type": "route",
+          "path": "depression",
+          "color": "#ff8a5c",
+          "width": 8,
+          "glow": true,
+          "in": 0,
+          "draw": 0.01
+        },
+        {
+          "type": "route",
+          "path": "canal",
+          "color": "#ff5c4c",
+          "width": 14,
+          "glow": true,
+          "in": 0.05,
+          "draw": 0.5,
+          "dash": true
+        },
+        {
+          "type": "counter",
+          "from": 0,
+          "to": 213,
+          "suffix": " تفجير",
+          "pos": [
+            540,
+            430
+          ],
+          "in": 0.05,
+          "out": 0.55,
+          "size": 120,
+          "color": "#ff6b5c"
+        },
+        {
+          "type": "stat",
+          "text": "× 100",
+          "sub": "قنبلة هيروشيما",
+          "pos": [
+            540,
+            470
+          ],
+          "in": 0.57,
+          "color": "#ff6b5c"
+        }
+      ]
+    },
+    {
+      "id": "no",
+      "chapter": "اترفضت",
+      "view": "map",
+      "camera": [
+        {
+          "t": 0,
+          "center": [
+            28.3,
+            30.2
+          ],
+          "width": 5
+        },
+        {
+          "t": 1,
+          "center": [
+            28.0,
+            30.0
+          ],
+          "width": 6
+        }
+      ],
+      "say": {
+        "egy": "بس مصر رفضت الخطة النووية خوفًا من خطرها، والمشروع عمره ما اتنفذ."
+      },
+      "caption": {
+        "egy": "بس مصر رفضت الخطة النووية خوفًا من خطرها، والمشروع عمره ما اتنفذ."
+      },
+      "elements": [
+        {
+          "type": "highlight",
+          "iso": [
+            "EGY"
+          ],
+          "color": "#e8c88a",
+          "in": 0
+        },
+        {
+          "type": "route",
+          "path": "depression",
+          "color": "#ff8a5c",
+          "width": 8,
+          "glow": true,
+          "in": 0,
+          "draw": 0.01
+        },
+        {
+          "type": "route",
+          "path": "canal",
+          "color": "#9aa4ad",
+          "width": 10,
+          "dash": true,
+          "in": 0,
+          "draw": 0.01
+        },
+        {
+          "type": "flags",
+          "codes": [
+            "eg"
+          ],
+          "pos": [
+            540,
+            430
+          ],
+          "in": 0.05,
+          "size": 120
+        },
+        {
+          "type": "tag",
+          "text": "✕ اترفضت",
+          "pos": [
+            540,
+            560
+          ],
+          "in": 0.15,
+          "color": "#ff6b5c"
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "chapter": "منخفض القطارة",
+      "view": "map",
+      "camera": [
+        {
+          "t": 0,
+          "center": [
+            27.8,
+            29.9
+          ],
+          "width": 6.2
+        },
+        {
+          "t": 1,
+          "center": [
+            27.8,
+            29.9
+          ],
+          "width": 5.4
+        }
+      ],
+      "say": {
+        "egy": "ولحد النهارده، المنخفض لسه صحرا تحت مستوى البحر. تابعنا عشان حكايات أكتر."
+      },
+      "caption": {
+        "egy": "ولحد النهارده، المنخفض لسه صحرا تحت مستوى البحر. تابعنا عشان حكايات أكتر."
+      },
+      "elements": [
+        {
+          "type": "highlight",
+          "iso": [
+            "EGY"
+          ],
+          "color": "#e8c88a",
+          "in": 0
+        },
+        {
+          "type": "route",
+          "path": "depression",
+          "color": "#ff8a5c",
+          "width": 8,
+          "glow": true,
+          "in": 0,
+          "draw": 0.2
+        },
+        {
+          "type": "title",
+          "text": "منخفض القطارة",
+          "sub": "− 133 متر · 213 قنبلة",
+          "pos": [
+            540,
+            470
+          ],
+          "in": 0.05
+        },
+        {
+          "type": "follow",
+          "text": "تابعنا",
+          "pos": [
+            540,
+            720
+          ],
+          "in": 0.55
+        }
+      ]
+    }
+  ]
+}

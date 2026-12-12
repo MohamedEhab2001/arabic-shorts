@@ -78,6 +78,34 @@
     1024,
     1024
    ]
+  },
+  "qattara": {
+   "file": "qattara.jpg",
+   "bounds": {
+    "lon0": 25.5,
+    "lon1": 30,
+    "lat0": 28.3,
+    "lat1": 31.3
+   },
+   "zoom": 10,
+   "size": [
+    4096,
+    2048
+   ]
+  },
+  "qattara_low": {
+   "file": "qattara_low.jpg",
+   "bounds": {
+    "lon0": 26.1,
+    "lon1": 27.4,
+    "lat0": 28.9,
+    "lat1": 29.9
+   },
+   "zoom": 11,
+   "size": [
+    2048,
+    2048
+   ]
   }
  }
 }

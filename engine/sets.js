@@ -123,6 +123,60 @@
       s += `<g transform="translate(70,${B + 120}) rotate(-6)"><path d="M-190,-10 L170,-10 Q150,44 100,52 L-140,52 Q-190,34 -190,-10Z" fill="#5d3a20" stroke="#2e1a0c" stroke-width="5"/><path d="M-190,-10 L170,-10" stroke="#a8743f" stroke-width="8"/><path d="M-10,-10 L60,-200" stroke="#3a2410" stroke-width="9"/></g>`;
       return s;
     },
+    // ---- cutaway: sea water runs down a canal, falls through a power station into a desert basin below sea level ----
+    sea_to_depression(t, p, o = {}) {
+      const r = rng(o.seed || 133), SEA = 700, LOW = 1180;
+      let s = grad("sd_sky", [[0, "#8fc6ea"], [1, "#f4e6c8"]]);
+      s += `<rect width="1080" height="1920" fill="url(#sd_sky)"/><circle cx="880" cy="230" r="70" fill="#fff4d0"/><circle cx="880" cy="230" r="130" fill="#fff4d0" opacity=".25"/>`;
+      // ground in section: high desert plateau at left (sea level line), cliff, low basin at right
+      s += `<path d="M0,${SEA} L430,${SEA} L470,${SEA + 60} L560,${SEA + 200} L620,${LOW - 40} L700,${LOW} L1080,${LOW} L1080,1920 L0,1920Z" fill="#d9b277"/>`;
+      for (let i = 0; i < 7; i++) s += `<path d="M0,${SEA + 80 + i * 120} L${430 + i * 22},${SEA + 80 + i * 120} M${700 + i * 10},${LOW + 60 + i * 110} H1080" stroke="#c49a5e" stroke-width="5" opacity=".6"/>`;
+      // the canal (sea level), water flowing right
+      s += `<rect x="0" y="${SEA - 46}" width="450" height="52" fill="#2f78b8"/>`;
+      for (let i = 0; i < 9; i++) { const x = ((i * 70 + t * 120) % 520) - 60; s += `<path d="M${f(x)},${SEA - 26} q14,-8 28,0" stroke="#cfe8fa" stroke-width="4" fill="none" opacity=".8"/>`; }
+      // penstock down the cliff, then the power station
+      s += `<path d="M440,${SEA - 20} Q520,${SEA + 20} 560,${SEA + 200} L610,${LOW - 120}" stroke="#4a5262" stroke-width="58" fill="none" stroke-linecap="round"/>`;
+      s += `<path d="M440,${SEA - 20} Q520,${SEA + 20} 560,${SEA + 200} L610,${LOW - 120}" stroke="#2f78b8" stroke-width="40" fill="none" stroke-linecap="round"/>`;
+      for (let i = 0; i < 6; i++) { const k = ((t * 0.9 + i / 6) % 1); const y = SEA + k * (LOW - 140 - SEA), x = 440 + 170 * Math.min(1, k * 1.3); s += `<circle cx="${f(x)}" cy="${f(y)}" r="7" fill="#e6f4ff" opacity=".9"/>`; }
+      s += `<rect x="560" y="${LOW - 190}" width="200" height="190" fill="#e8e2d6" stroke="#5a5a62" stroke-width="5"/><path d="M550,${LOW - 190} L660,${LOW - 250} L770,${LOW - 190}Z" fill="#b8322a" stroke="#5a2a22" stroke-width="5"/>`;
+      // turbine wheel spinning inside a window
+      const a = t * 240;
+      s += `<circle cx="660" cy="${LOW - 95}" r="58" fill="#24303f"/><g transform="translate(660,${LOW - 95}) rotate(${f(a)})">${[0, 60, 120, 180, 240, 300].map((d) => `<path d="M0,0 L44,-10 L44,10Z" fill="#e9c44a" transform="rotate(${d})"/>`).join("")}<circle r="10" fill="#f4efe2"/></g>`;
+      // power lines with pulses of current
+      s += `<path d="M770,${LOW - 160} L860,${LOW - 380} L1080,${LOW - 380}" stroke="#3a3a44" stroke-width="5" fill="none"/>`;
+      s += `<path d="M860,${LOW - 120} V${LOW - 420} M840,${LOW - 400} h40 M1000,${LOW} V${LOW - 420} M980,${LOW - 400} h40" stroke="#5a5a62" stroke-width="8"/>`;
+      for (let i = 0; i < 3; i++) { const k = ((t * 0.7 + i / 3) % 1); s += `<circle cx="${f(860 + k * 220)}" cy="${LOW - 380}" r="9" fill="#ffd27a"/><circle cx="${f(860 + k * 220)}" cy="${LOW - 380}" r="20" fill="#ffd27a" opacity=".3"/>`; }
+      // the salt lake forming in the basin, and evaporation rising from it
+      const fill = 30 + 50 * Math.min(1, p * 1.4);
+      s += `<path d="M700,${LOW} L1080,${LOW} L1080,${f(LOW - fill)} L760,${f(LOW - fill)}Z" fill="#5aa0c8" opacity=".85"/>`;
+      for (let i = 0; i < 7; i++) { const k = ((t * 0.5 + i / 7) % 1), x = 790 + i * 42 + Math.sin(t + i) * 8; s += `<path d="M${f(x)},${f(LOW - fill - 10 - k * 260)} q10,-14 0,-28 q-10,-14 0,-28" stroke="#ffffff" stroke-width="5" fill="none" opacity="${f(0.6 * (1 - k))}"/>`; }
+      // sea-level reference line
+      s += `<path d="M0,${SEA - 46} H1080" stroke="#ffffff" stroke-width="3" stroke-dasharray="14 12" opacity=".8"/>`;
+      for (let i = 0; i < 30; i++) s += `<circle cx="${f(r() * 1080)}" cy="${f(LOW + 120 + r() * 600)}" r="${f(2 + r() * 4)}" fill="#c49a5e" opacity=".6"/>`;
+      return s;
+    },
+    // ---- 1960s planning office: blackboard with a canal sketch, plans on the wall, desk ----
+    office_1960s(t, p, o = {}) {
+      const F = o.floor || 1080;
+      let s = grad("of_wall", [[0, "#cfd6cc"], [1, "#b9c2b6"]]) + grad("of_floor", [[0, "#8a6a4a"], [1, "#5a4030"]]);
+      s += `<rect width="1080" height="${F}" fill="url(#of_wall)"/><rect y="${F}" width="1080" height="${1920 - F}" fill="url(#of_floor)"/><path d="M0,${F} H1080" stroke="#4a3424" stroke-width="10"/>`;
+      // window with venetian blinds
+      s += `<rect x="760" y="300" width="260" height="380" fill="#9fd0ee" stroke="#5a5a52" stroke-width="10"/>`;
+      for (let i = 0; i < 12; i++) s += `<path d="M765,${320 + i * 30} H1015" stroke="#e8ecdf" stroke-width="10" opacity=".85"/>`;
+      // blackboard: coastline, canal, depression outline, section sketch
+      s += `<rect x="70" y="300" width="620" height="420" fill="#2c4a3a" stroke="#6b4a2a" stroke-width="16"/>`;
+      const chalk = (d, w = 5) => `<path d="${d}" stroke="#f2f2e8" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`;
+      s += chalk("M100,360 q120,30 240,10 q120,-20 320,20");
+      s += chalk("M190,500 q60,-60 180,-50 q110,10 200,40 q-30,80 -160,90 q-140,10 -220,-80z");
+      const k = Math.min(1, p * 1.6);
+      s += chalk(`M430,372 L${f(430 - 20 * k)},${f(372 + 110 * k)}`, 7);
+      for (let i = 0; i < 6; i++) if (k > i / 6) s += `<circle cx="${430 - i * 3.5}" cy="${380 + i * 18}" r="7" fill="none" stroke="#ffd27a" stroke-width="4"/>`;
+      s += chalk("M110,680 H330 L360,640 M360,640 L420,690 H660", 4) + chalk("M110,660 H330", 2);
+      // rolled plans on the wall, filing cabinet
+      s += `<rect x="40" y="790" width="80" height="290" fill="#7a7f86" stroke="#4a4f56" stroke-width="5"/>${[0, 1, 2].map((i) => `<rect x="52" y="${810 + i * 90}" width="56" height="70" fill="#8a8f96" stroke="#4a4f56" stroke-width="3"/><rect x="68" y="${835 + i * 90}" width="24" height="8" fill="#3a3a44"/>`).join("")}`;
+      s += `<path d="M860,${F} V780" stroke="#3a3a44" stroke-width="6"/><circle cx="860" cy="770" r="26" fill="#3a3a44"/><path d="M836,760 L900,700" stroke="#3a3a44" stroke-width="6"/><path d="M880,690 l50,-10 l-6,40z" fill="#3a3a44"/>`;
+      return s;
+    },
     // ---- palace hall interior (1870s) ----
     palace_hall(t, p, o = {}) {
       const F = o.floor || 1050;

@@ -155,6 +155,15 @@
       outfit: { type: "galabiya", color: "#8a6a4a", palette: ["#8a6a4a", "#6b5a44", "#a8875a", "#7a5b3a", "#5f6b5a"], sleeves: "long", length: 96, belt: "#3a2410" },
       legs: { type: "trousers", color: "#4a3c2e" }, feet: { type: "shoes", color: "#3a2410" },
     },
+    // ---------------- 1960s-1970s ----------------
+    engineer_europe_1960s: {
+      note: "European civil engineer/scientist of the 1960s: suit with loosened tie, glasses, receding grey hair. A generic type, not a portrait of anyone.",
+      tags: ["europe", "1960s", "1970s", "engineer", "scientist"],
+      skin: "#ecc19c", hair: { style: "side_part", color: "#9a958c" }, face: { glasses: true, lines: true, brows: "thick", color: "#7a756c" },
+      head: { wear: "none" },
+      outfit: { type: "suit", color: "#4a5262", shirt: "#f4f1ea", tie: "#2f4f8a" },
+      legs: { type: "trousers", color: "#4a5262" }, feet: { type: "shoes", color: "#2a1a10" },
+    },
   };
   if (typeof module !== "undefined" && module.exports) module.exports = CAST; else root.CAST = CAST;
 })(typeof window !== "undefined" ? window : globalThis);
