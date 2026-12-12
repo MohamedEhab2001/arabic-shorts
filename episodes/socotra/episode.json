@@ -1,0 +1,530 @@
+{
+  "id": "socotra",
+  "title": "سقطرى",
+  "target_seconds": 54,
+  "digits": "western",
+  "tts": "batch",
+  "editorial": {
+    "hook": "scene",
+    "arc": "mystery_reveal",
+    "angle": {
+      "type": "conclusion",
+      "scene": "fragile",
+      "note": "isolation made this world, and isolation is no longer enough to protect it (IUCN: deteriorating)"
+    }
+  },
+  "youtube": {
+    "title": "شجرة بتنزف دم؟ سقطرى: الجزيرة اللي شبه كوكب تاني #shorts",
+    "description": "في جزيرة سقطرى اليمنية فيه شجر شكله زي الشمسية، ولو اتجرح بينزف صمغ أحمر. العزلة من ملايين السنين خلّت حوالي تلت نباتات الجزيرة مش موجودة في أي مكان تاني… والعزلة دي نفسها مبقتش كفاية تحميها.",
+    "tags": [
+      "سقطرى",
+      "دم الأخوين",
+      "اليمن",
+      "المحيط الهندي",
+      "جزر",
+      "نباتات نادرة",
+      "جغرافيا",
+      "shorts"
+    ],
+    "thumbnail_at": 1.2
+  },
+  "sources": [
+    {
+      "claim": "Socotra is a Yemeni island in the Indian Ocean about 240 km east of Somalia and 380 km south of the Arabian Peninsula; it split from the mainland millions of years ago (Miocene)",
+      "url": "https://en.wikipedia.org/wiki/Socotra"
+    },
+    {
+      "claim": "Of the 825 plant species on Socotra, 37 percent (307) are endemic; called the Galapagos of the Indian Ocean",
+      "url": "https://science.howstuffworks.com/environmental/conservation/issues/socotra-yemen.htm"
+    },
+    {
+      "claim": "The Socotra Archipelago was inscribed as a UNESCO World Heritage Site in 2008; its plants include the dragon's blood tree",
+      "url": "https://whc.unesco.org/en/list/1263/"
+    },
+    {
+      "claim": "The state of the archipelago's ecosystems and endemic flora has begun to deteriorate",
+      "url": "https://worldheritageoutlook.iucn.org/node/1154"
+    },
+    {
+      "claim": "Dracaena cinnabari (dragon's blood tree), umbrella-shaped, endemic to Socotra; its red resin is used as medicine and dye; the Arabic name دم الأخوين comes from the legend of the first blood shed between two brothers",
+      "url": "https://www.marefa.org/Dracaena_cinnabari"
+    },
+    {
+      "claim": "Dragon's blood trees and Socotra's biodiversity",
+      "url": "https://www.nationalgeographic.com/environment/article/socotra-yemen-biodiversity-photography"
+    }
+  ],
+  "terrain": [
+    {
+      "name": "socotra",
+      "bbox": [
+        52.6,
+        55.2,
+        11.9,
+        13.1
+      ]
+    },
+    {
+      "name": "arabian_sea",
+      "bbox": [
+        42,
+        60,
+        8,
+        20
+      ]
+    }
+  ],
+  "variants": {
+    "egy": {
+      "label": "Egyptian Arabic",
+      "voice": "Orus",
+      "style": "Read the following Arabic text aloud in a natural Egyptian (Cairene) colloquial accent, like an energetic, warm YouTube Shorts storyteller. Keep a brisk pace and a confident, engaging tone. Do not add or skip any words:"
+    }
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "chapter": "شجرة غريبة",
+      "view": "photo",
+      "elements": [
+        {
+          "type": "photo",
+          "id": "soc_trees",
+          "fit": "cover",
+          "in": 0,
+          "from": {
+            "x": 0.5,
+            "y": 0.45,
+            "z": 1.25
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "tag",
+          "text": "🩸 بتنزف؟",
+          "pos": [
+            540,
+            430
+          ],
+          "in": 0.55,
+          "color": "#ff6b6b"
+        }
+      ],
+      "say": {
+        "egy": "شجرة شكلها زي شمسية مقلوبة... ولو جرحتها، تنزف سايل أحمر زي الدم!"
+      },
+      "caption": {
+        "egy": "شجرة شكلها زي شمسية مقلوبة… ولو جرحتها، تنزف سايل أحمر زي الدم!"
+      }
+    },
+    {
+      "id": "where",
+      "chapter": "فين؟",
+      "view": "globe",
+      "fly_to": {
+        "to": [
+          53.9,
+          12.5
+        ],
+        "width": 2.6,
+        "tilt": 34,
+        "from": [
+          20,
+          25
+        ],
+        "spin": 0.1,
+        "approach": 0.55
+      },
+      "elements": [
+        {
+          "type": "pin",
+          "at": [
+            53.9,
+            12.5
+          ],
+          "text": "سقطرى",
+          "in": 0.5,
+          "side": "left",
+          "color": "#3ee08f"
+        }
+      ],
+      "say": {
+        "egy": "دي شجرة دم الأخوين، ومبتطلعش طبيعي غير في مكان واحد: جزيرة سقطرى اليمنية، في المحيط الهندي."
+      },
+      "caption": {
+        "egy": "دي شجرة دم الأخوين، ومبتطلعش طبيعي غير في مكان واحد: جزيرة سقطرى اليمنية، في المحيط الهندي."
+      }
+    },
+    {
+      "id": "far",
+      "chapter": "بعيدة",
+      "view": "map",
+      "camera": [
+        {
+          "t": 0,
+          "center": [
+            51.5,
+            13.5
+          ],
+          "width": 14
+        },
+        {
+          "t": 1,
+          "center": [
+            52.5,
+            13.2
+          ],
+          "width": 11
+        }
+      ],
+      "elements": [
+        {
+          "type": "highlight",
+          "iso": [
+            "YEM"
+          ],
+          "color": "#e3b871",
+          "in": 0
+        },
+        {
+          "type": "highlight",
+          "iso": [
+            "SOM"
+          ],
+          "color": "#9fc5e8",
+          "in": 0.1
+        },
+        {
+          "type": "pin",
+          "at": [
+            53.9,
+            12.5
+          ],
+          "text": "سقطرى",
+          "in": 0,
+          "side": "right",
+          "color": "#3ee08f"
+        },
+        {
+          "type": "arrow",
+          "from": [
+            53.9,
+            12.5
+          ],
+          "to": [
+            51.3,
+            11.8
+          ],
+          "in": 0.1,
+          "draw": 0.25,
+          "color": "#ffffff",
+          "bend": 0.1
+        },
+        {
+          "type": "arrow",
+          "from": [
+            53.9,
+            12.5
+          ],
+          "to": [
+            52.2,
+            15.6
+          ],
+          "in": 0.5,
+          "draw": 0.25,
+          "color": "#ffffff",
+          "bend": -0.1
+        },
+        {
+          "type": "label",
+          "at": [
+            46.5,
+            8.5
+          ],
+          "text": "الصومال",
+          "in": 0.15,
+          "size": 44
+        },
+        {
+          "type": "label",
+          "at": [
+            47.5,
+            15.3
+          ],
+          "text": "اليمن",
+          "in": 0.45,
+          "size": 44
+        }
+      ],
+      "say": {
+        "egy": "الجزيرة بعيدة عن الصومال حوالي ميتين وأربعين كيلو، وعن جزيرة العرب حوالي تلتمية وتمانين."
+      },
+      "caption": {
+        "egy": "الجزيرة بعيدة عن الصومال حوالي 240 كم، وعن جزيرة العرب حوالي 380 كم."
+      }
+    },
+    {
+      "id": "cut_off",
+      "chapter": "معزولة",
+      "view": "scene",
+      "elements": [
+        {
+          "type": "illus",
+          "name": "stage",
+          "in": 0,
+          "out": 1,
+          "set": "socotra_highland",
+          "set_opts": {
+            "resin": 0
+          },
+          "camera": [
+            {
+              "p": 0,
+              "x": 0,
+              "y": 40,
+              "z": 1.15
+            },
+            {
+              "p": 1,
+              "x": 0,
+              "y": 0,
+              "z": 1.0,
+              "ease": "sine.inOut"
+            }
+          ],
+          "depth": {
+            "set": 0.35,
+            "actors": 1,
+            "front": 1.5
+          },
+          "actors": []
+        },
+        {
+          "type": "stat",
+          "text": "⏳ ملايين السنين",
+          "sub": "لوحدها في البحر",
+          "pos": [
+            540,
+            330
+          ],
+          "in": 0.3,
+          "color": "#ffd27a"
+        }
+      ],
+      "say": {
+        "egy": "والعزلة دي قديمة قوي: الجزيرة انفصلت عن البر من ملايين السنين، والنباتات فضلت تتطور لوحدها."
+      },
+      "caption": {
+        "egy": "والعزلة دي قديمة قوي: الجزيرة انفصلت عن البر من ملايين السنين، والنباتات فضلت تتطور لوحدها."
+      }
+    },
+    {
+      "id": "unique",
+      "chapter": "مالهاش زي",
+      "view": "photo",
+      "elements": [
+        {
+          "type": "photo",
+          "id": "soc_diksam",
+          "fit": "card",
+          "pos": [
+            540,
+            900
+          ],
+          "w": 940,
+          "h": 680,
+          "rot": 2,
+          "in": 0,
+          "from": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 1.0
+          },
+          "to": {
+            "x": 0.55,
+            "y": 0.5,
+            "z": 1.18
+          }
+        },
+        {
+          "type": "counter",
+          "from": 0,
+          "to": 37,
+          "suffix": "%",
+          "pos": [
+            540,
+            330
+          ],
+          "in": 0.15,
+          "size": 120
+        },
+        {
+          "type": "tag",
+          "text": "🌿 مش موجودة في أي حتة تانية",
+          "pos": [
+            540,
+            1290
+          ],
+          "in": 0.5,
+          "color": "#3ee08f"
+        }
+      ],
+      "say": {
+        "egy": "والنتيجة؟ تقريباً واحد من كل تلات نباتات هناك، مش موجود في أي مكان تاني على الأرض."
+      },
+      "caption": {
+        "egy": "والنتيجة؟ تقريباً واحد من كل تلات نباتات هناك، مش موجود في أي مكان تاني على الأرض."
+      }
+    },
+    {
+      "id": "blood",
+      "chapter": "دم الأخوين",
+      "view": "scene",
+      "elements": [
+        {
+          "type": "illus",
+          "name": "stage",
+          "in": 0,
+          "out": 1,
+          "set": "socotra_highland",
+          "set_opts": {
+            "resin": 1
+          },
+          "camera": [
+            {
+              "p": 0,
+              "x": -60,
+              "y": 20,
+              "z": 1.25
+            },
+            {
+              "p": 1,
+              "x": -30,
+              "y": 0,
+              "z": 1.12,
+              "ease": "sine.inOut"
+            }
+          ],
+          "depth": {
+            "set": 0.35,
+            "actors": 1,
+            "front": 1.5
+          },
+          "actors": [
+            {
+              "cast": "socotri_man",
+              "x": 520,
+              "y": 1300,
+              "scale": 1.05,
+              "pose": "point",
+              "view": "side",
+              "flip": -1
+            }
+          ]
+        }
+      ],
+      "say": {
+        "egy": "واسمها جاي من حكاية قديمة عن أول دم نزل بين أخين. وصمغها الأحمر لسه الناس بتستخدمه في الدوا والصبغة."
+      },
+      "caption": {
+        "egy": "واسمها جاي من حكاية قديمة عن أول دم نزل بين أخين. وصمغها الأحمر لسه الناس بتستخدمه في الدوا والصبغة."
+      }
+    },
+    {
+      "id": "fragile",
+      "chapter": "الخلاصة",
+      "view": "globe",
+      "orbit": {
+        "at": [
+          53.9,
+          12.5
+        ],
+        "width": 1.6,
+        "tilt": 44,
+        "from": -25,
+        "turn": 40
+      },
+      "elements": [
+        {
+          "type": "stat",
+          "text": "🏛️ تراث عالمي",
+          "sub": "يونسكو · 2008",
+          "pos": [
+            540,
+            330
+          ],
+          "in": 0.2,
+          "color": "#ffd27a"
+        },
+        {
+          "type": "tag",
+          "text": "⚠️ في خطر",
+          "pos": [
+            540,
+            560
+          ],
+          "in": 0.7,
+          "color": "#ff6b6b"
+        }
+      ],
+      "say": {
+        "egy": "عشان كده سموها جالاباجوس المحيط الهندي، وبقت تراث عالمي سنة ألفين وتمانية. بس العزلة اللي عملت العالم ده... مبقتش كفاية تحميه."
+      },
+      "caption": {
+        "egy": "عشان كده سموها \"جالاباجوس المحيط الهندي\"، وبقت تراث عالمي سنة 2008. بس العزلة اللي عملت العالم ده… مبقتش كفاية تحميه."
+      }
+    },
+    {
+      "id": "outro",
+      "chapter": "سقطرى",
+      "view": "photo",
+      "elements": [
+        {
+          "type": "photo",
+          "id": "soc_tree1",
+          "fit": "cover",
+          "in": 0,
+          "from": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 1.0
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.42,
+            "z": 1.15
+          }
+        },
+        {
+          "type": "title",
+          "text": "سقطرى",
+          "sub": "جزيرة دم الأخوين",
+          "pos": [
+            540,
+            430
+          ],
+          "in": 0.05
+        },
+        {
+          "type": "follow",
+          "text": "تابعنا",
+          "pos": [
+            540,
+            680
+          ],
+          "in": 0.6
+        }
+      ],
+      "say": {
+        "egy": "لو الشجر ده اختفى، الدنيا هتخسر حاجة مالهاش بديل. تفتكر نقدر نحميه؟ قولنا رأيك، وتابعنا عشان نزور مكان أغرب المرة الجاية."
+      },
+      "caption": {
+        "egy": "لو الشجر ده اختفى، الدنيا هتخسر حاجة مالهاش بديل. تفتكر نقدر نحميه؟ قولنا رأيك، وتابعنا عشان نزور مكان أغرب المرة الجاية."
+      }
+    }
+  ]
+}
