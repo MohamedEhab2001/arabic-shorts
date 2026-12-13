@@ -242,6 +242,10 @@
           case "flags": el._n = mk("div", "abs flagrow", el.codes.map((c) => flagImg(c, el.size || 150)).join("")); break;
           case "title": el._n = mk("div", "abs title", `${el.text}${el.sub ? `<div class="sub">${fmtDigits(el.sub)}</div>` : ""}`); break;
           case "follow": el._n = mk("div", "abs follow", `🔔 ${el.text}`); break;
+          // big headline across the top, on screen from the very first frame (no pop-in: frame 0 doubles as the thumbnail)
+          case "headline": el._n = mk("div", "abs headline", `${fmtDigits(el.text).split("\n").map((l) => `<span>${l}</span>`).join("<br>")}${el.sub ? `<div class="hsub">${fmtDigits(el.sub)}</div>` : ""}`); if (el.color) el._n.querySelector("span").style.background = el.color; break;
+          case "badge": el._n = mk("div", "abs badge", fmtDigits(el.text)); break; // series number, e.g. "حكاية رقم 8"
+          case "next": el._n = mk("div", "abs nextcard", `<div class="nk">${fmtDigits(el.label || "الحكاية الجاية")}</div><div class="nt">${fmtDigits(el.text)}</div>`); break;
           case "photo": { // a real photo (assets/photos, credited in index.json) with a slow Ken Burns move
             const ph = (TL.photos || {})[el.id] || {}; const card = el.fit === "card";
             const bw = card ? (el.w || 900) : W, bh = card ? (el.h || 640) : H;
@@ -360,6 +364,11 @@
 
   window.renderAt = function (t) {
     window.NOW = t; // global time, read by lip sync
+    {
+      const si0 = sceneIndex(t), k = t - TL.scenes[si0].start;
+      const punch = si0 > 0 && TL.punch !== false ? Math.max(0, 1 - k / 0.3) : 0;
+      $("stage").style.transform = punch > 0 ? `scale(${(1 + 0.045 * punch * punch).toFixed(4)})` : "";
+    }
     const si = sceneIndex(t), sc = TL.scenes[si];
     const tl = t - sc.start, dur = sc.end - sc.start, p = clamp(tl / dur);
     const cam = cameraFor(si, p, tl);
@@ -416,6 +425,16 @@
           const wob = MO ? MO.settle(tm.k, { amp: -4, freq: 1.8, decay: 4 }) : -3 + 3 * easeOut(tm.k / 0.4); // swings in and settles
           place(el._n, 540, 290, pop(tm.k) * tm.so, tm.a, `rotate(${wob.toFixed(2)}deg)`); break;
         }
+        case "headline": { // holds still on frame 0, then breathes a little
+          const b = 1 + 0.015 * Math.sin(tm.k * 2.4);
+          place(el._n, el.pos ? el.pos[0] : 540, el.pos ? el.pos[1] : 330, (el.in ? pop(tm.k) : 1) * b * tm.so, el.in ? tm.a : (tm.on ? 1 : 0)); break;
+        }
+        case "badge":
+          place(el._n, el.pos ? el.pos[0] : 540, el.pos ? el.pos[1] : 92, 1, el.in ? tm.a : 1); break;
+        case "next": {
+          const sl = MO ? MO.ease("expo.out", clamp(tm.k / 0.6)) : easeOut(tm.k / 0.6);
+          place(el._n, (el.pos ? el.pos[0] : 540) + (1 - sl) * 700, el.pos ? el.pos[1] : 760, 1, tm.a); break;
+        }
         case "follow": {
           const pulse = 1 + 0.06 * Math.max(0, Math.sin(tm.k * 6));
           place(el._n, el.pos[0], el.pos[1], pop(tm.k) * pulse * tm.so, tm.a); break;
@@ -461,7 +480,7 @@
 
     // chapter pill
     const ch = TL.chapterNode;
-    if (sc.chapter) { ch.textContent = sc.chapter; place(ch, 540, 170, pop(tl), clamp(tl / 0.25)); }
+    if (sc.chapter && !(sc.elements || []).some(e => e.type === "headline")) { ch.textContent = sc.chapter; place(ch, 540, 170, pop(tl), clamp(tl / 0.25)); }
     // captions
     const cap = (sc.captions || []).find((c) => t >= c.start && t < c.end) || (sc.captions || []).filter((c) => t >= c.start).slice(-1)[0];
     const capN = TL.capNode;

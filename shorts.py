@@ -577,6 +577,11 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
         scenes.append(s); cursor = end
 
     timeline = {"duration": round(cursor, 3), "digits": ep.get("digits", "western"), "paths": ep.get("paths", {}), "cast": ep.get("cast", {}), "scenes": scenes}
+    series = ep.get("series") or {}
+    if series.get("number") and scenes:  # "حكاية رقم N" on the opening, the teaser for the next episode on the last scene
+        scenes[0]["elements"] = scenes[0]["elements"] + [{"type": "badge", "text": f"حكاية رقم {series['number']}"}]
+    if series.get("next") and scenes:
+        scenes[-1]["elements"] = scenes[-1]["elements"] + [{"type": "next", "text": series["next"], "in": series.get("next_in", 0.35)}]
     pids = {e["id"] for sc in ep["scenes"] for e in sc.get("elements", []) if e.get("type") == "photo"}
     if pids:
         idx = json.loads((ROOT / "assets" / "photos" / "index.json").read_text())
@@ -644,6 +649,11 @@ def description(ep):
     always; the terrain sources whenever the video has a 3D globe scene). Paste it whole into the video's description."""
     yt = ep.get("youtube") or {}
     parts = [yt.get("description") or ep.get("description") or ep.get("title", "")]
+    series = ep.get("series") or {}
+    if series.get("number"):
+        parts[0] = f"حكاية رقم {series['number']} · " + parts[0]
+    if series.get("next"):
+        parts.append(f"الحكاية الجاية: {series['next']}")
     if ep.get("sources"):
         urls = list(dict.fromkeys(s["url"] for s in ep["sources"] if s.get("url")))
         parts.append("Sources:\n" + "\n".join(urls))
@@ -667,7 +677,7 @@ def publish_files(ep_dir, ep, variant):
     thumbnail PNG (a frame of the video, at youtube.thumbnail_at seconds). Nothing is uploaded."""
     out_dir = ROOT / "out" / ep["id"]; work = out_dir / f"work_{variant}"
     yt = ep.get("youtube") or {}
-    at = float(yt.get("thumbnail_at", 1.0))
+    at = float(yt.get("thumbnail_at", 0.4))  # default: the opening frame with the headline
     thumb_dir = out_dir / f"thumb_{variant}"
     subprocess.run(["node", str(ROOT / "engine/capture.js"), str(work / "timeline.json"), str(work / "x.mp4"),
                     "--stills", f"{at}", "--stills-dir", str(thumb_dir)], check=True, capture_output=True)
@@ -700,7 +710,7 @@ def main():
         b.add_argument("--motion-blur", type=int, default=1, help="light motion blur: N moments blended per frame (try 3; render takes N times longer)")
         if name == "make":
             b.add_argument("--per-scene-tts", action="store_true", help="one TTS request per scene instead of one per voice")
-            b.add_argument("--no-originality", action="store_true", help="skip the originality check (re-render of an episode already approved)")
+            b.add_argument("--no-originality", "--legacy", dest="no_originality", action="store_true", help="skip the originality and style checks (re-render of an episode made before them)")
         else:
             b.add_argument("--batch-tts", action="store_true", help="one TTS request per voice (the whole script), cut at the pauses")
         if name == "stills":
@@ -709,7 +719,7 @@ def main():
     c.add_argument("episode")
     c.add_argument("--fix", action="store_true", help="add missing flags from the flag-icons package")
     c.add_argument("--lenient", action="store_true", help="only report a missing shot choice, sources or title")
-    c.add_argument("--no-originality", action="store_true", help="skip the originality check (for re-checking an episode already approved)")
+    c.add_argument("--no-originality", "--legacy", dest="no_originality", action="store_true", help="skip the originality and style checks (an episode made before them)")
     pb = sub.add_parser("publish", help="write the thumbnail and .youtube.json again (after changing youtube fields), no render")
     pb.add_argument("episode")
     pb.add_argument("--variant", nargs="+", default=["egy"])

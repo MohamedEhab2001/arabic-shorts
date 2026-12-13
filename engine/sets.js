@@ -253,17 +253,17 @@
     //      o.layers: [{fill, label}] outermost first; layer i appears from p = i / n; a dashed "رسم توضيحي" note ----
     nested_enclaves(t, p, o = {}) {
       const L = o.layers || [];
-      let s = `<rect width="1080" height="1920" fill="#16324f"/>`;
+      let s = `<rect x="-1080" y="-1920" width="3240" height="5760" fill="#16324f"/>`;
       const blob = (cx, cy, r, seed) => { let d = ""; const n = 14; for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2, k = 1 + 0.12 * Math.sin(a * 3 + seed) + 0.07 * Math.cos(a * 5 + seed * 2); d += (i ? "L" : "M") + f(cx + Math.cos(a) * r * k) + "," + f(cy + Math.sin(a) * r * k * 1.1); } return d + "Z"; };
       const cx = 540, cy = 860, R = [400, 260, 150, 70], off = [[0, 0], [30, -15], [55, 8], [65, 0]];
       L.forEach((ly, i) => {
-        const a = Math.max(0, Math.min(1, (p * (o.speed || 1) * L.length - i) * 2.2));
+        const a = o.all ? 1 : Math.max(0, Math.min(1, (p * (o.speed || 1) * L.length - i) * 2.2));
         if (a <= 0 && i > 0) return;
         const r = R[i] || 60, [dx, dy] = off[i] || [0, 0];
         s += `<g opacity="${f(i === 0 ? 1 : a)}"><path d="${blob(cx + dx, cy + dy, r * (i === 0 ? 1 : 0.6 + 0.4 * a), i * 1.7 + 1)}" fill="${ly.fill}" stroke="#fff" stroke-width="${i === L.length - 1 ? 7 : 4}" ${i ? 'stroke-dasharray="14 8"' : ""}/></g>`;
       });
       L.forEach((ly, i) => { // labels in a column under the drawing, each with its colour chip
-        const a = Math.max(0, Math.min(1, (p * (o.speed || 1) * L.length - i) * 2.2));
+        const a = o.all ? 1 : Math.max(0, Math.min(1, (p * (o.speed || 1) * L.length - i) * 2.2));
         if (a <= 0) return;
         const y = 1430 + i * 0; // labels drawn by the episode's tags; here only a numbered dot on each layer
         const r = R[i] || 60, [dx, dy] = off[i] || [0, 0];

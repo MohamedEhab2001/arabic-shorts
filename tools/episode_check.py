@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 VIEWS = {"globe": "3D globe", "map": "flat map", "scene": "drawn scene", "photo": "real photo"}
 GLOBE_MOVES = ("fly_to", "hop", "orbit", "camera")
-KNOWN_TYPES = {"highlight", "route", "arrow", "pin", "label", "year", "tag", "stat", "counter", "title", "follow", "flags", "pie", "illus", "photo"}
+KNOWN_TYPES = {"headline", "badge", "next", "highlight", "route", "arrow", "pin", "label", "year", "tag", "stat", "counter", "title", "follow", "flags", "pie", "illus", "photo"}
 FLAG_SRC = ROOT / "node_modules" / "flag-icons" / "flags" / "4x3"
 
 
@@ -171,6 +171,8 @@ def check(ep_dir, ep, fix=False, strict=True, originality=True):
         p2, n2 = orig.check(ep_dir, ep)
         problems += [f"originality: {p}" for p in p2]
         notes += [f"originality: {n}" for n in n2]
+        import style_check  # look and pace (30-40 s, strong opening, no bare terrain, series)
+        problems += style_check.check(ep)
     return problems, notes
 
 

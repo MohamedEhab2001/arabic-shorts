@@ -1,0 +1,555 @@
+{
+  "id": "dahala-khagrabari",
+  "title": "دهلة خاغرابري",
+  "target_seconds": 36,
+  "digits": "western",
+  "tts": "batch",
+  "series": {
+    "number": 8,
+    "next": "سنة من غير صيف: لما الصيف اختفى من الدنيا سنة 1816"
+  },
+  "editorial": {
+    "hook": "scene",
+    "arc": "journey",
+    "angle": {
+      "type": "conclusion",
+      "scene": "end",
+      "note": "a 300-year-old line finally disappeared"
+    }
+  },
+  "youtube": {
+    "title": "أرض جوه أرض جوه أرض جوه أرض! دهلة خاغرابري #shorts",
+    "description": "دهلة خاغرابري كانت غيط جوت صغير، بس كانت الحتة الوحيدة في العالم بأربع طبقات حدود: هندية جوه بنجلاديشية جوه هندية جوه بنجلاديش. لحد ما البلدين بدلوا الجيوب سنة 2015.",
+    "tags": [
+      "دهلة خاغرابري",
+      "جيوب",
+      "الهند",
+      "بنجلاديش",
+      "حدود غريبة",
+      "كوتش بيهار",
+      "جغرافيا",
+      "shorts"
+    ],
+    "thumbnail_at": 0.4
+  },
+  "sources": [
+    {
+      "claim": "Dahala Khagrabari (#51) was an Indian enclave inside the Bangladeshi enclave Upanchowki Bhajni (#110), inside the Indian enclave Balapara Khagrabari, inside Debiganj, Rangpur Division, Bangladesh: the world's only third-order enclave; farmland owned by a Bangladeshi farmer, not inhabited; ceded to Bangladesh on 1 August 2015",
+      "url": "https://en.wikipedia.org/wiki/Dahala_Khagrabari"
+    },
+    {
+      "claim": "Its area was about 0.7 hectares (7,000 square metres), roughly a football field; jute farmland worked by a Bangladeshi farmer",
+      "url": "https://seasia.co/2026/11/04/dahala-khagrabari-former-indian-exclave-within-bangladesh-layered-borders"
+    },
+    {
+      "claim": "In 2015 India and Bangladesh exchanged 162 enclaves (111 Indian enclaves in Bangladesh, 51 Bangladeshi enclaves in India); residents, more than 50,000 people, could choose their nationality",
+      "url": "https://www.migrationpolicy.org/article/india-and-bangladesh-swap-territory-citizens-landmark-enclave-exchange"
+    },
+    {
+      "claim": "About 51,549 people lived in the enclaves",
+      "url": "https://www.isas.nus.edu.sg/wp-content/uploads/media/isas_papers/ISAS%20Working%20Paper%20No.%20219%20-%20India-Bangladesh%20Land%20Boundary%20Agreement.%20Follow-up%20Concerns%20Need%20a%20Fair%20Approach.pdf"
+    },
+    {
+      "claim": "The enclaves go back to peace treaties of 1711-13 between the Kingdom of Cooch Behar and the Mughal Empire",
+      "url": "https://www.lawfaremedia.org/article/throwback-thursday-indo-bangladesh-enclaves"
+    },
+    {
+      "claim": "India and Bangladesh sealed the land-swap deal in June 2015",
+      "url": "https://www.aljazeera.com/news/2015/6/6/india-and-bangladesh-seal-land-swap-deal"
+    }
+  ],
+  "terrain": [
+    {
+      "name": "bengal",
+      "bbox": [
+        86.5,
+        91.5,
+        24.0,
+        28.0
+      ]
+    }
+  ],
+  "variants": {
+    "egy": {
+      "label": "Egyptian Arabic",
+      "voice": "Orus",
+      "style": "Read the following Arabic text aloud in a natural Egyptian (Cairene) colloquial accent, like an energetic, warm YouTube Shorts storyteller. Keep a quick, punchy pace and a confident, engaging tone. Do not add or skip any words:"
+    }
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "chapter": "لغز",
+      "view": "scene",
+      "elements": [
+        {
+          "type": "illus",
+          "name": "stage",
+          "in": 0,
+          "out": 1,
+          "set": "nested_enclaves",
+          "set_opts": {
+            "layers": [
+              {
+                "fill": "#2e8b57"
+              },
+              {
+                "fill": "#f39c32"
+              },
+              {
+                "fill": "#2e8b57"
+              },
+              {
+                "fill": "#ffd23f"
+              }
+            ],
+            "all": true
+          },
+          "camera": [
+            {
+              "p": 0,
+              "x": 0,
+              "y": -230,
+              "z": 1.12
+            },
+            {
+              "p": 1,
+              "x": -40,
+              "y": -190,
+              "z": 1.35,
+              "ease": "sine.inOut"
+            }
+          ],
+          "depth": {
+            "set": 1,
+            "actors": 1,
+            "front": 1
+          }
+        },
+        {
+          "type": "headline",
+          "text": "أرض جوه أرض\nجوه أرض جوه أرض!",
+          "sub": "🇮🇳 ⬅️ 🇧🇩 ⬅️ 🇮🇳 ⬅️ 🇧🇩",
+          "pos": [
+            540,
+            330
+          ]
+        }
+      ],
+      "say": {
+        "egy": "حتة أرض هندية، جوه بنجلاديش، جوه الهند، جوه بنجلاديش!"
+      },
+      "caption": {
+        "egy": "حتة أرض هندية، جوه بنجلاديش، جوه الهند، جوه بنجلاديش!"
+      }
+    },
+    {
+      "id": "where",
+      "chapter": "فين؟",
+      "view": "map",
+      "camera": [
+        {
+          "t": 0,
+          "center": [
+            89.5,
+            24.5
+          ],
+          "width": 10
+        },
+        {
+          "t": 1,
+          "center": [
+            88.9,
+            26.0
+          ],
+          "width": 4.2
+        }
+      ],
+      "elements": [
+        {
+          "type": "highlight",
+          "iso": [
+            "IND"
+          ],
+          "color": "#f39c32",
+          "in": 0
+        },
+        {
+          "type": "highlight",
+          "iso": [
+            "BGD"
+          ],
+          "color": "#2e8b57",
+          "in": 0
+        },
+        {
+          "type": "flags",
+          "codes": [
+            "in",
+            "bd"
+          ],
+          "pos": [
+            540,
+            330
+          ],
+          "in": 0.05,
+          "size": 120
+        },
+        {
+          "type": "label",
+          "at": [
+            87.6,
+            27.0
+          ],
+          "text": "الهند",
+          "in": 0.15,
+          "size": 46
+        },
+        {
+          "type": "label",
+          "at": [
+            90.2,
+            24.6
+          ],
+          "text": "بنجلاديش",
+          "in": 0.2,
+          "size": 46
+        },
+        {
+          "type": "pin",
+          "at": [
+            88.8,
+            26.1
+          ],
+          "text": "دهلة خاغرابري",
+          "in": 0.45,
+          "side": "left",
+          "color": "#ffd23f"
+        }
+      ],
+      "say": {
+        "egy": "اسمها دهلة خاغرابري، على حدود الهند وبنجلاديش."
+      },
+      "caption": {
+        "egy": "اسمها دهلة خاغرابري، على حدود الهند وبنجلاديش."
+      }
+    },
+    {
+      "id": "pockets",
+      "chapter": "162 جيب",
+      "view": "globe",
+      "camera": [
+        {
+          "t": 0,
+          "center": [
+            89.0,
+            26.0
+          ],
+          "width": 3.6,
+          "tilt": 30,
+          "heading": 0
+        },
+        {
+          "t": 1,
+          "center": [
+            89.1,
+            26.15
+          ],
+          "width": 2.4,
+          "tilt": 42,
+          "heading": 12
+        }
+      ],
+      "elements": [
+        {
+          "type": "highlight",
+          "iso": [
+            "IND"
+          ],
+          "color": "#f39c32",
+          "in": 0
+        },
+        {
+          "type": "highlight",
+          "iso": [
+            "BGD"
+          ],
+          "color": "#2e8b57",
+          "in": 0
+        },
+        {
+          "type": "pin",
+          "at": [
+            89.45,
+            26.32
+          ],
+          "text": "كوتش بيهار",
+          "in": 0.1,
+          "side": "right",
+          "color": "#ffb347"
+        },
+        {
+          "type": "pin",
+          "at": [
+            88.8,
+            26.1
+          ],
+          "text": "دهلة",
+          "in": 0.25,
+          "side": "left",
+          "color": "#ffd23f"
+        },
+        {
+          "type": "counter",
+          "from": 0,
+          "to": 162,
+          "suffix": " جيب",
+          "pos": [
+            540,
+            330
+          ],
+          "in": 0.05,
+          "size": 110
+        }
+      ],
+      "say": {
+        "egy": "وكان فيه حوالي مية اتنين وستين جيب، كل واحد محبوس جوه البلد التاني."
+      },
+      "caption": {
+        "egy": "وكان فيه حوالي 162 جيب، كل واحد محبوس جوه البلد التاني."
+      }
+    },
+    {
+      "id": "layers",
+      "chapter": "4 طبقات",
+      "view": "scene",
+      "elements": [
+        {
+          "type": "illus",
+          "name": "stage",
+          "in": 0,
+          "out": 1,
+          "set": "nested_enclaves",
+          "set_opts": {
+            "layers": [
+              {
+                "fill": "#2e8b57"
+              },
+              {
+                "fill": "#f39c32"
+              },
+              {
+                "fill": "#2e8b57"
+              },
+              {
+                "fill": "#ffd23f"
+              }
+            ],
+            "speed": 1.6
+          },
+          "camera": [
+            {
+              "p": 0,
+              "x": 0,
+              "y": 0,
+              "z": 1.0
+            },
+            {
+              "p": 1,
+              "x": -70,
+              "y": 0,
+              "z": 1.5,
+              "ease": "sine.inOut"
+            }
+          ],
+          "depth": {
+            "set": 1,
+            "actors": 1,
+            "front": 1
+          }
+        },
+        {
+          "type": "tag",
+          "text": "1 🇧🇩 بنجلاديش",
+          "pos": [
+            540,
+            1470
+          ],
+          "in": 0.0,
+          "color": "#3ee08f"
+        },
+        {
+          "type": "tag",
+          "text": "2 🇮🇳 قرية هندية",
+          "pos": [
+            540,
+            1578
+          ],
+          "in": 0.15,
+          "color": "#ffb347"
+        },
+        {
+          "type": "tag",
+          "text": "3 🇧🇩 قرية بنجلاديشية",
+          "pos": [
+            540,
+            1686
+          ],
+          "in": 0.3,
+          "color": "#3ee08f"
+        },
+        {
+          "type": "tag",
+          "text": "4 🇮🇳 دهلة خاغرابري",
+          "pos": [
+            540,
+            1794
+          ],
+          "in": 0.45,
+          "color": "#ffd23f"
+        }
+      ],
+      "say": {
+        "egy": "بس دي كانت الوحيدة في العالم بأربع طبقات حدود!"
+      },
+      "caption": {
+        "egy": "بس دي كانت الوحيدة في العالم بـ4 طبقات حدود!"
+      }
+    },
+    {
+      "id": "field",
+      "chapter": "المفاجأة",
+      "view": "scene",
+      "elements": [
+        {
+          "type": "illus",
+          "name": "stage",
+          "in": 0,
+          "out": 1,
+          "set": "jute_field",
+          "camera": [
+            {
+              "p": 0,
+              "x": 40,
+              "y": 20,
+              "z": 1.2
+            },
+            {
+              "p": 1,
+              "x": -20,
+              "y": -10,
+              "z": 1.0,
+              "ease": "sine.inOut"
+            }
+          ],
+          "depth": {
+            "set": 0.35,
+            "actors": 1,
+            "front": 1.5
+          },
+          "actors": [
+            {
+              "cast": "farmer_bengal",
+              "x": 560,
+              "y": 1330,
+              "scale": 1.05,
+              "pose": "wave",
+              "view": "front"
+            }
+          ]
+        },
+        {
+          "type": "tag",
+          "text": "⚽ حوالي 7,000 متر",
+          "pos": [
+            540,
+            330
+          ],
+          "in": 0.2,
+          "color": "#ffd23f"
+        },
+        {
+          "type": "flags",
+          "codes": [
+            "bd"
+          ],
+          "pos": [
+            860,
+            560
+          ],
+          "in": 0.55,
+          "size": 110
+        }
+      ],
+      "say": {
+        "egy": "والمفاجأة؟ كانت غيط جوت قد ملعب كورة، وصاحبه فلاح بنجلاديشي!"
+      },
+      "caption": {
+        "egy": "والمفاجأة؟ كانت غيط جوت قد ملعب كورة، وصاحبه فلاح بنجلاديشي!"
+      }
+    },
+    {
+      "id": "end",
+      "chapter": "2015",
+      "view": "map",
+      "camera": [
+        {
+          "t": 0,
+          "center": [
+            88.9,
+            26.0
+          ],
+          "width": 4.2
+        },
+        {
+          "t": 1,
+          "center": [
+            88.8,
+            26.1
+          ],
+          "width": 3.0
+        }
+      ],
+      "elements": [
+        {
+          "type": "highlight",
+          "iso": [
+            "IND"
+          ],
+          "color": "#f39c32",
+          "in": 0
+        },
+        {
+          "type": "highlight",
+          "iso": [
+            "BGD"
+          ],
+          "color": "#2e8b57",
+          "in": 0
+        },
+        {
+          "type": "year",
+          "value": 2015,
+          "in": 0.0
+        },
+        {
+          "type": "pin",
+          "at": [
+            88.8,
+            26.1
+          ],
+          "text": "دهلة ← 🇧🇩",
+          "in": 0.15,
+          "side": "left",
+          "color": "#3ee08f"
+        }
+      ],
+      "say": {
+        "egy": "لحد ما في ألفين وخمستاشر، البلدين بدلوا الجيوب، وخط عمره تلتمية سنة اختفى أخيراً."
+      },
+      "caption": {
+        "egy": "لحد ما في 2015، البلدين بدلوا الجيوب، وخط عمره 300 سنة اختفى أخيراً."
+      }
+    }
+  ]
+}
