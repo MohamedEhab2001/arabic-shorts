@@ -504,7 +504,7 @@
       const progress = clamp(tm.k / span);
       const svg = custom ? fn({
         progress, seconds: tm.k, duration: span, time: t, sceneId: sc.id,
-        width: W, height: H, props: el.props || {}, ease: window.EASE, project: proj
+        width: W, height: H, props: el.props || {}, ease: window.EASE, atlas: window.CityAtlas, project: proj
       }) : fn(progress, tm.k, el);
       if (custom && typeof svg !== "string") throw new Error(sc.id + ": " + el.name + " must return SVG text");
       g.innerHTML = svg;
