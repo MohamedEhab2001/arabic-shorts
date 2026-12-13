@@ -190,6 +190,23 @@
       outfit: { type: "frock_coat", color: "#9a2a2a", shirt: "#f7f3ea", cravat: "#f7f3ea", vest: "#c9a24a" },
       legs: { type: "trousers", color: "#3a2a2a" }, feet: { type: "shoes", color: "#141018" },
     },
+    // ---------------- Socotra, Bengal (present day) ----------------
+    socotri_man: {
+      note: "Man of Socotra, present day: patterned head cloth, plain shirt, dark wrap; a generic type, not a portrait.",
+      tags: ["yemen", "socotra", "present", "local"],
+      skin: "#a86a40", hair: { style: "short", color: "#1a1410" }, face: { mustache: "thick", beard: "short", color: "#1a1410" },
+      head: { wear: "turban", color: "#b84a3a" },
+      outfit: { type: "shirt", color: "#e8e2d2" },
+      legs: { type: "trousers", color: "#3a4a5a" }, feet: { type: "bare" },
+    },
+    farmer_bengal: {
+      note: "Farmer of the Bengal plain, present day: checked lungi-coloured wrap, vest shirt, towel on the head; generic type.",
+      tags: ["bangladesh", "india", "bengal", "present", "farmer"],
+      skin: "#8a5a36", hair: { style: "short", color: "#16110c" }, face: { mustache: "thick", color: "#16110c" },
+      head: { wear: "taqiyah", color: "#e9e4d6" },
+      outfit: { type: "shirt", color: "#f1ede2", sleeves: "rolled" },
+      legs: { type: "trousers", color: "#2f6e5a" }, feet: { type: "bare" },
+    },
   };
   if (typeof module !== "undefined" && module.exports) module.exports = CAST; else root.CAST = CAST;
 })(typeof window !== "undefined" ? window : globalThis);

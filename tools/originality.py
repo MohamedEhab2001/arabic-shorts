@@ -260,10 +260,10 @@ def check(ep_dir, ep, fetch_sources=False):
 
     # quality
     words = sum(len(norm(say(sc))) for sc in scenes)
-    if not 95 <= words <= 155:
-        problems.append(f"script is {words} words: aim for 110-140 (about 54 s)")
-    if not 6 <= len(scenes) <= 10:
-        problems.append(f"{len(scenes)} scenes: use 6-10")
+    if not 60 <= words <= 155:
+        problems.append(f"script is {words} words: aim for 65-88 (30-40 s)")
+    if not 5 <= len(scenes) <= 10:
+        problems.append(f"{len(scenes)} scenes: use 5-7")
     if len(set(v)) < 3:
         problems.append(f"only {len(set(v))} kind(s) of shot ({', '.join(sorted(set(v)))}): mix globe, map and a drawn scene or photo")
     if not any(x in ("scene", "photo") for x in v):

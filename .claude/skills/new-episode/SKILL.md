@@ -53,6 +53,19 @@ voice a weak or look-alike episode. Add `--sources` to also compare the script w
 word. A deliberate exception goes into the episode as `"editorial": {"override": "<why>"}` and is reported to the
 user. `docs/originality-demo/` has a before/after pair on one topic.
 
+## 1c. The look (checked by tools/style_check.py)
+
+Viewers decide in the first second, and ~40% swiped away early on the old 55 s style. Every new episode:
+
+- **Frame 0 is the strongest picture**, never a slow globe fly-in: the hook scene is a map or a drawn scene with a big `headline` element (no `in`, so it is on screen from frame 0; `\n` breaks lines). The hook may not be a globe.
+- **30–40 s**: 60–92 words, 5–7 scenes, at most 16 words a scene, `target_seconds` ≤ 40 (default 36). No summary ("الخلاصة") card, and no `title` element in the last scene.
+- **Terrain is never bare**: a globe scene needs a highlight, route, arrow, flags or photo plus at least two overlay elements (labels, stats, counters, tags…). If there is nothing to mark, use a drawn map instead.
+- **Always moving**: maps need camera keys that change center/width, drawn scenes an illus camera that moves, photos a from/to. At least 2 elements a scene. The engine adds a short punch-in at each cut.
+- **Thumbnail frame**: the opening headline frame is the cover. `thumbnail_at` ≤ 1.0 (default 0.4) so the uploader can pick it in Studio.
+- **Series**: `"series": {"number": N, "next": "teaser for the next episode"}`. The pipeline adds the "حكاية رقم N" badge to the first scene and a "الحكاية الجاية" card to the end, and puts both in the description. Don't end with a generic "تابعنا عشان حكايات أكتر".
+
+Episodes made before these rules carry `"look": 1`, which skips the style check (never set it on a new episode). `--legacy` on check/make skips both the originality and style checks for a one-off re-render.
+
 ## 2. Script (Egyptian Arabic)
 
 - 7–9 scenes, about 110–140 words in all: that reads in about 54 s. One idea per scene.
