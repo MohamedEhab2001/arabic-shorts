@@ -48,6 +48,52 @@ class Episodes(unittest.TestCase):
         self.assertTrue(any("unique scene id" in p for p in problems))
         self.assertTrue(any("in < out" in p for p in problems))
 
+    def test_custom_module_is_checked_before_voice(self):
+        from tools.episode_animation import source_for
+        ep = episode("panama-locks")
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(shorts, "ROOT", Path(tmp)), patch.object(shorts, "scene_audio") as voice:
+                with self.assertRaisesRegex(ValueError, "animation.mjs"):
+                    shorts.build_variant(tmp, ep, "egy", False, "mock", 30)
+                voice.assert_not_called()
+            path = Path(tmp) / "animation.mjs"
+            path.write_text("export function lock() {}")
+            with self.assertRaisesRegex(ValueError, "sailing"):
+                source_for(tmp, ep)
+            path.write_text("export function lock() {")
+            with self.assertRaisesRegex(ValueError, "SyntaxError"):
+                source_for(tmp, ep)
+            self.assertIsNone(source_for(tmp, episode("suez")))
+
+    def test_piper_stays_local(self):
+        ep = episode("panama-locks")
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(sys.modules, {"piper_tts": None}), \
+                patch.object(shorts, "ROOT", Path(tmp)), patch.object(shorts, "scene_audio") as gemini:
+            with self.assertRaisesRegex(SystemExit, "piper-tts"):
+                shorts.build_variant(ROOT / "episodes/panama-locks", ep, "msa", False, "unused", 30,
+                                     piper_model="test.onnx")
+            gemini.assert_not_called()
+
+    def test_piper_reuses_unchanged_scenes(self):
+        from unittest.mock import Mock
+        module = Mock()
+        def synthesize(text, wav, config):
+            wav.setparams((1, 2, shorts.SR, 0, "NONE", ""))
+            wav.writeframes(np.full(4800, 9000, dtype=np.int16).tobytes())
+        synth = module.PiperVoice.load.return_value.synthesize_wav
+        synth.side_effect = synthesize
+        ep = episode("panama-locks")
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(sys.modules, {"piper_tts": module}), \
+                patch.object(shorts, "ROOT", Path(tmp)):
+            model = Path(tmp) / "voice.onnx"
+            model.write_bytes(b"weights")
+            model.with_suffix(".onnx.json").write_text("{}")
+            clips = shorts.local_voice(ep, "msa", model)
+            self.assertEqual(len(clips), 7)
+            ep["scenes"][0]["say"]["msa"] = "كلمة جديدة"
+            shorts.local_voice(ep, "msa", model)
+            self.assertEqual(synth.call_count, 8)
+
     def test_javascript_syntax(self):
         for folder in ("engine", "tools"):
             for file in (ROOT / folder).glob("*.js"):

@@ -71,6 +71,47 @@ the `x-goog-api-key` header. It never goes in a URL or a log, and it is never wr
 TTS audio is cached in `cache/tts/` by model, voice, style and text. To override the episode setting,
 use `--per-scene-tts` or `--batch-tts` with `make`, `build` or `stills`.
 
+## Episode-specific animation
+
+Create an `animation.mjs` next to `episode.json`. Each named function returns an SVG fragment in the
+1080 × 1920 viewport. For example, a marker tracking a point on a flat map could use
+
+```js
+export function marker({project, props, progress}) {
+  const [x, y] = project(props.at);
+  return `<circle cx="${x}" cy="${y}" r="${12+16*progress}" fill="#ffe170"/>`;
+}
+```
+
+Add `{"type":"custom","name":"marker","props":{"at":[-79.92,9.19]},"in":0.2}` to the map's elements.
+Custom layers share the illustration layer, in array order, above geographic paths and below text.
+For a complete animated background use `"view":"custom"` with a full-screen custom element.
+[Panama](episodes/panama-locks/animation.mjs) uses both a cutaway and a transparent ship on the Suez set.
+
+- Use a single self-contained module with each `export function name(...)` declaration on its own line.
+  Treat the file and timeline as trusted code. The module runs in Chromium and is embedded in the
+  render timeline so a later thumbnail uses the same version.
+- The callback gets `progress` (0–1), `seconds` since the element appeared, element `duration`,
+  absolute `time`, `sceneId`, `width`, `height`, `props`, `project` and `ease` helpers.
+  Use the supplied clock. Workers, stills and motion blur may sample frames out of order.
+  Avoid timers, state from earlier frames, random numbers and asynchronous drawing.
+- `check` checks syntax and declarations. Use `stills` to exercise the actual rendering code.
+
+## Optional local narration
+
+Gemini is still the default. For a local voice, install Piper separately and supply a model
+and its matching `.onnx.json` alongside it. The Panama example uses the Arabic Kareem medium voice.
+
+```bash
+python3 -m pip install piper-tts==1.9.1
+python3 shorts.py make episodes/panama-locks --variant msa --piper-model /path/to/ar_JO-kareem-medium.onnx --workers 3
+```
+
+Piper synthesizes each scene locally, skips Gemini and stores recordings in `cache/piper/`.
+Changing the text, model, config or variant's `piper_length_scale` invalidates the corresponding cache.
+Lower length scales shorten the narration. A model's accent comes from its voice.
+Review the selected model's terms and pronunciation before publishing. Keep model weights outside Git.
+
 ## Timing and camera controls
 
 Automatic highlighting estimates word boundaries from speech and pauses. To use measured timings, add

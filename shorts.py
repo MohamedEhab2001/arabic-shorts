@@ -592,19 +592,61 @@ def scene_audio(ep, ep_dir, variant, placeholder, model, words_per_sec=2.5, batc
     return clips
 
 
+def local_voice(ep, variant, model_path):
+    """Render each scene separately with an optional local Piper voice."""
+    try:
+        from piper_tts import PiperVoice, SynthesisConfig
+    except ImportError as exc:
+        raise SystemExit("For --piper-model install piper-tts==1.9.1") from exc
+    cache = ROOT / "cache" / "piper"
+    cache.mkdir(parents=True, exist_ok=True)
+    digest = hashlib.sha256()
+    for source in (model_path, Path(str(model_path) + ".json")):
+        with source.open("rb") as data:
+            for block in iter(lambda: data.read(1024 * 1024), b""):
+                digest.update(block)
+    speed = ep["variants"][variant].get("piper_length_scale", 1.0)
+    config = SynthesisConfig(length_scale=speed, noise_scale=.43, noise_w_scale=.28)
+    voice = None
+    clips = []
+    for scene in ep["scenes"]:
+        text = scene["say"][variant]
+        key = json.dumps(["v1", digest.hexdigest(), speed, text])
+        path = cache / (hashlib.sha256(key.encode()).hexdigest() + ".wav")
+        if not path.exists():
+            if voice is None:
+                voice = PiperVoice.load(model_path)
+            with tempfile.TemporaryDirectory(dir=cache) as tmp:
+                recording = Path(tmp) / "audio.wav"
+                with wave.open(str(recording), "wb") as wav:
+                    voice.synthesize_wav(text, wav, config)
+                samples, _ = read_wav(recording)
+                if not np.any(samples):
+                    raise ValueError(f"Empty Piper recording for {scene['id']}")
+                recording.replace(path)
+        samples, rate = read_wav(path)
+        clips.append(trim_silence(resample(samples, rate), SR))
+    return clips
+
+
 def render_paths(ep, variant, placeholder):
     folder = ROOT / "out" / ep["id"]
     label = variant + ("_placeholder" if placeholder else "")
     return folder, folder / f"work_{label}", f"{ep['id']}_{label}"
 
 
-def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx_on=True, motion_blur=1, batch_tts=None, word_sync=True, music=True, workers=1):
+def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx_on=True, motion_blur=1, batch_tts=None, word_sync=True, music=True, workers=1, piper_model=None):
     out_dir, work, stem = render_paths(ep, variant, placeholder)
     if stills is not None:
         work = work.with_name("preview_" + work.name)
     work.mkdir(parents=True, exist_ok=True)
     batch = ep.get("tts") == "batch" if batch_tts is None else batch_tts
-    clips = scene_audio(ep, ep_dir, variant, placeholder, model, batch=batch)
+    from tools.episode_animation import source_for
+    animation = source_for(ep_dir, ep)
+    if piper_model:
+        clips = local_voice(ep, variant, piper_model)
+    else:
+        clips = scene_audio(ep, ep_dir, variant, placeholder, model, batch=batch)
     if not placeholder:
         clips = level_clips(clips)
     original_sizes = [len(c) for c in clips]
@@ -650,6 +692,8 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
         scenes.append(s); cursor = end
 
     timeline = {"duration": round(cursor, 3), "digits": ep.get("digits", "western"), "paths": ep.get("paths", {}), "cast": ep.get("cast", {}), "scenes": scenes}
+    if animation:
+        timeline["animation"] = animation
     for option in ("drift", "bloom", "showCaptions"):
         if option in ep:
             timeline[option] = ep[option]
@@ -779,7 +823,9 @@ def main():
         b = sub.add_parser(name)
         b.add_argument("episode")
         b.add_argument("--variant", nargs="+", default=["egy"] if name == "make" else None)
-        b.add_argument("--placeholder", action="store_true", help="no TTS calls; silent voice with estimated timing")
+        voice = b.add_mutually_exclusive_group()
+        voice.add_argument("--piper-model", type=Path, help="local Piper .onnx file, one recording per scene")
+        voice.add_argument("--placeholder", action="store_true", help="no TTS calls; silent voice with estimated timing")
         b.add_argument("--model", default=DEFAULT_MODEL)
         b.add_argument("--fps", type=int, default=30)
         b.add_argument("--workers", type=int, choices=range(1, 5), default=1, help="parallel render pages (default 1)")
@@ -825,7 +871,7 @@ def main():
             ap.error(f"unknown variant {v!r} for {ep['id']}")
         build_variant(ep_dir, ep, v, a.placeholder, a.model, a.fps, stills=a.at if a.cmd == "stills" else None,
                       sfx_on=not a.no_sfx, motion_blur=a.motion_blur, batch_tts=a.batch_tts,
-                      word_sync=not a.no_word_sync, music=not a.no_music, workers=a.workers)
+                      word_sync=not a.no_word_sync, music=not a.no_music, workers=a.workers, piper_model=a.piper_model)
         if a.cmd == "make":
             publish_files(ep_dir, ep, v, a.placeholder)
 

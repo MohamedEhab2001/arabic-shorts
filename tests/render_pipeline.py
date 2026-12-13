@@ -69,3 +69,27 @@ class Capture(unittest.TestCase):
                 with Image.open(out / f"still_{time}.00.png") as image:
                     self.assertEqual(image.size, (1080, 1920))
                     self.assertGreater(np.asarray(image.resize((54, 96))).std(), 15)
+
+    def test_episode_animation_seeks_and_composites(self):
+        from tools.episode_animation import source_for
+        folder, episode = shorts.load_episode(ROOT / "episodes/panama-locks")
+        shots = [episode["scenes"][3], episode["scenes"][-1]]
+        for i, scene in enumerate(shots):
+            scene.update(start=i*4, end=(i+1)*4)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            timeline = out / "timeline.json"
+            timeline.write_text(json.dumps(dict(duration=8, scenes=shots,
+                animation=source_for(folder, episode))))
+            cmd = ["node", str(ROOT / "engine/capture.js"), str(timeline), str(out/"unused.mp4"),
+                   "--stills-dir", tmp, "--stills"]
+            subprocess.run(cmd + ["0,3,6"], check=True)
+            def pixels(t):
+                with Image.open(out / f"still_{t}.00.png") as image:
+                    return np.array(image.convert("RGB").resize((108, 192)), dtype=float)
+            early, late, overlay = map(pixels, (0, 3, 6))
+            self.assertGreater(np.abs(early[55:115]-late[55:115]).mean(), 12)
+            self.assertGreater(overlay[90:114].std(), 20)
+            subprocess.run(cmd + ["6,3"], check=True)
+            # Allow subpixel antialiasing differences between Chromium processes.
+            self.assertLess(np.abs(late - pixels(3)).mean(), 0.25)
