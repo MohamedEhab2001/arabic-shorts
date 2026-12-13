@@ -100,7 +100,7 @@
     },
     carry_shoulder(t, ph, sp = 1) { // walk with a basket on the shoulder
       const w = POSES.walk(t, ph, sp * 0.8);
-      return Object.assign(w, { lean: 3, armF: [165, -60], headProp: false });
+      return Object.assign(w, { lean: 3, armF: [118, 78], headProp: false });
     },
     point(t, ph) {
       const b = Math.sin(t * 2 + ph);
@@ -134,8 +134,8 @@
       const a = Math.abs(Math.sin(t * 5 + ph));
       return { lean: 0, head: Math.sin(t * 2 + ph) * 3, armB: [28, -96 + 26 * a], armF: [28, -96 + 26 * a], legB: [4, 0], legF: [4, 0], mouth: 0.5 };
     },
-    wave(t, ph) {
-      return { lean: 0, head: 4, armB: [8, -6], armF: [150, -30 + 26 * Math.sin(t * 8 + ph)], legB: [4, 0], legF: [4, 0], mouth: 0.3 };
+    wave(t, ph) { // upper arm out to the side, forearm up, hand swinging around the vertical (elbow never bends outward)
+      return { lean: 0, head: 4, armB: [8, -6], armF: [112, 50 + 22 * Math.sin(t * 8 + ph)], legB: [4, 0], legF: [4, 0], mouth: 0.3 };
     },
     speech(t, ph) { // speaker at a podium, front view
       const g = Math.sin(t * 2.2 + ph), g2 = Math.sin(t * 3.1 + ph * 2);
