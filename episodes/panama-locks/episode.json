@@ -1,0 +1,303 @@
+{
+  "id": "panama-locks",
+  "title": "أسانسير السفن",
+  "target_seconds": 36,
+  "digits": "western",
+  "tts": "batch",
+  "series": {
+    "number": 9,
+    "next": "ليه البحر الأحمر اسمه أحمر؟",
+    "next_in": 0.72
+  },
+  "editorial": {
+    "hook": "number",
+    "arc": "comparison",
+    "angle": {
+      "type": "egypt",
+      "scene": "suez",
+      "note": "Contrast Panama's elevation change with Egypt's sea-level canal."
+    }
+  },
+  "youtube": {
+    "title": "إزاي سفينة بتطلع 26 مترًا فوق البحر؟ 🚢 #shorts",
+    "description": "رحلة في قناة بنما من جوه الهويس، وإيه اللي بيخلّيها مختلفة عن قناة السويس؟ الرسوم توضيحية والمقاسات تقريبية.",
+    "tags": [
+      "بنما",
+      "قناة السويس",
+      "جغرافيا",
+      "shorts"
+    ],
+    "thumbnail_at": 0.55
+  },
+  "sources": [
+    {
+      "claim": "Gatun Lake is about 26 metres above sea level. Gravity supplies the locks.",
+      "url": "https://pancanal.com/en/history-of-the-panama-canal/"
+    },
+    {
+      "claim": "A series of locks raises and then lowers the ships.",
+      "url": "https://pancanal.com/en/design-of-the-locks/"
+    },
+    {
+      "claim": "Suez is a sea-level canal with no locks.",
+      "url": "https://www.suezcanal.gov.eg/English/About/WhySuezCanal/Pages/ImportanceAndAdvantages.aspx"
+    },
+    {
+      "claim": "Water levels in Suez",
+      "url": "https://www.suezcanal.gov.eg/English/About/SuezCanal/Pages/CanalNature.aspx"
+    }
+  ],
+  "variants": {
+    "egy": {
+      "label": "Egyptian Arabic",
+      "voice": "Orus",
+      "style": "Read the following Arabic text aloud in a natural Egyptian (Cairene) colloquial accent, like an energetic, warm YouTube Shorts storyteller. Keep a brisk pace and a confident, engaging tone. Do not add or skip any words:"
+    },
+    "msa": {
+      "label": "Modern Standard Arabic",
+      "piper_length_scale": 0.82,
+      "voice": "Orus",
+      "style": "Read in lively clear Modern Standard Arabic, with a brisk documentary tone."
+    }
+  },
+  "scenes": [
+    {
+      "id": "lift",
+      "view": "custom",
+      "say": {
+        "egy": "إزاي سفينة بالحجم ده تطلع فوق البحر ستة وعشرين متر؟",
+        "msa": "كيف تصعد سفينة بهذا الحجم ستة وعشرين مترا فوق سطح البحر؟"
+      },
+      "caption": {
+        "egy": "إزاي سفينة بالحجم ده تطلع فوق البحر 26 متر؟",
+        "msa": "كيف تصعد سفينة بهذا الحجم 26 مترًا فوق سطح البحر؟"
+      },
+      "elements": [
+        {
+          "type": "custom",
+          "name": "lock",
+          "props": {
+            "mode": "hook"
+          }
+        },
+        {
+          "type": "headline",
+          "text": "26 مترًا فوق البحر؟",
+          "sub": "مصعد السفن في قناة بنما"
+        }
+      ]
+    },
+    {
+      "id": "lake",
+      "view": "map",
+      "say": {
+        "egy": "في نص قناة بنما فيه بحيرة اسمها جاتون، أعلى من البحر بحوالي ستة وعشرين متر.",
+        "msa": "بحيرة غاتون في قناة بنما تقع على هذا الارتفاع."
+      },
+      "caption": {
+        "egy": "في نص قناة بنما فيه بحيرة اسمها جاتون، أعلى من البحر بحوالي 26 متر.",
+        "msa": "بحيرة غاتون في قناة بنما تقع على هذا الارتفاع."
+      },
+      "elements": [
+        {
+          "type": "highlight",
+          "iso": [
+            "PAN"
+          ],
+          "color": "#f6cb79"
+        },
+        {
+          "type": "custom",
+          "name": "lakeMap",
+          "in": 0.085
+        }
+      ],
+      "transition": 0,
+      "camera": [
+        {
+          "t": 0,
+          "center": [
+            -79.81,
+            9.16
+          ],
+          "width": 6
+        },
+        {
+          "t": 0.13,
+          "center": [
+            -79.81,
+            9.16
+          ],
+          "width": 1.6
+        }
+      ]
+    },
+    {
+      "id": "entry",
+      "view": "custom",
+      "say": {
+        "egy": "عشان توصل للبحيرة، السفينة بتدخل حوض اسمه هويس، والبوابة بتتقفل وراها.",
+        "msa": "تدخل السفينة حوضا يسمى الهويس، ثم تغلق البوابة خلفها."
+      },
+      "caption": {
+        "egy": "عشان توصل للبحيرة، السفينة بتدخل حوض اسمه هويس، والبوابة بتتقفل وراها.",
+        "msa": "تدخل السفينة حوضا يسمى الهويس، ثم تغلق البوابة خلفها."
+      },
+      "elements": [
+        {
+          "type": "custom",
+          "name": "lock",
+          "props": {
+            "mode": "enter"
+          }
+        },
+        {
+          "type": "tag",
+          "text": "١  •  دخول الهويس",
+          "pos": [
+            540,
+            303
+          ],
+          "color": "#ffe18a"
+        }
+      ]
+    },
+    {
+      "id": "fill",
+      "view": "custom",
+      "say": {
+        "egy": "الميّه بتنزل بالجاذبية من مستوى أعلى، فالحوض يتملي والسفينة تعلى معاه.",
+        "msa": "تتدفق المياه من الأعلى بفعل الجاذبية، فترتفع السفينة معها."
+      },
+      "caption": {
+        "egy": "الميّه بتنزل بالجاذبية من مستوى أعلى، فالحوض يتملي والسفينة تعلى معاه.",
+        "msa": "تتدفق المياه من الأعلى بفعل الجاذبية، فترتفع السفينة معها."
+      },
+      "elements": [
+        {
+          "type": "custom",
+          "name": "lock",
+          "props": {
+            "mode": "fill"
+          }
+        },
+        {
+          "type": "tag",
+          "text": "٢  •  ارتفاع المياه",
+          "pos": [
+            540,
+            303
+          ],
+          "color": "#ffe18a"
+        }
+      ]
+    },
+    {
+      "id": "pass",
+      "view": "custom",
+      "say": {
+        "egy": "أول ما المنسوب يتساوى، البوابة اللي قدامها بتفتح، وتكمّل للهويس اللي بعده.",
+        "msa": "وعندما يتساوى مستوى المياه، تفتح البوابة وتعبر السفينة."
+      },
+      "caption": {
+        "egy": "أول ما المنسوب يتساوى، البوابة اللي قدامها بتفتح، وتكمّل للهويس اللي بعده.",
+        "msa": "وعندما يتساوى مستوى المياه، تفتح البوابة وتعبر السفينة."
+      },
+      "elements": [
+        {
+          "type": "custom",
+          "name": "lock",
+          "props": {
+            "mode": "exit"
+          }
+        },
+        {
+          "type": "tag",
+          "text": "٣  •  فتح البوابة",
+          "pos": [
+            540,
+            303
+          ],
+          "color": "#ffe18a"
+        }
+      ]
+    },
+    {
+      "id": "down",
+      "view": "custom",
+      "say": {
+        "egy": "وبعد البحيرة، نفس الفكرة بالعكس، تنزل درجة درجة لحد المحيط التاني.",
+        "msa": "بعد البحيرة، تنزل السفينة تدريجيا حتى تصل للمحيط الآخر."
+      },
+      "caption": {
+        "egy": "وبعد البحيرة، نفس الفكرة بالعكس، تنزل درجة درجة لحد المحيط التاني.",
+        "msa": "بعد البحيرة، تنزل السفينة تدريجيا حتى تصل للمحيط الآخر."
+      },
+      "elements": [
+        {
+          "type": "custom",
+          "name": "lock",
+          "props": {
+            "mode": "down"
+          }
+        },
+        {
+          "type": "tag",
+          "text": "النزول للمحيط",
+          "pos": [
+            540,
+            303
+          ],
+          "color": "#ffe18a"
+        }
+      ]
+    },
+    {
+      "id": "suez",
+      "view": "scene",
+      "say": {
+        "egy": "طب وقناة السويس عندنا في مصر؟ دي على مستوى البحر، فمش محتاجة أهوسة أصلاً.",
+        "msa": "أما قناة السويس في مصر، فهي على مستوى البحر، ولا تحتاج إلى أهوسة."
+      },
+      "caption": {
+        "egy": "طب وقناة السويس عندنا في مصر؟ دي على مستوى البحر، فمش محتاجة أهوسة أصلاً.",
+        "msa": "أما قناة السويس في مصر، فهي على مستوى البحر، ولا تحتاج إلى أهوسة."
+      },
+      "elements": [
+        {
+          "type": "illus",
+          "name": "stage",
+          "set": "canal_dusk",
+          "set_opts": {
+            "horizon": 940,
+            "waterEnd": 2200
+          },
+          "camera": [
+            {
+              "p": 0,
+              "z": 1
+            },
+            {
+              "p": 1,
+              "z": 1.15
+            }
+          ]
+        },
+        {
+          "type": "custom",
+          "name": "sailing",
+          "props": {}
+        },
+        {
+          "type": "tag",
+          "text": "قناة السويس  •  مصر",
+          "pos": [
+            540,
+            303
+          ],
+          "color": "#ffe18a"
+        }
+      ]
+    }
+  ]
+}

@@ -17,9 +17,9 @@ import json, shutil, subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VIEWS = {"globe": "3D globe", "map": "flat map", "scene": "drawn scene", "photo": "real photo"}
+VIEWS = {"custom": "episode animation", "globe": "3D globe", "map": "flat map", "scene": "drawn scene", "photo": "real photo"}
 GLOBE_MOVES = ("fly_to", "hop", "orbit", "camera")
-KNOWN_TYPES = {"headline", "badge", "next", "highlight", "route", "arrow", "pin", "label", "year", "tag", "stat", "counter", "title", "follow", "flags", "pie", "illus", "photo"}
+KNOWN_TYPES = {"custom", "headline", "badge", "next", "highlight", "route", "arrow", "pin", "label", "year", "tag", "stat", "counter", "title", "follow", "flags", "pie", "illus", "photo"}
 FLAG_SRC = ROOT / "node_modules" / "flag-icons" / "flags" / "4x3"
 
 
@@ -77,6 +77,8 @@ def check(ep_dir, ep, fix=False, strict=True, originality=True):
             (problems if strict else notes).append(f"scene {sid}: say what kind of shot it is: \"view\": \"globe\" (3D), \"map\" or \"scene\" (drawn)")
         elif view == "globe" and not any(m in sc for m in GLOBE_MOVES):
             problems.append(f"scene {sid}: a globe scene needs a camera move: one of {', '.join(GLOBE_MOVES)}")
+        elif view == "custom" and not any(e.get("type") == "custom" for e in sc["elements"]):
+            problems.append(f"scene {sid}: custom view needs a custom element")
         elif view == "scene" and not any(e.get("type") == "illus" for e in sc.get("elements", [])):
             problems.append(f"scene {sid}: a drawn scene needs an \"illus\" element")
         elif view == "photo" and not any(e.get("type") == "photo" for e in sc.get("elements", [])):
@@ -166,6 +168,13 @@ def check(ep_dir, ep, fix=False, strict=True, originality=True):
                 notes.append(f"terrain {t['name']!r} will be built on the first render (downloads free elevation tiles)")
         if not ep.get("terrain"):
             notes.append("no regional terrain listed: close globe shots will use the whole-Earth texture only")
+
+    from episode_animation import source_for
+    if not problems:
+        try:
+            source_for(ep_dir, ep)
+        except ValueError as error:
+            problems.append(str(error))
 
     # facts and publishing
     if strict:

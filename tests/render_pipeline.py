@@ -32,7 +32,7 @@ class Capture(unittest.TestCase):
             out = Path(tmp)
             work = out / "work_egy"
             with patch.object(shorts, "render_paths", return_value=(out, work, "test_egy")):
-                shorts.build_variant(".", e, "egy", False, "mock", 3, workers=2)
+                shorts.build_variant(".", e, "egy", False, "mock", 3, workers=2, provider="gemini")
                 shorts.publish_files(".", e, "egy")
             meta = json.loads((out / "test_egy.youtube.json").read_text())
             self.assertIn("مصر", (out / meta["subtitles"]).read_text())
@@ -42,6 +42,8 @@ class Capture(unittest.TestCase):
             streams = json.loads(subprocess.check_output(["ffprobe", "-v", "error", "-show_streams",
                                                           "-of", "json", str(video)]))["streams"]
             self.assertEqual([s["codec_name"] for s in streams], ["h264", "aac"])
+            self.assertEqual(streams[1]["channels"], 2)
+            self.assertEqual(streams[1]["disposition"]["default"], 1)
             timeline = work / "timeline.json"
             self.assertIn("data-a", timeline.read_text())
             single = out / "serial.mp4"
@@ -69,3 +71,27 @@ class Capture(unittest.TestCase):
                 with Image.open(out / f"still_{time}.00.png") as image:
                     self.assertEqual(image.size, (1080, 1920))
                     self.assertGreater(np.asarray(image.resize((54, 96))).std(), 15)
+
+    def test_episode_animation_seeks_and_composites(self):
+        from tools.episode_animation import source_for
+        folder, episode = shorts.load_episode(ROOT / "episodes/panama-locks")
+        shots = [episode["scenes"][3], episode["scenes"][-1]]
+        for i, scene in enumerate(shots):
+            scene.update(start=i*4, end=(i+1)*4)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            timeline = out / "timeline.json"
+            timeline.write_text(json.dumps(dict(duration=8, scenes=shots,
+                animation=source_for(folder, episode))))
+            cmd = ["node", str(ROOT / "engine/capture.js"), str(timeline), str(out/"unused.mp4"),
+                   "--stills-dir", tmp, "--stills"]
+            subprocess.run(cmd + ["0,3,6"], check=True)
+            def pixels(t):
+                with Image.open(out / f"still_{t}.00.png") as image:
+                    return np.array(image.convert("RGB").resize((108, 192)), dtype=float)
+            early, late, overlay = map(pixels, (0, 3, 6))
+            self.assertGreater(np.abs(early[55:115]-late[55:115]).mean(), 12)
+            self.assertGreater(overlay[90:114].std(), 20)
+            subprocess.run(cmd + ["6,3"], check=True)
+            # Allow subpixel antialiasing differences between Chromium processes.
+            self.assertLess(np.abs(late - pixels(3)).mean(), 0.25)

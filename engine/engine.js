@@ -414,6 +414,7 @@
         case "arrow": drawArrow(el, tm, proj); break;
         case "pin": drawPin(el, tm, proj); break;
         case "label": drawLabel(el, tm, proj); break;
+        case "custom":
         case "illus": illusLayers.push({ el, tm }); break;
         case "counter": {
           const span = Math.max(0.3, (el.dur || 0) * dur || 1.3);
@@ -479,7 +480,8 @@
         }
       }
     }
-    const opaqueIllus = illusLayers.some(({ tm }) => tm.a >= 0.999);
+    const opaqueIllus = illusLayers.some(({ el, tm }) =>
+      tm.a >= 0.999 && (el.type === "illus" || sc.view === "custom"));
     if (globe) {
       // globe scene: globe on top of the map; it fades in over a map scene before it and out over a map scene after it
       const prev = TL.scenes[si - 1];
@@ -493,12 +495,19 @@
     // illustrations sit above map + overlay, below UI
     let illusAlpha = 0;
     for (const { el, tm } of illusLayers) {
-      const fn = window.ILLUS[el.name];
+      const custom = el.type === "custom";
+      const fn = custom ? animations[el.name] : window.ILLUS[el.name];
       if (!fn) continue;
       const span = ((el.out == null ? 1 : el.out) - (el.in || 0)) * dur;
       const g = document.createElementNS(SVGNS, "g");
       g.setAttribute("opacity", tm.a);
-      g.innerHTML = fn(clamp(tm.k / span), tm.k, el);
+      const progress = clamp(tm.k / span);
+      const svg = custom ? fn({
+        progress, seconds: tm.k, duration: span, time: t, sceneId: sc.id,
+        width: W, height: H, props: el.props || {}, ease: window.EASE, project: proj
+      }) : fn(progress, tm.k, el);
+      if (custom && typeof svg !== "string") throw new Error(sc.id + ": " + el.name + " must return SVG text");
+      g.innerHTML = svg;
       illusSvg.appendChild(g);
       illusAlpha = Math.max(illusAlpha, tm.a);
     }
@@ -526,7 +535,19 @@
     } else capN.style.display = "none";
   };
 
+  // Trusted, single-file ES module. Keep it separate from the shared illustration registry.
+  let animations;
   window.loadTimeline = async function (tl) {
+    animations = Object.create(null);
+    if (tl.animation) {
+      const url = URL.createObjectURL(new Blob([tl.animation], { type: "text/javascript" }));
+      try { animations = await import(url); }
+      finally { URL.revokeObjectURL(url); }
+    }
+    for (const scene of tl.scenes) for (const el of scene.elements) {
+      if (el.type === "custom" && typeof animations[el.name] !== "function")
+        throw new Error(scene.id + ": missing custom animation " + el.name);
+    }
     ui.replaceChildren();
     mapCache.key = null;
     TL = tl;
