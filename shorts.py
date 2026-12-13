@@ -762,11 +762,11 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
               "[1:a][m]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[a]")
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-i", str(mix_path), "-i", str(music_path), "-i", str(voice_path),
                         "-filter_complex", fc, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
-                        "-shortest", "-movflags", "+faststart", str(final)], check=True)
+                        "-ac", "2", "-profile:a", "aac_low", "-disposition:a:0", "default", "-shortest", "-movflags", "+faststart", str(final)], check=True)
     else:
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-i", str(mix_path),
                         "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
-                        "-shortest", "-movflags", "+faststart", str(final)], check=True)
+                        "-ac", "2", "-profile:a", "aac_low", "-disposition:a:0", "default", "-shortest", "-movflags", "+faststart", str(final)], check=True)
     with open(final.with_suffix(".srt"), "w") as f:
         for i, (a, b, c) in enumerate(srt, 1):
             f.write(f"{i}\n{srt_time(a)} --> {srt_time(b)}\n{c}\n\n")

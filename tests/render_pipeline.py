@@ -42,6 +42,8 @@ class Capture(unittest.TestCase):
             streams = json.loads(subprocess.check_output(["ffprobe", "-v", "error", "-show_streams",
                                                           "-of", "json", str(video)]))["streams"]
             self.assertEqual([s["codec_name"] for s in streams], ["h264", "aac"])
+            self.assertEqual(streams[1]["channels"], 2)
+            self.assertEqual(streams[1]["disposition"]["default"], 1)
             timeline = work / "timeline.json"
             self.assertIn("data-a", timeline.read_text())
             single = out / "serial.mp4"

@@ -57,7 +57,7 @@ class Episodes(unittest.TestCase):
                     shorts.build_variant(tmp, ep, "egy", False, "mock", 30)
                 voice.assert_not_called()
             path = Path(tmp) / "animation.mjs"
-            path.write_text("export function lock() {}")
+            path.write_text("export function lock() {}\nexport function lakeMap() {}")
             with self.assertRaisesRegex(ValueError, "sailing"):
                 source_for(tmp, ep)
             path.write_text("export function lock() {")
