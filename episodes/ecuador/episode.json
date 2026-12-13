@@ -1,6 +1,7 @@
 {
   "id": "ecuador",
   "title": "ليه الإكوادور اتسمّت على اسم خط؟",
+  "cover": {"lines": ["الإكوادور", "على اسم خط؟"]},
   "target_seconds": 35,
   "digits": "western",
   "tts": "batch",

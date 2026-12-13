@@ -21,6 +21,16 @@ def frames(video):
 
 
 class Capture(unittest.TestCase):
+    def test_episode_covers(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("ecuador", "cairo-name"):
+                folder, ep = shorts.load_episode(ROOT / "episodes" / name)
+                poster = shorts.covers.render(folder, ep, Path(tmp), name)
+                with Image.open(poster) as image:
+                    self.assertEqual(image.format, "JPEG")
+                    self.assertEqual(image.size, (1080, 1920))
+                    image.verify()
+
     def test_audio_mix_and_ordered_parallel_frames(self):
         e = shorts.load_episode(ROOT / "episodes/misr")[1]
         e.update(id="test", scenes=e["scenes"][:1], drift=0)

@@ -1,6 +1,7 @@
 {
   "id": "cairo-name",
   "title": "ليه القاهرة اسمها القاهرة؟",
+  "cover": {"lines": ["القاهرة", "والمريخ؟"]},
   "target_seconds": 38,
   "digits": "western",
   "tts": "batch",
