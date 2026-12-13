@@ -13,7 +13,7 @@ import numpy as np
 
 
 SPEED = 1.20
-VOICE = "Adeeb - Neutral and Natural"
+VOICE = "Hammam - Calm and Expressive"
 API = "https://api.elevenlabs.io"
 
 
@@ -38,7 +38,7 @@ def split_track(path, starts, count, sr):
 def request(route, payload=None):
     key = os.getenv("ELEVENLABS_API_KEY", "").strip()
     if not key:
-        raise SystemExit("Set ELEVENLABS_API_KEY for Adeeb, use --narration with a finished track, or choose --provider gemini.")
+        raise SystemExit("Set ELEVENLABS_API_KEY for Hammam, use --narration with a finished track, or choose --provider gemini.")
     data = json.dumps(payload).encode() if payload else None
     req = urllib.request.Request(API + route, data=data,
                                  headers={"xi-api-key": key, "Content-Type": "application/json"})
@@ -50,15 +50,15 @@ def request(route, payload=None):
 
 
 def voice_id():
-    explicit = os.getenv("ELEVENLABS_ADEEB_VOICE_ID", "").strip()
+    explicit = os.getenv("ELEVENLABS_HAMMAM_VOICE_ID", "").strip()
     if explicit:
         if not re.fullmatch(r"[A-Za-z0-9_-]+", explicit):
             raise ValueError("Expected an ElevenLabs voice ID")
         return explicit
-    voices = json.loads(request("/v2/voices?search=Adeeb"))["voices"]
+    voices = json.loads(request("/v2/voices?search=Hammam"))["voices"]
     matches = [v["voice_id"] for v in voices if v["name"].casefold() == VOICE.casefold()]
     if len(matches) != 1:
-        raise SystemExit("Add Adeeb - Neutral and Natural to your voices or set ELEVENLABS_ADEEB_VOICE_ID.")
+        raise SystemExit("Add Hammam - Calm and Expressive to your voices or set ELEVENLABS_HAMMAM_VOICE_ID.")
     return matches[0]
 
 
@@ -68,7 +68,7 @@ def generate(texts, cache, sr):
     cache.mkdir(parents=True, exist_ok=True)
     clips = []
     for text in texts:
-        payload = {"text": text, "model_id": os.getenv("ELEVENLABS_MODEL", "eleven_multilingual_v2")}
+        payload = {"text": text, "model_id": os.getenv("ELEVENLABS_MODEL", "eleven_v3")}
         digest = hashlib.sha256(json.dumps([voice, payload], sort_keys=True).encode()).hexdigest()
         path = cache / (digest + ".mp3")
         if not path.exists():

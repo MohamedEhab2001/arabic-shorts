@@ -35,10 +35,10 @@ verification. Only fully checked cuts are cached. Earlier cut caches are ignored
 
 ## Egyptian voice
 
-Egyptian Arabic defaults to ElevenLabs **Adeeb - Neutral and Natural**. Set
-`ELEVENLABS_API_KEY` and add the voice to your account or set `ELEVENLABS_ADEEB_VOICE_ID`.
+Egyptian Arabic defaults to ElevenLabs **Hammam - Calm and Expressive**. Set
+`ELEVENLABS_API_KEY` and add the voice to your account or set `ELEVENLABS_HAMMAM_VOICE_ID`.
 Each new scene uses API credits. The engine caches original audio under `cache/elevenlabs/`
-by text, voice and model (`ELEVENLABS_MODEL` defaults to `eleven_multilingual_v2`).
+by text, voice and model (`ELEVENLABS_MODEL` defaults to `eleven_v3`).
 FFmpeg applies 1.20× once, without further adjustment to fit the target duration.
 MSA defaults to Gemini. Use `--provider gemini` for Egyptian Gemini narration.
 Explicit Gemini model or batching flags also select Gemini.
@@ -47,6 +47,9 @@ To reuse an approved recording, supply the final audio and one start time per sc
 in seconds. This skips synthesis, trimming, speed changes and extra pauses.
 
 ```bash
+# Saved timing matches this exact recording by SHA-256.
+python3 shorts.py make episodes/red-sea --variant egy --narration RedSea-v3-Hammam.mp3
+# Other recordings need explicit scene starts.
 python3 shorts.py make episodes/panama-locks --variant egy \
   --narration Panama-Adeeb-1.20x.mp3 --scene-starts 0 3.344 8.935 14.067 18.930 23.540 28.550
 ```
@@ -147,7 +150,7 @@ For an illustrated Egyptian court use `"set": "nile_court"` with an optional
 
 1. `episodes/<id>/episode.json`: the scenes. Each scene has the narration (`say`) for each variant,
    on-screen captions (`caption`, with numbers written as digits), a `camera` path and timed `elements`.
-2. Adeeb uses the fixed tempo above. Gemini TTS voices each scene or cuts batch narration into scenes. Silence is trimmed,
+2. Hammam uses the fixed tempo above. Gemini TTS voices each scene or cuts batch narration into scenes. Silence is trimmed,
    speech levels are matched within a 4 dB gain limit per scene, and if
    the total runs past `target_seconds`, the voice is sped up (at most ×1.18) to fit.
 3. Scene lengths follow the audio. Element times are *fractions of their scene* (`in`, `out`, `draw`),
