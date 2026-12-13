@@ -17,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-from tools import elevenlabs
+from tools import covers, elevenlabs, publisher
 
 ROOT = Path(__file__).resolve().parent
 SR = 48000
@@ -835,6 +835,9 @@ def publish_files(ep_dir, ep, variant, placeholder=False):
         next(Path(thumb_dir).glob("*.png")).replace(thumb)
     meta = {"title": yt.get("title", ep.get("title", "")), "description": description(ep), "tags": yt.get("tags", []),
             "thumbnail": thumb.name, "video": f"{stem}.mp4", "subtitles": f"{stem}.srt"}
+    poster = covers.render(ep_dir, ep, out_dir, stem)
+    if poster:
+        meta["cover"] = poster.name
     (out_dir / f"{stem}.youtube.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
     print(f"  wrote {thumb.name} and {stem}.youtube.json (review before upload)")
 
@@ -881,6 +884,10 @@ def main():
     pb.add_argument("episode")
     pb.add_argument("--variant", nargs="+", default=["egy"])
     pb.add_argument("--placeholder", action="store_true")
+    cover = sub.add_parser("cover", help="render the standalone vertical cover without video or TTS")
+    cover.add_argument("episode")
+    cover.add_argument("--variant", default="egy")
+    publisher.register(sub)
     sub.add_parser("voices")
     a = ap.parse_args()
     if getattr(a, "fps", 1) < 1 or getattr(a, "motion_blur", 1) < 1:
@@ -888,6 +895,20 @@ def main():
     if a.cmd == "voices":
         return list_tts_models()
     ep_dir, ep = load_episode(a.episode)
+    if a.cmd == "cover":
+        if a.variant not in ep["variants"] or "cover" not in ep:
+            ap.error("Select an existing variant and configure cover.lines")
+        folder, _, stem = render_paths(ep, a.variant, False)
+        try:
+            print(covers.render(ep_dir, ep, folder, stem))
+        except ValueError as exc:
+            ap.error(str(exc))
+        return
+    if a.cmd == "distribute":
+        try:
+            return publisher.run(a, ep, render_paths(ep, a.variant, False), description(ep), ROOT)
+        except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+            ap.error(str(exc))
     if a.cmd == "publish":
         for v in a.variant:
             publish_files(ep_dir, ep, v, a.placeholder)

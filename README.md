@@ -228,3 +228,10 @@ When identification depends on a real landmark, prefer a verified photograph. Wh
 depth or changing perspective explains the story, use a 3D globe or an appropriately
 licensed model rendered for the shot. Record source, license and required credits for
 each external asset, and review the framing at mobile size.
+
+## Social Publisher
+
+Run `python3 shorts.py distribute episodes/ecuador` after rendering to check the MP4 and prepare
+Facebook, Instagram and TikTok copy under `out/ecuador/`. This command alone never uploads.
+See [the publishing guide](docs/PUBLISHER.md) for alternate cuts, account configuration,
+review hashes, submitting to one platform and recording browser posts.
