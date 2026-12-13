@@ -32,7 +32,7 @@ class Capture(unittest.TestCase):
             out = Path(tmp)
             work = out / "work_egy"
             with patch.object(shorts, "render_paths", return_value=(out, work, "test_egy")):
-                shorts.build_variant(".", e, "egy", False, "mock", 3, workers=2)
+                shorts.build_variant(".", e, "egy", False, "mock", 3, workers=2, provider="gemini")
                 shorts.publish_files(".", e, "egy")
             meta = json.loads((out / "test_egy.youtube.json").read_text())
             self.assertIn("مصر", (out / meta["subtitles"]).read_text())

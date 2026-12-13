@@ -1,7 +1,7 @@
 # Arabic animated-maps Shorts pipeline
 
 Vertical 1080×1920, 30 fps, ~54 s YouTube Shorts about geography and history. Animated maps,
-flags, icons and illustrated history scenes, voiced by Gemini TTS in Egyptian Arabic or MSA.
+flags, icons and illustrated history scenes, with Egyptian Arabic or MSA narration.
 Soundtrack: the voice, a quiet music bed generated in code that ducks under the voice, a whoosh on scene changes,
 a pop when a card appears and ticks while a counter runs. `--no-music` drops the music, `--no-sfx` the effects.
 Captions light up word by word with the voice (`--no-word-sync` for plain lines).
@@ -28,10 +28,28 @@ python3 shorts.py make episodes/<id>            # check, voice, render, subtitle
 
 `make` writes to `out/<id>/`: `<id>_egy.mp4`, `.srt`, `.description.txt` (sources and credits), `.youtube.json`
 (title, description, tags) and `.thumbnail.png`. Use `episodes/gibraltar` as a starting point for a new episode.
-By default, `make` voices a script in one request and checks the cuts by transcribing each clip
+With Gemini, `make` voices a script in one request and checks the cuts by transcribing each clip
 with `GEMINI_CHECK_MODEL` (default `gemini-3.5-flash-lite`). A failed match can require more TTS calls.
 If transcription is unavailable, the run prints a warning and uses pause estimates. The next run retries
 verification. Only fully checked cuts are cached. Earlier cut caches are ignored, while cached audio remains usable.
+
+## Egyptian voice
+
+Egyptian Arabic defaults to ElevenLabs **Adeeb - Neutral and Natural**. Set
+`ELEVENLABS_API_KEY` and add the voice to your account or set `ELEVENLABS_ADEEB_VOICE_ID`.
+Each new scene uses API credits. The engine caches original audio under `cache/elevenlabs/`
+by text, voice and model (`ELEVENLABS_MODEL` defaults to `eleven_multilingual_v2`).
+FFmpeg applies 1.20× once, without further adjustment to fit the target duration.
+MSA defaults to Gemini. Use `--provider gemini` for Egyptian Gemini narration.
+Explicit Gemini model or batching flags also select Gemini.
+
+To reuse an approved recording, supply the final audio and one start time per scene
+in seconds. This skips synthesis, trimming, speed changes and extra pauses.
+
+```bash
+python3 shorts.py make episodes/panama-locks --variant egy \
+  --narration Panama-Adeeb-1.20x.mp3 --scene-starts 0 3.344 8.935 14.067 18.930 23.540 28.550
+```
 
 ## Run
 
@@ -65,7 +83,7 @@ The editable `episodes/misr` is reconstructed from the archived `media/misr-name
 and metadata at `8b4f51e`. It has new scene geometry, timing and some revised wording.
 Existing media branches keep their original exports.
 
-The key comes from `GEMINI_API_KEY` (the misspelled `GEMENEI_API_KEY` also works). It is sent only in
+The Gemini key comes from `GEMINI_API_KEY` (the misspelled `GEMENEI_API_KEY` also works). It is sent only in
 the `x-goog-api-key` header. It never goes in a URL or a log, and it is never written to disk. Set
 `GEMINI_TTS_MODEL` or pass `--model` to change the model (default `gemini-2.5-flash-preview-tts`).
 TTS audio is cached in `cache/tts/` by model, voice, style and text. To override the episode setting,
@@ -99,7 +117,7 @@ For a complete animated background use `"view":"custom"` with a full-screen cust
 
 ## Optional local narration
 
-Gemini is still the default. For a local voice, install Piper separately and supply a model
+For a local voice, install Piper separately and supply a model
 and its matching `.onnx.json` alongside it. The Panama example uses the Arabic Kareem medium voice.
 
 ```bash
@@ -129,7 +147,7 @@ For an illustrated Egyptian court use `"set": "nile_court"` with an optional
 
 1. `episodes/<id>/episode.json`: the scenes. Each scene has the narration (`say`) for each variant,
    on-screen captions (`caption`, with numbers written as digits), a `camera` path and timed `elements`.
-2. Gemini TTS voices each scene or cuts batch narration into scenes. Silence is trimmed,
+2. Adeeb uses the fixed tempo above. Gemini TTS voices each scene or cuts batch narration into scenes. Silence is trimmed,
    speech levels are matched within a 4 dB gain limit per scene, and if
    the total runs past `target_seconds`, the voice is sped up (at most ×1.18) to fit.
 3. Scene lengths follow the audio. Element times are *fractions of their scene* (`in`, `out`, `draw`),

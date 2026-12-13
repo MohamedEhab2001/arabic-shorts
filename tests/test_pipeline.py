@@ -157,7 +157,7 @@ class Sound(unittest.TestCase):
                                         ("stills", ["--per-scene-tts"], False)]:
             with self.subTest(command=command, options=options), tempfile.TemporaryDirectory() as tmp, \
                     patch.object(shorts, "ROOT", Path(tmp)), patch.object(shorts, "check_cmd", return_value=True), \
-                    patch.object(sys, "argv", ["shorts.py", command, str(ROOT/"episodes/gibraltar"), *options]), \
+                    patch.object(sys, "argv", ["shorts.py", command, str(ROOT/"episodes/gibraltar"), "--provider", "gemini", *options]), \
                     patch.object(shorts, "scene_audio", side_effect=StopAtVoice) as audio:
                 with self.assertRaises(StopAtVoice):
                     shorts.main()

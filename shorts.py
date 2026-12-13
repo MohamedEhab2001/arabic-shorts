@@ -17,6 +17,8 @@ from pathlib import Path
 
 import numpy as np
 
+from tools import adeeb
+
 ROOT = Path(__file__).resolve().parent
 SR = 48000
 API = "https://generativelanguage.googleapis.com/v1beta"
@@ -635,7 +637,8 @@ def render_paths(ep, variant, placeholder):
     return folder, folder / f"work_{label}", f"{ep['id']}_{label}"
 
 
-def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx_on=True, motion_blur=1, batch_tts=None, word_sync=True, music=True, workers=1, piper_model=None):
+def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx_on=True, motion_blur=1, batch_tts=None, word_sync=True, music=True, workers=1, piper_model=None,
+                  provider=None, narration=None, scene_starts=None):
     out_dir, work, stem = render_paths(ep, variant, placeholder)
     if stills is not None:
         work = work.with_name("preview_" + work.name)
@@ -643,11 +646,18 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
     batch = ep.get("tts") == "batch" if batch_tts is None else batch_tts
     from tools.episode_animation import source_for
     animation = source_for(ep_dir, ep)
-    if piper_model:
+    use_adeeb = not (placeholder or piper_model or narration) and (
+        provider == "elevenlabs" or (provider is None and variant == "egy"))
+    if narration:
+        clips = adeeb.split_track(narration, scene_starts, len(ep["scenes"]), SR)
+    elif use_adeeb:
+        texts = [s["say"][variant] for s in ep["scenes"]]
+        clips = [trim_silence(c, SR) for c in adeeb.generate(texts, ROOT / "cache/elevenlabs", SR)]
+    elif piper_model:
         clips = local_voice(ep, variant, piper_model)
     else:
         clips = scene_audio(ep, ep_dir, variant, placeholder, model, batch=batch)
-    if not placeholder:
+    if not placeholder and not narration:
         clips = level_clips(clips)
     original_sizes = [len(c) for c in clips]
 
@@ -655,7 +665,9 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
     padding = LEAD + (GAP + .08) * (len(clips) - 1) + TAIL
     raw = sum(original_sizes) / SR + padding
     target = ep.get("target_seconds", 54)
-    if raw > target + 1.5 and not placeholder:
+    if use_adeeb:
+        clips = [atempo(c, adeeb.SPEED, work / f"tempo{i}") for i, c in enumerate(clips)]
+    elif raw > target + 1.5 and not placeholder and not narration:
         factor = min(1.18, (raw - padding) / max(.01, target - padding))
         print(f"  speeding voice x{factor:.3f} to approach {target}s (was {raw:.1f}s)")
         clips = [atempo(c, factor, work / f"tempo{i}") for i, c in enumerate(clips)]
@@ -663,8 +675,9 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
     scenes, voice_offsets, srt, cursor = [], [], [], 0.0
     for i, (sc, clip) in enumerate(zip(ep["scenes"], clips)):
         d = len(clip) / SR
-        v0 = cursor + (LEAD if i == 0 else 0.08)
-        end = v0 + d + (TAIL if i == len(clips) - 1 else GAP)
+        # A finished narration already includes pauses and its chosen tempo.
+        v0 = cursor if narration else cursor + (LEAD if i == 0 else 0.08)
+        end = v0 + d if narration else v0 + d + (TAIL if i == len(clips) - 1 else GAP)
         voice_offsets.append(v0)
         cap_text = (sc.get("caption") or {}).get(variant) or sc["say"][variant]
         chunks = chunk_caption(cap_text)
@@ -716,7 +729,8 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
     n = int(cursor * SR) + SR
     voice = np.zeros(n, np.float32)
     for off, c in zip(voice_offsets, clips):
-        s0 = int(off * SR); voice[s0:s0 + len(c)] += c
+        s0 = round(off * SR)
+        voice[s0:s0 + len(c)] += c
     lip = []
     if not placeholder:
         voice_path = work / "voice.wav"; write_wav(voice_path, voice / max(1.0, np.abs(voice).max() * 1.05))
@@ -826,7 +840,10 @@ def main():
         voice = b.add_mutually_exclusive_group()
         voice.add_argument("--piper-model", type=Path, help="local Piper .onnx file, one recording per scene")
         voice.add_argument("--placeholder", action="store_true", help="no TTS calls; silent voice with estimated timing")
-        b.add_argument("--model", default=DEFAULT_MODEL)
+        voice.add_argument("--provider", choices=("gemini", "elevenlabs"))
+        voice.add_argument("--narration", type=Path, help="finished audio at final speed")
+        b.add_argument("--scene-starts", type=float, nargs="+", help="scene starts in finished audio, in seconds")
+        b.add_argument("--model", help="explicit Gemini model")
         b.add_argument("--fps", type=int, default=30)
         b.add_argument("--workers", type=int, choices=range(1, 5), default=1, help="parallel render pages (default 1)")
         b.add_argument("--no-sfx", action="store_true", help="voice only, no whooshes, pops or counter ticks")
@@ -838,7 +855,7 @@ def main():
         mode = b.add_mutually_exclusive_group()
         mode.add_argument("--per-scene-tts", dest="batch_tts", action="store_false", help="override batch mode with one TTS request per scene")
         mode.add_argument("--batch-tts", action="store_true", help="voice the entire script and split at pauses")
-        b.set_defaults(batch_tts=True if name == "make" else None)
+        b.set_defaults(batch_tts=None)
         if name == "stills":
             b.add_argument("--at", default="1,4,8,15,22,30,38,46,52")
     c = sub.add_parser("check", help="check the shot plan, the assets, the sources and the title before rendering")
@@ -863,15 +880,26 @@ def main():
         return
     if a.cmd == "check":
         sys.exit(0 if check_cmd(ep_dir, ep, a.fix, not a.lenient, not a.no_originality) else 1)
+    if bool(a.narration) != bool(a.scene_starts):
+        ap.error("--narration and --scene-starts must be supplied together")
+    if a.narration and len(a.variant or ep["variants"]) != 1:
+        ap.error("choose one --variant for a finished narration")
+    if a.model or a.batch_tts is not None:
+        if a.provider == "elevenlabs" or a.narration or a.piper_model:
+            ap.error("--model, --batch-tts and --per-scene-tts select Gemini")
+        a.provider = "gemini"
+    if a.cmd == "make" and a.batch_tts is None:
+        a.batch_tts = True
     if a.cmd == "make":  # the one command: check (and add missing flags), voice, render, subtitles, publishing files
         if not check_cmd(ep_dir, ep, True, True, not a.no_originality):
             sys.exit("make stopped: fix the problems above (missing characters, sets, poses or props are drawn in the library, then committed)")
     for v in a.variant or list(ep["variants"]):
         if v not in ep["variants"]:
             ap.error(f"unknown variant {v!r} for {ep['id']}")
-        build_variant(ep_dir, ep, v, a.placeholder, a.model, a.fps, stills=a.at if a.cmd == "stills" else None,
+        build_variant(ep_dir, ep, v, a.placeholder, a.model or DEFAULT_MODEL, a.fps, stills=a.at if a.cmd == "stills" else None,
                       sfx_on=not a.no_sfx, motion_blur=a.motion_blur, batch_tts=a.batch_tts,
-                      word_sync=not a.no_word_sync, music=not a.no_music, workers=a.workers, piper_model=a.piper_model)
+                      word_sync=not a.no_word_sync, music=not a.no_music, workers=a.workers, piper_model=a.piper_model,
+                      provider=a.provider, narration=a.narration, scene_starts=a.scene_starts)
         if a.cmd == "make":
             publish_files(ep_dir, ep, v, a.placeholder)
 
