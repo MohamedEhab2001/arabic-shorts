@@ -17,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-from tools import elevenlabs
+from tools import elevenlabs, publisher
 
 ROOT = Path(__file__).resolve().parent
 SR = 48000
@@ -881,6 +881,7 @@ def main():
     pb.add_argument("episode")
     pb.add_argument("--variant", nargs="+", default=["egy"])
     pb.add_argument("--placeholder", action="store_true")
+    publisher.register(sub)
     sub.add_parser("voices")
     a = ap.parse_args()
     if getattr(a, "fps", 1) < 1 or getattr(a, "motion_blur", 1) < 1:
@@ -888,6 +889,11 @@ def main():
     if a.cmd == "voices":
         return list_tts_models()
     ep_dir, ep = load_episode(a.episode)
+    if a.cmd == "distribute":
+        try:
+            return publisher.run(a, ep, render_paths(ep, a.variant, False), description(ep), ROOT)
+        except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+            ap.error(str(exc))
     if a.cmd == "publish":
         for v in a.variant:
             publish_files(ep_dir, ep, v, a.placeholder)
