@@ -1,0 +1,359 @@
+{
+  "id": "ecuador",
+  "title": "ليه الإكوادور اتسمّت على اسم خط؟",
+  "target_seconds": 35,
+  "digits": "western",
+  "tts": "batch",
+  "editorial": {
+    "hook": "question",
+    "arc": "mystery_reveal",
+    "angle": {
+      "type": "viewer_question",
+      "scene": "vote",
+      "note": "Three city markers compete for a name. The equator becomes the name of the country."
+    }
+  },
+  "youtube": {
+    "title": "ليه الإكوادور اتسمّت على اسم خط؟ 🌎 #shorts",
+    "description": "ليه كيتو فضلت اسم العاصمة؟ حكاية اسم الإكوادور سنة 1830 على خريطة حديثة توضيحية. سؤال المدن في الفيديو تخيّل للاعتراض، مش اقتباس تاريخي.",
+    "tags": [
+      "الإكوادور",
+      "كيتو",
+      "أصل أسماء الدول",
+      "خط الاستواء"
+    ],
+    "thumbnail_at": 0.7
+  },
+  "sources": [
+    {
+      "claim": "Debate over the name Quito",
+      "url": "https://www.casadelacultura.gob.ec/lotaip/2/2020/Junio/T24.pdf#page=163"
+    },
+    {
+      "claim": "Name Ecuador in 1830",
+      "url": "https://educacion.gob.ec/wp-content/uploads/downloads/2014/06/TEXTO-DE-ESTUDIANTE-SOCIALES-7mo-EGB.pdf#page=15"
+    },
+    {
+      "claim": "Constitution of 1830",
+      "url": "https://recursos.educacion.gob.ec/wp-content/uploads/etnoeducacion/TEXTO-DOCENTES_6-BASICA-CC_baja.pdf#page=18"
+    }
+  ],
+  "variants": {
+    "egy": {
+      "label": "Egyptian Arabic",
+      "voice": "Orus",
+      "style": "Read the following Arabic text aloud in a natural Egyptian (Cairene) colloquial accent, like an energetic, warm YouTube Shorts storyteller. Keep a brisk pace and a confident, engaging tone. Do not add or skip any words:"
+    }
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "view": "custom",
+      "say": {
+        "egy": "تخيّل دولة اتسمّت على اسم خطّ وهمي! ليه اسمها الإكوادور؟"
+      },
+      "caption": {
+        "egy": "تخيّل دولة اتسمّت على اسم خطّ وهمي! ليه اسمها الإكوادور؟"
+      },
+      "elements": [
+        {
+          "type": "custom",
+          "name": "atlas"
+        },
+        {
+          "type": "headline",
+          "text": "دولة باسم خط وهمي؟",
+          "pos": [
+            540,
+            276
+          ]
+        }
+      ],
+      "transition": 0
+    },
+    {
+      "id": "date",
+      "view": "scene",
+      "say": {
+        "egy": "سنة ألف وتمنمية وتلاتين، كان فيه اقتراح إنّ البلد كلها تتسمّى كِيتو، على اسم العاصمة."
+      },
+      "caption": {
+        "egy": "سنة 1830، كان فيه اقتراح إنّ البلد كلها تتسمّى كِيتو، على اسم العاصمة."
+      },
+      "elements": [
+        {
+          "type": "illus",
+          "name": "stage",
+          "set": "palace_hall",
+          "camera": [
+            {
+              "p": 0,
+              "z": 1
+            },
+            {
+              "p": 1,
+              "z": 1.13
+            }
+          ]
+        },
+        {
+          "type": "custom",
+          "name": "proposal"
+        }
+      ],
+      "transition": 0
+    },
+    {
+      "id": "vote",
+      "view": "custom",
+      "say": {
+        "egy": "بس ممثّلين من مدن تانية اعترضوا. إشمعنى مدينتكم إنتوا، واسمها يبقى اسم البلد كلها؟"
+      },
+      "caption": {
+        "egy": "بس ممثّلين من مدن تانية اعترضوا. إشمعنى مدينتكم إنتوا، واسمها يبقى اسم البلد كلها؟"
+      },
+      "elements": [
+        {
+          "type": "custom",
+          "name": "atlas"
+        },
+        {
+          "type": "custom",
+          "name": "titles"
+        }
+      ],
+      "transition": 0
+    },
+    {
+      "id": "look",
+      "view": "map",
+      "say": {
+        "egy": "طب بُصّ على الخريطة. شايف الخطّ اللي بيعدّي فوق كِيتو بشويّة؟"
+      },
+      "caption": {
+        "egy": "طب بُصّ على الخريطة. شايف الخطّ اللي بيعدّي فوق كِيتو بشويّة؟"
+      },
+      "elements": [
+        {
+          "type": "highlight",
+          "iso": [
+            "ECU"
+          ],
+          "color": "#ffda64"
+        },
+        {
+          "type": "pin",
+          "at": [
+            -78.49,
+            -0.18
+          ],
+          "text": "كيتو",
+          "side": "right"
+        },
+        {
+          "type": "custom",
+          "name": "latitude"
+        }
+      ],
+      "transition": 0,
+      "camera": [
+        {
+          "t": 0,
+          "center": [
+            -78.4,
+            -1.45
+          ],
+          "width": 10
+        },
+        {
+          "t": 1,
+          "center": [
+            -78.49,
+            -0.25
+          ],
+          "width": 2.3
+        }
+      ]
+    },
+    {
+      "id": "zero",
+      "view": "custom",
+      "say": {
+        "egy": "ده خطّ الاستواء، اللي بيقسم الأرض لنُصّ شمالي ونُصّ جنوبي."
+      },
+      "caption": {
+        "egy": "ده خطّ الاستواء، اللي بيقسم الأرض لنُصّ شمالي ونُصّ جنوبي."
+      },
+      "elements": [
+        {
+          "type": "custom",
+          "name": "atlas"
+        },
+        {
+          "type": "custom",
+          "name": "titles"
+        }
+      ],
+      "transition": 0
+    },
+    {
+      "id": "spanish",
+      "view": "custom",
+      "say": {
+        "egy": "عارف بيقولوا إيه على خطّ الاستواء بالإسباني؟ إكوادور!"
+      },
+      "caption": {
+        "egy": "عارف بيقولوا إيه على خطّ الاستواء بالإسباني؟ إكوادور! Ecuador"
+      },
+      "elements": [
+        {
+          "type": "custom",
+          "name": "atlas"
+        },
+        {
+          "type": "custom",
+          "name": "titles"
+        }
+      ],
+      "transition": 0
+    },
+    {
+      "id": "capital",
+      "view": "custom",
+      "say": {
+        "egy": "وفضلِت كِيتو اسم العاصمة، والخطّ خد البلد كلّها!"
+      },
+      "caption": {
+        "egy": "وفضلِت كِيتو اسم العاصمة، والخطّ خد البلد كلّها!"
+      },
+      "elements": [
+        {
+          "type": "custom",
+          "name": "atlas"
+        },
+        {
+          "type": "custom",
+          "name": "titles"
+        }
+      ],
+      "transition": 0
+    }
+  ],
+  "series": {
+    "number": 8,
+    "next": "ليه القاهرة اسمها القاهرة؟",
+    "next_in": 0.695
+  },
+  "narration": {
+    "egy": {
+      "sha256": "e5352ee4dd414b07ea79e74427f2ebb8a961137cc5d5b830816368d543e5b8ca",
+      "scene_starts": [
+        0,
+        5.42,
+        11.55,
+        17.69,
+        22.09,
+        26.55,
+        30.82
+      ],
+      "word_boundaries": {
+        "hook": [
+          0.025,
+          0.613,
+          1.11,
+          1.788,
+          2.195,
+          2.602,
+          3.009,
+          3.798,
+          4.092,
+          4.516,
+          5.41
+        ],
+        "date": [
+          5.458,
+          5.788,
+          7.377,
+          7.659,
+          7.94,
+          8.41,
+          8.692,
+          9.099,
+          9.443,
+          9.913,
+          10.63,
+          10.836,
+          11.042,
+          11.54
+        ],
+        "vote": [
+          11.589,
+          11.847,
+          12.474,
+          12.732,
+          13.064,
+          13.544,
+          14.189,
+          14.686,
+          15.249,
+          15.8,
+          16.266,
+          16.608,
+          16.887,
+          17.291,
+          17.68
+        ],
+        "look": [
+          17.712,
+          17.985,
+          18.414,
+          18.765,
+          19.436,
+          19.771,
+          20.166,
+          20.501,
+          20.957,
+          21.231,
+          21.626,
+          22.08
+        ],
+        "zero": [
+          22.09,
+          22.366,
+          22.721,
+          23.471,
+          23.83,
+          24.254,
+          24.677,
+          25.101,
+          25.67,
+          26.069,
+          26.54
+        ],
+        "spanish": [
+          26.734,
+          27.303,
+          27.703,
+          27.915,
+          28.127,
+          28.339,
+          28.787,
+          29.569,
+          30.38,
+          30.81
+        ],
+        "capital": [
+          30.858,
+          31.362,
+          31.798,
+          32.32,
+          33.039,
+          33.56,
+          33.92,
+          34.375,
+          34.828
+        ]
+      }
+    }
+  }
+}

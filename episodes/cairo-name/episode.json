@@ -1,0 +1,372 @@
+{
+  "id": "cairo-name",
+  "title": "ليه القاهرة اسمها القاهرة؟",
+  "target_seconds": 38,
+  "digits": "western",
+  "tts": "batch",
+  "series": {
+    "number": 9,
+    "next": "ليه اليابان اسمها نيهون؟",
+    "next_in": 0.71
+  },
+  "editorial": {
+    "hook": "mystery",
+    "arc": "myth_bust",
+    "angle": {
+      "type": "conclusion",
+      "scene": "meaning",
+      "note": "Separate the Mars story from the Arabic meaning of the name."
+    }
+  },
+  "youtube": {
+    "title": "ليه القاهرة اسمها القاهرة؟ وإيه علاقة المريخ؟ 🇪🇬 #shorts",
+    "description": "من الفسطاط للقاهرة الفاطمية، إيه حكاية المنصورية و«قاهر الفلك»؟ قصة المريخ واحدة من روايات مختلفة عن أصل التسمية. الخريطة والرسوم توضيحية. التعليق الصوتي مولّد باستخدام ElevenLabs.",
+    "tags": [
+      "القاهرة",
+      "تاريخ مصر",
+      "الفسطاط",
+      "المعز لدين الله",
+      "خريطة وحكاية"
+    ],
+    "thumbnail_at": 0.67
+  },
+  "sources": [
+    {
+      "claim": "Foundation and meaning of al-Qahira",
+      "url": "https://egymonuments.gov.eg/en/collections/historical-cairo/"
+    },
+    {
+      "claim": "North of al-Fustat in 969",
+      "url": "https://egymonuments.gov.eg/en/historical-periods/fatimids-dynasty/"
+    },
+    {
+      "claim": "Reported naming sequence",
+      "url": "https://mc.dlib.nyu.edu/files/books/auc_aco001137/auc_aco001137_hi.pdf#page=191"
+    },
+    {
+      "claim": "Mars as one explanation among several",
+      "url": "https://mc.dlib.nyu.edu/files/books/columbia_aco001296/columbia_aco001296_hi.pdf#page=101"
+    }
+  ],
+  "variants": {
+    "egy": {
+      "label": "Egyptian Arabic",
+      "voice": "Orus",
+      "style": "Read the following Arabic text aloud in a natural Egyptian (Cairene) colloquial accent, like an energetic, warm YouTube Shorts storyteller. Keep a brisk pace and a confident, engaging tone. Do not add or skip any words:"
+    }
+  },
+  "scenes": [
+    {
+      "id": "sky",
+      "view": "custom",
+      "say": {
+        "egy": "إيه علاقة كوكب المَرّيخ باسم القاهرة؟"
+      },
+      "caption": {
+        "egy": "إيه علاقة كوكب المَرّيخ باسم القاهرة؟"
+      },
+      "elements": [
+        {
+          "type": "custom",
+          "name": "cairo"
+        },
+        {
+          "type": "headline",
+          "text": "القاهرة والمريخ؟",
+          "pos": [
+            540,
+            278
+          ]
+        }
+      ],
+      "transition": 0
+    },
+    {
+      "id": "north",
+      "view": "map",
+      "say": {
+        "egy": "بُصّ هنا، دي الفُسطاط. سنة تِسعُمية وتِسعة وستّين، جَوْهَر الصِّقِلّي بدأ يبني مدينة جديدة شَمالها."
+      },
+      "caption": {
+        "egy": "بُصّ هنا، دي الفُسطاط. سنة 969، جَوْهَر الصِّقِلّي بدأ يبني مدينة جديدة شَمالها."
+      },
+      "elements": [
+        {
+          "type": "custom",
+          "name": "cairo"
+        },
+        {
+          "type": "custom",
+          "name": "lettering"
+        }
+      ],
+      "transition": 0,
+      "camera": [
+        {
+          "t": 0,
+          "center": [
+            31.249,
+            30.019
+          ],
+          "width": 0.115
+        },
+        {
+          "t": 1,
+          "center": [
+            31.249,
+            30.031
+          ],
+          "width": 0.089
+        }
+      ]
+    },
+    {
+      "id": "book",
+      "view": "scene",
+      "say": {
+        "egy": "وفي رواية بيحكيها المَقريزي، المدينة دي كان اسمها في الأول، المَنصوريّة!"
+      },
+      "caption": {
+        "egy": "وفي رواية بيحكيها المَقريزي، المدينة دي كان اسمها في الأول، المَنصوريّة!"
+      },
+      "elements": [
+        {
+          "type": "illus",
+          "name": "stage",
+          "set": "palace_hall",
+          "camera": [
+            {
+              "p": 0,
+              "z": 1.04
+            },
+            {
+              "p": 1,
+              "z": 1.17
+            }
+          ]
+        },
+        {
+          "type": "custom",
+          "name": "manuscript"
+        }
+      ],
+      "transition": 0
+    },
+    {
+      "id": "change",
+      "view": "scene",
+      "say": {
+        "egy": "ولمّا المُعِزّ لدين الله وصل مصر، غيّر اسمها للقاهرة."
+      },
+      "caption": {
+        "egy": "ولمّا المُعِزّ لدين الله وصل مصر، غيّر اسمها للقاهرة."
+      },
+      "elements": [
+        {
+          "type": "illus",
+          "name": "stage",
+          "set": "desert_dawn",
+          "set_opts": {
+            "horizon": 1120
+          },
+          "camera": [
+            {
+              "p": 0,
+              "z": 1.02
+            },
+            {
+              "p": 1,
+              "z": 1.14
+            }
+          ]
+        },
+        {
+          "type": "custom",
+          "name": "cairo"
+        },
+        {
+          "type": "custom",
+          "name": "lettering"
+        }
+      ],
+      "transition": 0
+    },
+    {
+      "id": "rise",
+      "view": "custom",
+      "say": {
+        "egy": "طب والمَرّيخ؟ فيه حكاية بتقول إنّه كان طالع في السّما، ساعة ما حطّوا أساس المدينة."
+      },
+      "caption": {
+        "egy": "طب والمَرّيخ؟ فيه حكاية بتقول إنّه كان طالع في السّما، ساعة ما حطّوا أساس المدينة."
+      },
+      "elements": [
+        {
+          "type": "custom",
+          "name": "cairo"
+        },
+        {
+          "type": "custom",
+          "name": "lettering"
+        }
+      ],
+      "transition": 0
+    },
+    {
+      "id": "orbit",
+      "view": "custom",
+      "say": {
+        "egy": "وكانوا بيسمّوا المَرّيخ، قاهِر الفَلَك. ومن هنا، قالوا إنّها اتسمّت القاهرة."
+      },
+      "caption": {
+        "egy": "وكانوا بيسمّوا المَرّيخ، قاهِر الفَلَك. ومن هنا، قالوا إنّها اتسمّت القاهرة."
+      },
+      "elements": [
+        {
+          "type": "custom",
+          "name": "cairo"
+        },
+        {
+          "type": "custom",
+          "name": "lettering"
+        }
+      ],
+      "transition": 0
+    },
+    {
+      "id": "meaning",
+      "view": "custom",
+      "say": {
+        "egy": "بس دي حكاية، ومفيش دليل قاطع عليها. إنّما معنى القاهرة؟ المُنتصرة!"
+      },
+      "caption": {
+        "egy": "بس دي حكاية، ومفيش دليل قاطع عليها. إنّما معنى القاهرة؟ يعني المُنتصرة!"
+      },
+      "elements": [
+        {
+          "type": "custom",
+          "name": "cairo"
+        },
+        {
+          "type": "custom",
+          "name": "lettering"
+        }
+      ],
+      "transition": 0
+    }
+  ],
+  "narration": {
+    "egy": {
+      "sha256": "32eeb9153d1362bedef2c135a5b0dc70976d4d542e1d38aaee55e8831853bf89",
+      "scene_starts": [
+        0,
+        2.53,
+        9.85,
+        14.97,
+        19.77,
+        25.4,
+        31.71
+      ],
+      "word_boundaries": {
+        "sky": [
+          0,
+          0.18,
+          0.64,
+          1,
+          1.55,
+          1.8,
+          2.36
+        ],
+        "north": [
+          2.93,
+          3.15,
+          3.79,
+          3.94,
+          4.8,
+          5.32,
+          6.93,
+          7.28,
+          8,
+          8.23,
+          8.48,
+          8.85,
+          9.23,
+          9.72
+        ],
+        "book": [
+          10.14,
+          10.25,
+          10.59,
+          11,
+          11.94,
+          12.33,
+          12.47,
+          12.7,
+          13.06,
+          13.21,
+          13.92,
+          14.86
+        ],
+        "change": [
+          15.37,
+          15.65,
+          16.05,
+          16.36,
+          16.73,
+          17.04,
+          17.86,
+          18.24,
+          18.85,
+          19.45
+        ],
+        "rise": [
+          20,
+          20.23,
+          21.28,
+          21.59,
+          21.96,
+          22.26,
+          22.46,
+          22.63,
+          22.96,
+          23.09,
+          23.69,
+          23.99,
+          24.16,
+          24.46,
+          24.81,
+          25.22
+        ],
+        "orbit": [
+          25.56,
+          25.9,
+          26.45,
+          27.45,
+          27.9,
+          28.89,
+          29.15,
+          29.75,
+          30.03,
+          30.26,
+          30.88,
+          31.44
+        ],
+        "meaning": [
+          32.01,
+          32.19,
+          32.34,
+          33.06,
+          33.43,
+          33.76,
+          34.04,
+          35.05,
+          35.33,
+          35.59,
+          36.61,
+          36.81,
+          37.64
+        ]
+      }
+    }
+  }
+}

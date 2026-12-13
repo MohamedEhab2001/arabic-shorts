@@ -200,3 +200,31 @@ officials, 1950s crowds...) with poses like digging, carrying, pointing, handing
 How a script's needs become characters, and how to add new ones: [docs/CHARACTERS.md](docs/CHARACTERS.md).
 Motion (easing, breathing, blinking, clothes follow-through, lip sync, parallax depth, motion blur): [docs/MOTION.md](docs/MOTION.md).
 Quick silent preview without a browser: `node tools/preview-scenes.js plan.json out.mp4` (needs `rsvg-convert` and ffmpeg).
+
+### Illustrated city maps
+
+Use the Cairo episode as the default visual reference for new city-origin stories. Start
+close on a recognizable place, pull back to reveal the second location, and time the
+route and the labels to the narration. Keep captions and the compass clear of town names.
+Use real coordinates for geographic comparisons. Mark schematic reconstructions in the
+description and verify historical locations against sources.
+
+Every custom layer receives the shared SVG kit as `atlas`. For example:
+
+```js
+export function settlement({atlas, project, props}) {
+  const [x, y] = project(props.at);
+  return atlas.town(x, y, {fortified:true, scale:0.7}) + atlas.compass();
+}
+```
+
+Use `atlas.camera(svg, {center, anchor, zoom})` to move a full illustration in 1080×1920
+coordinates. Place labels outside the camera group to keep their type size constant.
+The kit includes `palms(x,y,scale)`, `boat(x,y,time,scale)`, and `house(x,y,scale,seed)`.
+The architecture and `nileValley(time)` backdrop depict medieval Egypt. Adapt the art
+to the place and era. Existing flat maps and globe shots retain their own styles.
+
+When identification depends on a real landmark, prefer a verified photograph. When
+depth or changing perspective explains the story, use a 3D globe or an appropriately
+licensed model rendered for the shot. Record source, license and required credits for
+each external asset, and review the framing at mobile size.
