@@ -65,3 +65,18 @@ Validate against test accounts before unattended use.
 [Facebook Reels](https://developers.facebook.com/docs/graph-api/reference/page/video_reels/) ·
 [Instagram Reels](https://www.postman.com/meta/workspace/instagram/request/23987686-b8a5e4a2-1fe5-4eaa-9cf3-de8eab636de9) ·
 [TikTok inbox](https://developers.tiktok.com/docs/en/content-posting-api-reference-upload-video)
+
+## Episode covers
+
+Place original vertical 9:16 artwork in `cover.webp` beside the episode JSON.
+Leave the top third quiet and keep the subject near the centre. Add a top-level
+`"cover": {"lines": ["القاهرة", "والمريخ؟"]}` with two short Arabic lines.
+Preview the headline at phone size in both portrait and centre-square crops.
+
+Run `python3 shorts.py cover episodes/cairo-name` with Playwright Chromium
+installed to generate a 1080×1920 JPEG without narration or video rendering.
+Publication preparation also generates it and records the filename and SHA-256
+under `manual_cover` in the social manifest. Choose it manually where supported.
+For frame-only pickers, select a frame from the video. The JPEG is never inserted
+into the MP4 or sent by the adapters. Episodes without cover settings retain
+the original frame workflow.

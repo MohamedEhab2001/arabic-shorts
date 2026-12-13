@@ -12,6 +12,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from tools import covers
+
 TARGETS = ("facebook", "instagram", "tiktok")
 GRAPH = "https://graph.facebook.com/v27.0"
 INBOX = "https://open.tiktokapis.com/v2/post/publish/inbox/video/init/"
@@ -279,6 +281,10 @@ def run(args, ep, paths, description, root):
         require(bool(args.approve) == bool(args.send), "Use --approve REVIEW_HASH with --send")
         video = args.video or folder / (stem + ".mp4")
         plan = prepare(ep, args.variant, video, description)
+        if not args.record:
+            poster = covers.render(args.episode, ep, folder, stem)
+            if poster:
+                plan["manual_cover"] = {"file": poster.name, "sha256": digest(poster)}
         fingerprint = payload_hash(plan)
         if args.send or args.record:
             if args.send:
