@@ -4,7 +4,7 @@
   python3 shorts.py make episodes/<id>                         # the one command: check, voice, render, publishing files
   python3 shorts.py check episodes/<id> [--fix]                # shot plan, assets, sources and title, before rendering
   python3 shorts.py publish episodes/<id>                      # thumbnail + .youtube.json again, after editing "youtube"
-  python3 shorts.py build episodes/suez --variant egy msa      # full render with Gemini TTS
+  python3 shorts.py build episodes/suez --variant egy msa      # render both variants with their default voices
   python3 shorts.py build episodes/suez --placeholder          # silent voice, timing estimated (no API calls)
   python3 shorts.py stills episodes/suez --variant msa --at 2,9,15   # preview frames only
   python3 shorts.py voices                                     # list TTS-capable Gemini models
@@ -17,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-from tools import adeeb
+from tools import elevenlabs
 
 ROOT = Path(__file__).resolve().parent
 SR = 48000
@@ -397,6 +397,20 @@ def load_episode(ep_dir):
     return ep_dir, ep
 
 
+def saved_narration(ep, variant, path):
+    """Apply manual caption timing only to the exact recording it describes."""
+    timing = ep.get("narration", {}).get(variant)
+    if not timing or hashlib.sha256(path.read_bytes()).hexdigest() != timing["sha256"]:
+        return None
+    starts = timing["scene_starts"]
+    for sc, start in zip(ep["scenes"], starts):
+        boundaries = timing["word_boundaries"][sc["id"]]
+        sc.setdefault("word_times", {})[variant] = [
+            [round(a - start, 3), round(min(a + .54, b) - start, 3)]
+            for a, b in zip(boundaries, boundaries[1:])]
+    return starts
+
+
 def find_pauses(a, min_gap=0.14):
     """Quiet stretches inside a narration, as (start, end) seconds, longest first not implied."""
     hop = int(0.01 * SR)
@@ -646,13 +660,13 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
     batch = ep.get("tts") == "batch" if batch_tts is None else batch_tts
     from tools.episode_animation import source_for
     animation = source_for(ep_dir, ep)
-    use_adeeb = not (placeholder or piper_model or narration) and (
+    use_elevenlabs = not (placeholder or piper_model or narration) and (
         provider == "elevenlabs" or (provider is None and variant == "egy"))
     if narration:
-        clips = adeeb.split_track(narration, scene_starts, len(ep["scenes"]), SR)
-    elif use_adeeb:
+        clips = elevenlabs.split_track(narration, scene_starts, len(ep["scenes"]), SR)
+    elif use_elevenlabs:
         texts = [s["say"][variant] for s in ep["scenes"]]
-        clips = [trim_silence(c, SR) for c in adeeb.generate(texts, ROOT / "cache/elevenlabs", SR)]
+        clips = [trim_silence(c, SR) for c in elevenlabs.generate(texts, ROOT / "cache/elevenlabs", SR)]
     elif piper_model:
         clips = local_voice(ep, variant, piper_model)
     else:
@@ -665,8 +679,8 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
     padding = LEAD + (GAP + .08) * (len(clips) - 1) + TAIL
     raw = sum(original_sizes) / SR + padding
     target = ep.get("target_seconds", 54)
-    if use_adeeb:
-        clips = [atempo(c, adeeb.SPEED, work / f"tempo{i}") for i, c in enumerate(clips)]
+    if use_elevenlabs:
+        clips = [atempo(c, elevenlabs.SPEED, work / f"tempo{i}") for i, c in enumerate(clips)]
     elif raw > target + 1.5 and not placeholder and not narration:
         factor = min(1.18, (raw - padding) / max(.01, target - padding))
         print(f"  speeding voice x{factor:.3f} to approach {target}s (was {raw:.1f}s)")
@@ -880,10 +894,13 @@ def main():
         return
     if a.cmd == "check":
         sys.exit(0 if check_cmd(ep_dir, ep, a.fix, not a.lenient, not a.no_originality) else 1)
-    if bool(a.narration) != bool(a.scene_starts):
-        ap.error("--narration and --scene-starts must be supplied together")
     if a.narration and len(a.variant or ep["variants"]) != 1:
         ap.error("choose one --variant for a finished narration")
+    if a.narration and not a.scene_starts:
+        variant = next(iter(a.variant or ep["variants"]))
+        a.scene_starts = saved_narration(ep, variant, a.narration)
+    if bool(a.narration) != bool(a.scene_starts):
+        ap.error("supply --narration and --scene-starts together unless the episode has matching timing")
     if a.model or a.batch_tts is not None:
         if a.provider == "elevenlabs" or a.narration or a.piper_model:
             ap.error("--model, --batch-tts and --per-scene-tts select Gemini")
