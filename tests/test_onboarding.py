@@ -1,6 +1,7 @@
 import argparse
 import contextlib
 import io
+import json
 from pathlib import Path
 import sys
 import tempfile
@@ -37,6 +38,14 @@ class Workflow(unittest.TestCase):
 
     def mode(self, mode):
         return ob.run(argparse.Namespace(action="mode", slug=self.key, mode=mode))
+
+    def test_proposal_from_file(self):
+        path = self.root / "discovery.json"
+        path.write_text(json.dumps(ANSWERS["discovery"]))
+        result = ob.run(argparse.Namespace(action="propose", slug=self.key,
+                                           step="discovery", file=str(path)))
+        self.assertEqual(result["proposal"]["answers"], ANSWERS["discovery"])
+        self.assertEqual(result["current"], "discovery")
 
     def test_mode_and_migration(self):
         self.approve("discovery")

@@ -215,3 +215,19 @@ word-highlighted captions. The visual proposal accepts an optional hex
 `ink` for titles and caption panels. Use Alexandria or Cairo for headings.
 Body text uses Cairo Bold. Leave space above y=500 for the brand and title
 and below y=1400 for captions. Use the shared identity overlay for logos.
+
+### Gemini 3.8 narration
+
+Set GEMINI_API_KEY in the render environment. Keep it out of JSON, prompts and
+version control. Select the model using GEMINI_TTS_MODEL or the CLI flag. If
+a variant explicitly defines its own model, that setting takes priority.
+
+```sh
+python3 shorts.py build channels/SLUG/episodes/EPISODE --pilot --variant egy --model gemini-3.8-flash-tts
+```
+
+Use --pilot only at the pilot step. The same model selector supports
+gemini-3.8-flash-lite-tts. These two models send performance directions as
+speech metadata on the Interactions API. Other models retain generateContent.
+Voice and playback speed come from the approved channel. The cache stores
+narration before tempo adjustment. Missing token counts remain unknown.

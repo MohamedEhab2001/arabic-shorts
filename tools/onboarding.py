@@ -3,6 +3,7 @@ import hashlib
 import json
 import sys
 import re
+from pathlib import Path
 
 from tools import extensions, authoring, channels, media, character, start
 

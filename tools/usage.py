@@ -15,7 +15,7 @@ def gemini(stage, model, response):
     if report is None:
         return
     meta = response.get("usageMetadata") or {}
-    total = meta.get("totalTokenCount")
+    total = meta.get("totalTokenCount", (response.get("usage") or {}).get("total_tokens"))
     report["gemini_calls"].append({"stage": stage, "model": model,
         "tokens": total if type(total) is int and total >= 0 else None})
 
