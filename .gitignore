@@ -4,3 +4,4 @@ cache/
 __pycache__/
 
 .publisher.sqlite3*
+authoring.*.json

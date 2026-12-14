@@ -245,3 +245,9 @@ Run `python3 shorts.py distribute episodes/ecuador` after rendering to check the
 Facebook, Instagram and TikTok copy under `out/ecuador/`. This command alone never uploads.
 See [the publishing guide](docs/PUBLISHER.md) for alternate cuts, account configuration,
 review hashes, submitting to one platform and recording browser posts.
+
+## Usage reports
+
+Builds and previews automatically record speech characters, audio cache
+reuse and Gemini token counts. See [paired authoring comparisons](docs/USAGE.md)
+to measure token savings against an independent run.
