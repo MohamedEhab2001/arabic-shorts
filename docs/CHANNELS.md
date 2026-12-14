@@ -91,3 +91,44 @@ uppercase slug, replacing hyphens with underscores. For example, `demo` uses
 `DEMO_FB_PAGE_ID` and `DEMO_FB_PAGE_TOKEN`. There is no fallback to default
 social credentials. Verify the destination in the prepared manifest before
 sending. See [publisher instructions](PUBLISHER.md).
+
+## Pocket City
+
+The Men Gowwa pilot uses a phone opening into a miniature shop. A model that
+can write JSON can select the camera shots. Three.js builds and animates the
+scene locally. No video generation API is involved.
+
+```sh
+ep=channels/men-gowwa/episodes/whatsapp
+python3 shorts.py check "$ep"
+python3 shorts.py stills "$ep" --placeholder --at 0,1.6,4,9,14,19,24,30
+python3 shorts.py make "$ep" --placeholder
+# With GEMINI_API_KEY configured, use the channel default (Orus)
+python3 shorts.py make "$ep"
+# Optional paid override requires ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID
+python3 shorts.py make "$ep" --provider elevenlabs
+```
+
+The pilot also supports `--variant egy --narration /path/to/orus.wav`.
+Only the matching recording uses the saved scene and word timings. Keep
+recordings local. Remove the narration metadata when editing the script.
+
+A missing Gemini key or exhausted quota does not select ElevenLabs.
+Check provider quotas and billing on the selected project. Placeholder builds
+use estimated timings without speech. See [usage](USAGE.md) for comparison limits.
+
+To start an independent channel, run
+`python3 shorts.py channel create my-shop --style pocket-city`.
+Keep the episode metadata and replace just the lite array. Verify all claims
+and sources before synthesis. Give an authoring model the verified brief
+and this short prompt.
+
+> Return a JSON array of 1–16 objects only. Each has shot, headline (up to
+> 32 characters), say (Egyptian Arabic, up to 240 characters), and optionally
+> badge (up to 26 characters). Use only reveal (opening phone), ask (customer
+> question), reply (shop answers), offer (discount), charge (coins),
+> delivery (confirmation), end (wide shop view with coins). Choose only
+> relevant shots. Keep headlines short and speak one idea per shot.
+
+The Lite compiler targets the egy variant. Other styles opt in with
+`"lite": true` in style.json and a trusted lite.py expand(ep) hook.
