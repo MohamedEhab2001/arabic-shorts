@@ -4,7 +4,7 @@ import json
 import sys
 import re
 
-from tools import channels, media, character, start
+from tools import authoring, channels, media, character, start
 
 LEGACY = {"map-and-story", "demo", "men-gowwa"}
 STEPS = {
@@ -17,7 +17,7 @@ STEPS = {
     "assessment": ("راجع الاحتياجات والتغطية والتطوير والتوفير المتوقع.", "requirements"),
     "pilot": ("شاهد الحلقة التجريبية قبل اعتماد الإنتاج.", "episode variant sha256"),
 }
-EXTRA = {"visual": {"auto_logos"}, "character": {"visibility", "character"}, "assessment": {"forecast"}}
+EXTRA = {"visual": {"auto_logos", "image_source"}, "character": {"visibility", "character"}, "assessment": {"forecast"}}
 
 
 def path(key):
@@ -30,6 +30,7 @@ def initial():
 
 def read(key):
     data = channels.read(path(key))
+    authoring.policy(data.get("mode"))
     approved = data.get("approved")
     if not isinstance(approved, dict) or list(approved) != list(STEPS)[:len(approved)]:
         raise ValueError("Invalid approval sequence")
@@ -37,6 +38,8 @@ def read(key):
 
 
 def current(data):
+    if not data.get("mode"):
+        return "mode"
     return next((s for s in STEPS if s not in data["approved"]), None)
 
 
@@ -48,10 +51,15 @@ def status(key, data):
     step = current(data)
     result = dict(channel=key, current=step, stages={s: "approved" if s in data["approved"]
                   else "pending" for s in STEPS}, **data)
+    result["policy"] = authoring.policy(data.get("mode"))
+    if step == "mode":
+        return {**result, **authoring.question(), "next": f"onboard mode {key} light|advanced"}
     if step:
         question, fields = STEPS[step]
         result.update(question=question, required=fields.split(), optional=sorted(EXTRA.get(step, ())))
         if step == "visual":
+            result["preview"] = f"onboard preview {key}"
+            result["image_sources"] = ["local", "generated"] if data["mode"] == "advanced" else ["local"]
             result.update(styles=start.styles(), logo="media ID or none", ink_pop_fonts=["Cairo", "Lalezar"])
         if step == "character":
             result.update(presenters=media.HOSTS, guide="character edit, then supply character and visibility")
@@ -85,7 +93,7 @@ def profile(a):
             "variants": {"egy": {"voice": voice["voice"], "style": voice["dialect"] + ". " + voice["delivery"]}}}
 
 
-def validate(key, approved, step, value):
+def validate(key, approved, step, value, mode):
     fields = set(STEPS[step][1].split())
     if not isinstance(value, dict) or not fields <= value.keys() <= fields | EXTRA.get(step, set()):
         raise ValueError(f"Check fields for {step}: {sorted(fields)}")
@@ -93,6 +101,7 @@ def validate(key, approved, step, value):
         if not isinstance(value[k], str) or not value[k].strip():
             raise ValueError(f"Missing {k}")
     if step == "visual":
+        authoring.check_source(mode, value.get("image_source", "local"))
         start.features(value["style"], "none")
         if value["style"] == "ink-pop" and value["font"] not in ("Cairo", "Lalezar"):
             raise ValueError("Ink Pop title fonts: Cairo or Lalezar")
@@ -117,7 +126,10 @@ def validate(key, approved, step, value):
         if value["provider"] not in ("gemini", "elevenlabs") or type(value["speed"]) not in (int, float) or not .5 <= value["speed"] <= 2:
             raise ValueError("Choose gemini or elevenlabs and speed 0.5–2")
     elif step == "assessment":
-        return start.plan(brief(key, {**approved, step: value}))
+        report = start.plan(brief(key, {**approved, step: value}))
+        if "image_generation" in value["requirements"]:
+            authoring.check_source(mode, "generated")
+        return {**report, "policy": authoring.policy(mode)}
 
 
 def pilot_file(key, proposal):
@@ -126,6 +138,8 @@ def pilot_file(key, proposal):
 
 
 def change(key, data, action, step, value=None, revision=None):
+    if current(data) == "mode":
+        raise ValueError(f"Select a mode first: onboard mode {key} light|advanced")
     if step != current(data) and not (action == "revise" and step in data["approved"]):
         raise ValueError(f"Current step: {current(data)}")
     if action == "revise":
@@ -135,7 +149,7 @@ def change(key, data, action, step, value=None, revision=None):
     elif action == "propose":
         if step == "pilot":
             raise ValueError("Use build --pilot")
-        report = validate(key, data["approved"], step, value)
+        report = validate(key, data["approved"], step, value, data["mode"])
         data["proposal"] = {"answers": value}
         if report:
             data["proposal"]["report"] = report
@@ -148,7 +162,7 @@ def change(key, data, action, step, value=None, revision=None):
             if digest(pilot_file(key, answers)) != answers["sha256"]:
                 raise ValueError("Pilot changed. Render again")
         else:
-            report = validate(key, data["approved"], step, answers)
+            report = validate(key, data["approved"], step, answers, data["mode"])
             if report and report != data["proposal"]["report"]:
                 raise ValueError("Capabilities changed. Propose assessment again")
         data["approved"][step] = answers
@@ -214,6 +228,12 @@ def record(ep, variant, file, revision):
 
 def register(sub):
     actions = sub.add_parser("onboard").add_subparsers(dest="action", required=True)
+    mode = actions.add_parser("mode", help="choose the channel authoring mode")
+    mode.add_argument("slug")
+    mode.add_argument("mode", choices=authoring.MODES)
+    preview = actions.add_parser("preview", help="offline identity samples or optional external brief")
+    preview.add_argument("slug")
+    preview.add_argument("--source", choices=("local", "generated"), default="local")
     for action in ("begin", "status", "propose", "approve", "revise"):
         cmd = actions.add_parser(action)
         cmd.add_argument("slug")
@@ -231,7 +251,19 @@ def run(args):
         path(key).parent.mkdir(parents=True, exist_ok=False)
         channels.write_profile(path(key), initial())
     data = read(key)
-    if args.action in ("begin", "status"):
+    if args.action == "mode" and data.get("mode") != args.mode:
+        authoring.policy(args.mode)
+        if args.mode == "light":
+            approved = data["approved"]
+            if approved.get("visual", {}).get("image_source") == "generated":
+                raise ValueError("Revise visual before switching to Light")
+            if "image_generation" in approved.get("assessment", {}).get("requirements", []):
+                raise ValueError("Revise assessment before switching to Light")
+        data.update(mode=args.mode, proposal=None)
+        channels.write_profile(path(key), data)
+    if args.action == "preview":
+        return authoring.preview(key, data, args.source)
+    if args.action in ("begin", "status", "mode"):
         return status(key, data)
     value = None
     if args.action == "propose":

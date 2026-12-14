@@ -8,7 +8,7 @@ Captions light up word by word with the voice (`--no-word-sync` for plain lines)
 
 ## First run
 
-Run `python3 shorts.py` for the first Arabic discovery questions, or use `python3 shorts.py start --questions`
+Run `python3 shorts.py` to choose Light (local artwork) or Advanced (optional external images), or use `python3 shorts.py start --questions`
 for an agent. See [channel planning, savings and the offline character builder](docs/START.md).
 
 ## Channels and render styles

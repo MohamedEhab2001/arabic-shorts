@@ -20,7 +20,7 @@ class FirstRun(unittest.TestCase):
     def test_no_arguments_noninteractive(self):
         proc = subprocess.run([sys.executable, "shorts.py"], cwd=ROOT, input="", text=True,
                               capture_output=True, check=True)
-        self.assertIn("idea", json.loads(proc.stdout)["questions"])
+        self.assertEqual(json.loads(proc.stdout)["current"], "mode")
 
     def test_weighted_and_unknown(self):
         brief = channels.read(EXAMPLE)
