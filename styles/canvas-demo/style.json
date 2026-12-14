@@ -1,1 +1,1 @@
-{"api": 1, "defaults": {"fps": 24, "theme": {"background": "#111827"}}}
+{"api": 1, "components": true, "defaults": {"fps": 24, "theme": {"background": "#111827"}}}

@@ -1,5 +1,5 @@
 {
-  "api": 1,
+  "api": 1, "components": true,
   "pipeline": true, "requiresCredits": true,
   "defaults": {"fps": 30, "music": true, "showCaptions": true}
 }

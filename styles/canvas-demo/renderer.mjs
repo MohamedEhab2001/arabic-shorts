@@ -15,11 +15,13 @@ export async function renderFrame(frame) {
   ctx.font = "68px Cairo";
   ctx.fillText(brand.name, width / 2, height * .25, width * .88);
   for (const el of scene.elements) {
+    if (el.type === "component") continue;
     if (el.type !== "custom") throw Error("Expected custom layer");
     ctx.save();
     await animations[el.name]({...frame, ctx, props: el.props || {}});
     ctx.restore();
   }
+  frame.drawComponents?.(ctx, frame);
   ctx.fillRect(0, height - 18, width * progress, 18);
   const caption = scene.captions.find(c => c.start <= time && c.end > time);
   if (caption && timeline.showCaptions !== false) {

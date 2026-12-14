@@ -16,7 +16,7 @@ Run by shorts.py check / make (skipped with --legacy for episodes made before th
 """
 import re
 
-OVERLAY = {"highlight", "route", "arrow", "flags", "photo", "label", "stat", "counter", "tag", "year", "pie"}
+OVERLAY = {"component", "highlight", "route", "arrow", "flags", "photo", "label", "stat", "counter", "tag", "year", "pie"}
 EXPLAIN = {"highlight", "route", "arrow", "flags", "photo"}
 GENERIC_FOLLOW = re.compile(r"تابعنا\s+عشان\s+حكايات\s+(أكتر|اكتر)")
 

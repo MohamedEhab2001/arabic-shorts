@@ -122,3 +122,28 @@ class Capture(unittest.TestCase):
                 self.assertEqual(image.getpixel((700, 960))[:3], (68, 255, 186))
             video = frames(out / "demo.mp4")
             self.assertGreater(video[-1, 96, 70, 1] - video[0, 96, 70, 1], 100)
+
+    def test_registry_on_both_styles_with_nonsequential_seeks(self):
+        from tools import components
+        for style in ("animated-maps", "canvas-demo"):
+            with self.subTest(style=style), tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp)
+                scene = dict(id="demo", start=0, end=4, view="map", captions=[], elements=[])
+                for idx, name in enumerate(components.CATALOG):
+                    layer = components.definition(name)["examples"][0]
+                    layer.update(x=540, y=200 + idx * 280, enter=list(components.ENTRANCES)[idx % 5])
+                    if name == "water.fill":
+                        layer.update(y=340, x=300, enter="none")
+                        layer["props"].update(width=350, height=300)
+                    scene["elements"].append(layer)
+                components.compile_scenes([scene], True)
+                timeline = out / "timeline.json"
+                timeline.write_text(json.dumps(dict(duration=4, style=style, theme={"background": "#111827"},
+                                                    scenes=[scene])))
+                cmd = ["node", str(ROOT / "engine/capture.js"), str(timeline), str(out / "video.mp4"),
+                       "--stills-dir", tmp, "--stills"]
+                subprocess.run(cmd + ["3,0"], check=True)
+                with Image.open(out / "still_3.00.png") as late, Image.open(out / "still_0.00.png") as early:
+                    self.assertEqual(late.size, (1080, 1920))
+                    # The water surface crosses the centre of the tank.
+                    self.assertGreater(np.asarray(late)[340, 300, 2], np.asarray(early)[340, 300, 2] + 50)

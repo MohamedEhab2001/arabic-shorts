@@ -47,7 +47,8 @@ def resolve(ep, channel=None):
         if not (directory / entry).is_file():
             raise ValueError(f"Missing {style}/{entry}")
     config = merge(merge(manifest.get("defaults", {}), profile), overrides)
-    config.update(channel=key, pipeline=manifest.get("pipeline", False),
+    config.update(channel=key, components=manifest.get("components", False),
+                  pipeline=manifest.get("pipeline", False),
                   requiresCredits=manifest.get("requiresCredits", False))
     if config["pipeline"] and not (directory / "pipeline.py").is_file():
         raise ValueError(f"Missing {style}/pipeline.py")
@@ -99,6 +100,8 @@ def load(folder, channel=None):
             raise ValueError("Invalid variant ID")
     for scene in ep["scenes"]:
         scene.setdefault("elements", [])
+    from tools.components import compile_scenes
+    compile_scenes(ep["scenes"], profile["components"])
     return ep
 
 
@@ -109,3 +112,37 @@ def pipeline(ep):
     if profile["pipeline"]:
         return import_module(f"styles.{slug(profile['style'])}.pipeline")
     return None
+
+
+def register(sub):
+    cmd = sub.add_parser("channel", help="manage local profiles")
+    create = cmd.add_subparsers(required=True).add_parser("create")
+    create.add_argument("slug")
+    create.add_argument("--name", help="display name (defaults to slug)")
+    create.add_argument("--style", default="canvas-demo", help="installed style slug")
+
+
+def create(args):
+    """Create a new profile exclusively. An installed style may supply a starter."""
+    key, style = slug(args.slug), slug(args.style)
+    name = (args.name or key).strip()
+    if not name:
+        raise ValueError("Expected a display name")
+    directory = ROOT / "styles" / style
+    manifest = read(directory / "style.json")
+    if manifest.get("api") != 1 or not all((directory / f).is_file() for f in ("render.html", "renderer.mjs")):
+        raise ValueError("Invalid or incomplete style")
+    profile = {"style": style, "brand": {"name": name, "accent": "#47E1C2"},
+               "voices": {"egy": {"provider": "gemini"}},
+               "variants": {"egy": {"voice": "Orus", "style": "Read in Egyptian Arabic."}}}
+    files = {"channel.json": profile}
+    starter = directory / "starter.json"
+    if starter.is_file():
+        files["episodes/intro/episode.json"] = {**read(starter), "channel": key, "id": "intro"}
+    target = ROOT / "channels" / key
+    target.mkdir(parents=True, exist_ok=False)
+    for relative, data in files.items():
+        path = target / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(path.relative_to(ROOT))

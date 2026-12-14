@@ -17,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-from tools import channels, covers, elevenlabs, publisher
+from tools import channels, components, covers, elevenlabs, publisher
 
 ROOT = Path(__file__).resolve().parent
 SR = 48000
@@ -907,7 +907,15 @@ def main():
     for name, parser in sub.choices.items():
         if name != "voices":
             parser.add_argument("--channel", help="profile directory under channels/")
+    components.register(sub)
+    channels.register(sub)
     a = ap.parse_args()
+    if a.cmd in ("channel", "components"):
+        try:
+            return channels.create(a) if a.cmd == "channel" else components.run(a)
+        except (ValueError, OSError) as exc:
+            print(json.dumps({"error": str(exc)}, ensure_ascii=False), file=sys.stderr)
+            raise SystemExit(2) from None
     if (getattr(a, "fps", None) is not None and a.fps < 1) or getattr(a, "motion_blur", 1) < 1:
         ap.error("--fps and --motion-blur must be positive")
     if a.cmd == "voices":

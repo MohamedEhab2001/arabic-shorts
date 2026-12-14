@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 VIEWS = {"custom": "episode animation", "globe": "3D globe", "map": "flat map", "scene": "drawn scene", "photo": "real photo"}
 GLOBE_MOVES = ("fly_to", "hop", "orbit", "camera")
-KNOWN_TYPES = {"custom", "headline", "badge", "next", "highlight", "route", "arrow", "pin", "label", "year", "tag", "stat", "counter", "title", "follow", "flags", "pie", "illus", "photo"}
+KNOWN_TYPES = {"component", "custom", "headline", "badge", "next", "highlight", "route", "arrow", "pin", "label", "year", "tag", "stat", "counter", "title", "follow", "flags", "pie", "illus", "photo"}
 FLAG_SRC = ROOT / "node_modules" / "flag-icons" / "flags" / "4x3"
 
 

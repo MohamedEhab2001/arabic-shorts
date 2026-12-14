@@ -514,6 +514,11 @@
     }
     $("ov").style.opacity = 1;
 
+    if (overlay) {
+      overlay.clearRect(0, 0, W, H);
+      frame.drawComponents(overlay, frame);
+    }
+
     // chapter pill
     const ch = TL.chapterNode;
     if (sc.chapter && !(sc.elements || []).some(e => e.type === "headline")) { ch.textContent = sc.chapter; place(ch, 540, 170, pop(tl), clamp(tl / 0.25)); }
@@ -536,7 +541,15 @@
     } else capN.style.display = "none";
   };
 
-  export async function setup({timeline: tl}) {
+  let overlay;
+  export async function setup({timeline: tl, drawComponents}) {
+    if (drawComponents) {
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      ui.before(canvas);
+      overlay = canvas.getContext("2d");
+    }
     ui.replaceChildren();
     mapCache.key = null;
     TL = tl;
