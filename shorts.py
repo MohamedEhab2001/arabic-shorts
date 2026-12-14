@@ -17,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-from tools import channels, character, start, onboarding, components, media, covers, elevenlabs, publisher, usage
+from tools import workspace, product, extensions, channels, character, start, onboarding, components, media, covers, elevenlabs, publisher, usage
 
 ROOT = Path(__file__).resolve().parent
 SR = 48000
@@ -751,6 +751,8 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
 
     timeline = {"duration": round(cursor, 3), "digits": ep.get("digits", "western"), "paths": ep.get("paths", {}), "cast": ep.get("cast", {}), "scenes": scenes}
     timeline.update(style=profile["style"], brand=profile["brand"], theme=profile.get("theme", {}), fps=fps)
+    if profile.get("extensions"):
+        timeline["extensions"] = profile["extensions"]
     media.attach(timeline, profile)
     if animation:
         timeline["animation"] = animation
@@ -948,10 +950,25 @@ def main():
     media.register(sub)
     start.register(sub)
     character.register(sub)
+    workspace.register(sub)
+    product.register(sub)
+    extensions.register(sub)
     onboarding.register(sub)
     a = ap.parse_args(None if len(sys.argv) > 1 else ["start", "--questions"])
     if a.cmd == "start" and not a.brief and not a.interview:
         a.questions = True
+    if a.cmd in ("extension","backup","rollback","product"):
+        try:
+            if a.cmd == "product":
+                result = product.export()
+            elif a.cmd == "extension":
+                result = extensions.run(a)
+            else:
+                result = workspace.run(a)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+        except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+            ap.error(str(exc))
+        return
     if a.cmd == "onboard":
         try:
             print(json.dumps(onboarding.run(a), ensure_ascii=False, indent=2))

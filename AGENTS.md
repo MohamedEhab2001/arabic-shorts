@@ -1,5 +1,7 @@
 # Short video authoring
 
+- For a new capability read docs/EXTENSIONS.md and run `python3 shorts.py extension list`. Keep customer changes in extensions/ or channels/. Back up an existing target with `backup extensions ID` or `backup channels SLUG` before editing. Validate and preview trusted code before proposing it. Never require GitHub, Git or a PR for customer customization.
+
 - Before proposing visuals or calling any image tool, read `python3 shorts.py onboard status SLUG` for managed channels. When current is mode, ask Light or Advanced and wait. Record only the owner's choice with `onboard mode SLUG light|advanced`. In Light, never call image generators, including external ones. Keep prompts short, use installed art, imported user assets and `onboard preview SLUG`. Prefer existing shots and components over writing new renderers. In Advanced, use external image generation only on request and when available. Always offer the local fallback. Voice selection is independent.
 - Start with the requested episode and its channel.json. Legacy episodes default to map-and-story. Read docs/CHANNELS.md when adding a style or changing provider settings.
 - For new channels run `python3 shorts.py onboard begin SLUG` once, then `onboard status SLUG`. Read docs/START.md. Work on the current step only. Ask for missing answers in the user’s language, offer options and show the exact proposal. Never approve without the owner’s explicit agreement to that revision. Stop and wait if undecided. No presenter is valid. Use a fresh slug for a restart.

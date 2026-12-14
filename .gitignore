@@ -5,3 +5,5 @@ __pycache__/
 
 .publisher.sqlite3*
 authoring.*.json
+.snapshots/
+dist/

@@ -4,13 +4,13 @@ import json
 import sys
 import re
 
-from tools import authoring, channels, media, character, start
+from tools import extensions, authoring, channels, media, character, start
 
 LEGACY = {"map-and-story", "demo", "men-gowwa"}
 STEPS = {
     "discovery": ("القناة بتشرح إيه، لمين، وعايز المشاهد يخرج بإيه؟", "name idea audience goal"),
     "visual": ("إيه الستايل والألوان والخط؟", "style accent background font"),
-    "character": ("مقدم بشري بتصميم تختاره، روبوت، ولا من غير شخصية؟", "presenter"),
+    "character": ("تفضّل مقدّم بشري، روبوت، شخصية مخصّصة، ولا من غير شخصية؟", "presenter"),
     "motion": ("إيه إيقاع الحركة ونوع الانتقالات؟", "pace transitions"),
     "voice": ("إيه مزود الصوت والصوت واللهجة وطريقة الإلقاء والسرعة؟", "provider voice dialect delivery speed"),
     "content": ("إيه شكل البداية والحكي والقفلة؟", "hook storytelling ending"),
@@ -68,9 +68,10 @@ def status(key, data):
                 "none": "بدون لوجو",
                 "asset": "استخدم ملف معتمد أو معرّف من المكتبة. صمّم فقط بطلب صريح ووفق وضع القناة.",
             }
+            result["extension_fonts"] = ["ext-"+name for name in extensions.discover("font")]
             result.update(styles=start.styles(), ink_pop_fonts=["Cairo", "Lalezar", "Alexandria"])
         if step == "character":
-            result.update(presenters=media.HOSTS, guide="character edit, then supply character and visibility")
+            result.update(presenters=media.hosts(), guide="character edit, then supply character and visibility")
         if step == "voice":
             result.update(providers=["gemini", "elevenlabs"], speed="0.5–2")
         if step == "pilot":
@@ -118,11 +119,20 @@ def validate(key, approved, step, value, mode):
         start.features(value["style"], "none")
         if value["style"] == "ink-pop" and value["font"] not in ("Cairo", "Lalezar", "Alexandria"):
             raise ValueError("Ink Pop title fonts: Cairo, Lalezar or Alexandria")
-        if value["font"] == "Alexandria" and value["style"] not in ("ink-pop", "canvas-demo", "clean-illustration"):
+        custom_style = value["style"] in extensions.discover("style")
+        if custom_style:
+            extensions.validate(value["style"])
+        if value["font"].startswith("ext-"):
+            if value["style"] != "clean-illustration" and not custom_style:
+                raise ValueError("Extension fonts need clean-illustration or an extension style")
+            name = value["font"][4:]
+            extensions.manifest(name, "font")
+            extensions.validate(name)
+        if not custom_style and value["font"] == "Alexandria" and value["style"] not in ("ink-pop", "canvas-demo", "clean-illustration"):
             raise ValueError("Alexandria requires a supported renderer")
-        if value["style"] == "clean-illustration" and value["font"] not in ("Cairo", "Alexandria"):
+        if value["style"] == "clean-illustration" and not value["font"].startswith("ext-") and value["font"] not in ("Cairo", "Alexandria"):
             raise ValueError("Clean Illustration title fonts: Cairo or Alexandria")
-        if "ink" in value and value["style"] != "clean-illustration":
+        if "ink" in value and value["style"] != "clean-illustration" and not custom_style:
             raise ValueError("Only clean-illustration supports ink")
         for field in ("accent", "background", "ink") if "ink" in value else ("accent", "background"):
             if not re.fullmatch("#[a-fA-F0-9]{6}", value[field]):
@@ -134,6 +144,8 @@ def validate(key, approved, step, value, mode):
                         "auto_logos": value.get("auto_logos", [])}, key)
     elif step == "character":
         media.validate(value, key)
+        if value["presenter"] not in media.HOSTS:
+            extensions.validate(value["presenter"])
         if value["presenter"] == "guide":
             if not value.get("character"):
                 raise ValueError("Supply a guide design from character edit")

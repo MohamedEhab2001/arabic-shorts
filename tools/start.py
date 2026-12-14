@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import sys
 
-from tools import channels, character, components, media
+from tools import extensions, channels, character, components, media
 
 QUESTIONS = {
     "name": "اسم القناة إيه؟",
@@ -36,11 +36,11 @@ LABELS = {"ready":"جاهز", "setup":"محتاج إعداد", "build":"تطوي
 
 
 def styles():
-    return sorted(p.parent.name for p in (channels.ROOT / "styles").glob("*/style.json"))
+    return extensions.styles()
 
 
 def features(style, host):
-    root = channels.ROOT / "styles" / channels.slug(style)
+    root = extensions.style_dir(style)
     manifest = channels.read(root / "style.json")
     if manifest.get("api") != 1 or not all((root / f).is_file() for f in ("render.html", "renderer.mjs")):
         raise ValueError("Incomplete style")
@@ -48,6 +48,9 @@ def features(style, host):
     if host != "none":
         items["presenter"] = ("setup", f"اختيار المقدم {host} وتحديد ظهوره في المشاهد")
         items["lipsync"] = ("ready", "حركة الفم مع مستوى صوت التسجيل")
+    if host in extensions.discover("character"):
+        items["character"] = ("ready", extensions.manifest(host)["description"])
+        items["lipsync"] = ("review", "Check how this extension uses the mouth input")
     if host == "guide":
         items["character"] = ("setup", "تخصيص شكل المقدّم من character edit")
     if manifest.get("lite"):
@@ -56,8 +59,11 @@ def features(style, host):
         for shot in getattr(module, "SHOTS", ()):
             items["shot:" + shot] = ("ready", f"لقطة {shot} في {style}")
     if manifest.get("components"):
-        for key, desc in components.CATALOG.items():
+        for key, desc in components.catalog().items():
             items["component:" + key] = ("ready", desc[0])
+    if style == "clean-illustration" or style in extensions.discover("style"):
+        for name, item in extensions.discover("font").items():
+            items["font:ext-"+name] = ("ready", item["description"])
     if style == "animated-maps":
         items["maps"] = ("ready", "خرائط مسطحة وحركة كاميرا ومسارات")
     return items
@@ -85,7 +91,7 @@ def classify(key, catalog, channel):
         return "build", "اللقطة مش موجودة في مكتبة الستايل المختار"
     if key in ("presenter", "lipsync", "character"):
         return "review", "راجع اختيار المقدم واحتياجات الشخصية"
-    if key in ("maps", "lite") or key.startswith("component:") and value in components.CATALOG:
+    if key in ("maps", "lite") or key.startswith("component:") and value in components.catalog():
         return "review", "راجع توافق الستايل مع الميزة قبل طلب تطوير"
     return "review", "وضّح المطلوب أو اربطه بميزة موجودة في capabilities"
 
@@ -117,7 +123,7 @@ def plan(brief):
             raise ValueError(f"Missing {key}")
     slug = channels.slug(brief["slug"])
     host = brief["presenter"]
-    if host not in media.HOSTS or brief.get("visibility","always") not in ("selected","always"):
+    if host not in media.hosts() or brief.get("visibility","always") not in ("selected","always"):
         raise ValueError("Invalid presenter settings")
     if "character" in brief and host != "guide":
         raise ValueError("Character design requires presenter guide")
@@ -170,7 +176,7 @@ def interview():
 def register(sub):
     caps = sub.add_parser("capabilities", help="JSON capability IDs for a style and host")
     caps.add_argument("--style", required=True)
-    caps.add_argument("--presenter", choices=media.HOSTS, default="none")
+    caps.add_argument("--presenter", choices=media.hosts(), default="none")
     setup = sub.add_parser("start", help="interview or read an agent-supplied channel brief")
     source = setup.add_mutually_exclusive_group()
     source.add_argument("--interview", action="store_true", help="optional exploratory brief, never grants approvals")

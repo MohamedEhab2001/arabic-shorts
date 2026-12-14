@@ -6,6 +6,15 @@ Soundtrack: the voice, a quiet music bed generated in code that ducks under the 
 a pop when a card appears and ticks while a counter runs. `--no-music` drops the music, `--no-sfx` the effects.
 Captions light up word by word with the voice (`--no-word-sync` for plain lines).
 
+## Local customization and distribution
+
+Use `python3 shorts.py extension create character cube-eye` and
+`python3 shorts.py extension preview cube-eye` in a working copy.
+See [the extension SDK](docs/EXTENSIONS.md) for discovery, validation,
+backup and rollback. Run `python3 shorts.py product export` for a ZIP
+built from an explicit list of source files. Review changes to these files
+before distributing. See [customer setup](docs/PRODUCT.md).
+
 ## First run
 
 Run `python3 shorts.py` to choose Light (local artwork) or Advanced (optional external images), or use `python3 shorts.py start --questions`
