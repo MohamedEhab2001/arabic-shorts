@@ -39,6 +39,19 @@ const assert=require('node:assert/strict');
     assert.equal(await page.locator("article").count(),3);
     await page.locator("select").first().selectOption("Cairo");
     assert.match(await page.locator("pre").first().textContent(),/Cairo/);
+    await page.evaluate(()=>{
+      window.usedFonts=[];
+      const draw=CanvasRenderingContext2D.prototype.fillText;
+      CanvasRenderingContext2D.prototype.fillText=function(...args){
+        window.usedFonts.push([args[0],this.font]);
+        return draw.apply(this,args);
+      };
+    });
+    await page.locator("select").first().selectOption("Alexandria");
+    assert.match(await page.evaluate(()=>window.usedFonts.find(([label])=>label==="قناة")[1]),/(bold|700) 80px Alexandria/);
+    assert.match(await page.locator("pre").first().textContent(),/Alexandria/);
+    assert.ok(await page.evaluate(()=>[...document.fonts].some(f=>f.family==="Alexandria" && f.status==="loaded")));
+    assert.match(await page.locator("canvas").first().evaluate(c=>c.getContext("2d").font),/(bold|700) 47px Cairo/);
     await page.goto(process.argv[1]);
     await page.click('#full');
     await page.click('[value="square"]');
@@ -79,7 +92,8 @@ class Pilot(unittest.TestCase):
             folder.mkdir(parents=True)
             channels.write_profile(ob.path(key), dict(ob.initial(), mode="light"))
             for step, value in ANSWERS.items():
-                draft = ob.change(key, ob.read(key), "propose", step, value.copy())
+                proposal = dict(value, font="Alexandria") if step == "visual" else value.copy()
+                draft = ob.change(key, ob.read(key), "propose", step, proposal)
                 ob.change(key, ob.read(key), "approve", step, revision=draft["revision"])
             starter = channels.read(ROOT / "styles/ink-pop/starter.json")
             starter["lite"] = starter["lite"][:1]

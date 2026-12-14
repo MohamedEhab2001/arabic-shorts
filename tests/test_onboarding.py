@@ -95,6 +95,13 @@ class Workflow(unittest.TestCase):
         self.assertEqual(info["proposal"]["answers"]["character"]["hair"], "bald")
         self.assertIn("shirt", info["proposal"]["answers"]["character"])
 
+    def test_title_pair(self):
+        self.approve("discovery")
+        value = dict(ANSWERS["visual"], font="Alexandria")
+        draft = self.change("propose", "visual", value=value)
+        self.assertIn("Alexandria", draft["ink_pop_fonts"])
+        self.assertEqual(ob.profile(dict(ANSWERS, visual=value))["theme"]["font"], "Alexandria")
+
     def test_gate_and_pilot_binding(self):
         for step in ANSWERS:
             self.approve(step)

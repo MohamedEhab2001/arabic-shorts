@@ -60,7 +60,7 @@ def status(key, data):
         if step == "visual":
             result["preview"] = f"onboard preview {key}"
             result["image_sources"] = ["local", "generated"] if data["mode"] == "advanced" else ["local"]
-            result.update(styles=start.styles(), logo="media ID or none", ink_pop_fonts=["Cairo", "Lalezar"])
+            result.update(styles=start.styles(), logo="media ID or none", ink_pop_fonts=["Cairo", "Lalezar", "Alexandria"])
         if step == "character":
             result.update(presenters=media.HOSTS, guide="character edit, then supply character and visibility")
         if step == "voice":
@@ -103,8 +103,10 @@ def validate(key, approved, step, value, mode):
     if step == "visual":
         authoring.check_source(mode, value.get("image_source", "local"))
         start.features(value["style"], "none")
-        if value["style"] == "ink-pop" and value["font"] not in ("Cairo", "Lalezar"):
-            raise ValueError("Ink Pop title fonts: Cairo or Lalezar")
+        if value["style"] == "ink-pop" and value["font"] not in ("Cairo", "Lalezar", "Alexandria"):
+            raise ValueError("Ink Pop title fonts: Cairo, Lalezar or Alexandria")
+        if value["font"] == "Alexandria" and value["style"] not in ("ink-pop", "canvas-demo"):
+            raise ValueError("Alexandria requires a supported renderer")
         for field in ("accent", "background"):
             if not re.fullmatch("#[a-fA-F0-9]{6}", value[field]):
                 raise ValueError(f"Expected #RRGGBB for {field}")
