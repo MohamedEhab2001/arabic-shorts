@@ -1,0 +1,68 @@
+name: Fingerprint Orus narration
+on:
+  push:
+    branches: [codex/fingerprint-orus-1214]
+    paths: [.github/workflows/fingerprint-orus.yml]
+permissions:
+  contents: read
+jobs:
+  voice:
+    if: github.repository == 'MohamedEhab2001/arabic-shorts' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install -q -r requirements.txt
+      - name: Narrate with Orus
+        shell: python
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          import sys,os
+          sys.path.insert(0,os.getcwd())
+          import shorts
+          text="حُطّ صباعك على الموبايل كده. فتح؟ طَبّ لِفّ صباعك شُوَيّة. فتح بَرضُه! عِرِفك إزّاي؟\n\nأنا جَهْبَذ، وتعالى أقولّك إزّاي الموبايل بيعرف إنّ دي بَصْمِتَك.\n\nفَاكِر أوّل مرّة سجّلت بَصْمِتَك؟ كان كلّ شُويّة يقولّك، ارفع صباعك، وحُطّه تاني.\n\nكلّ مَرّة بياخد قِراية لجُزء من بَصْمِتَك. بُصّ لو كبّرنا الجُزء ده.\n\nشايف الخَطّ ده؟ هنا بيِخلَص. والخَطّ اللي جَنْبُه، بيتفرّع لاتنين.\n\nأماكن العلامات دي بالنّسبة لبعض، بتعمِل نَمَط. والموبايل بيحفَظ نموذج للنّمَط ده.\n\nدلوقتي لِفّ صباعك. العلامات لِفّت معاه، بس شوف المسافات بينهم. زَيّ ما هِيّ!\n\nالموبايل بيقارن القِراية الجديدة بالنّموذج. ولو لقى تطابُق كِفاية، يِفتَح.\n\nبَسّ كِدَه، أَشُوفَك بَعْدِيييين!"
+          style="Speak as a friendly Egyptian storyteller in natural Cairo Egyptian Arabic, curious, conversational and relaxed. Clear unhurried delivery. Brief pauses between paragraphs. Pronounce Gahbaz with a hard Egyptian G. Smile and stretch ba'deen at the end."
+          url,body=shorts.speech_request(text,"Orus",style,"gemini-3.8-flash-tts")
+          status,data=shorts._request("POST",url,body)
+          if status!=200:
+              sys.exit(f"HTTP {status} "+shorts._scrub(str(data.get("error",{}).get("message","")))[:190])
+          samples=shorts.interaction_audio(data)
+          print(len(samples)/shorts.SR)
+          shorts.write_wav("Orus.wav",samples)
+      - name: Encrypt narration
+        run: |
+          cat > cert.pem <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIEFzCCAn+gAwIBAgIUYH+7r5VaIZ2glhudbHmfcsdmBrUwDQYJKoZIhvcNAQEL
+          BQAwGzEZMBcGA1UEAwwQT3J1cyBGaW5nZXJwcmludDAeFw0yNjEyMTQxOTExMzFa
+          Fw0yNjEyMTkxOTExMzFaMBsxGTAXBgNVBAMMEE9ydXMgRmluZ2VycHJpbnQwggGi
+          MA0GCSqGSIb3DQEBAQUAA4IBjwAwggGKAoIBgQDiFds/muePK4P5LfY4S2wec2Hw
+          iDioOqUY9GOlsPtamGRRjXdhqyx3wVP3mxDRRhRE15ZaPaAWkKXQg6zeMxyJOB9G
+          gkeqTpz+56hwZRQTH+GPMQf1i3OuFKONAnPTSPWwdIUCT7eGNsTK500DYAgMjY1h
+          UVsBpkJKlq5iJqJMggS48I2SHH17Q5dkBapICfnUIIOt4u8zcUbMal2ySU+Pun2v
+          ei5CQMlOvQhxY2DtUHjI0dKtpZRKSY6mb34rF7m4pmem1mX5ZYCdNxTfFTmTAu2l
+          H/wf8y8GNoPKecCeyvo/gf9UFO2640sLG55wX+BqS50Ehc3CbG0sSpsqJ/3n0GWV
+          bLyMjGLQwB+j72euBUu8iRZ/AHU60M1t/EX/6ZuEzxxyXuqmPxZSQtO0tYHiJUIM
+          GpLQb8s9BgsHTFJ1pfqtsX6dQFiUnyjmotQi+V4sleI5V7b4FY3hqVg7Nk69xmte
+          fq4BLaO7KpvxBC4i6mCNO3CqgCXNXdkqVG48lSkCAwEAAaNTMFEwHQYDVR0OBBYE
+          FMGzO4vCxAMbK0OP21qH3UXIAQTjMB8GA1UdIwQYMBaAFMGzO4vCxAMbK0OP21qH
+          3UXIAQTjMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQELBQADggGBAG93CDCS
+          x10RU428/tmt5FBQ7AWwl7wT9P85VbcfsYn/TbMYYHAZgQC5zCy4GPLr5Fbx3BWD
+          7hKRLFW9TLTAHYj77WRtOIkNvzXqah8QxvYLo5O0m8CfrMarMVlr3mFFf0M1URbX
+          4lfg60hVWY/pIAwT2/kezAGUtRBTA4OcA417EzqxSOJkZTqoCrLHIuHMNrgejGcS
+          t7ML5JJroeP4HOs5DtnaKmVxtHkt6tGGxp3+kaZTVVfDxByunVNokiTuo5kZs7ou
+          mJoCmFR5pucTlKnK4B5rMvkx/R9Dd7qznO1A9QnhY1dZuiwcHifiLppwNqFXOCNK
+          EsAJwVkL2h6wM4bH5UIlUqJoRdHQqF9h3c/DluxS0dmSWR1xploHK9XdRccwgwmI
+          38qL1yhhj/ne7zJeuRi+SYAZ2fNgiuJ2wDX930Du74L/QcIeUXMDq0feLmOg20aC
+          OHdc4/QCsdhXnXjzxh30+xTqeGwzu7NRZPul4csRblRURxXiUXbr0sJX7Q==
+          -----END CERTIFICATE-----
+          CERT
+          openssl cms -encrypt -binary -aes256 -in Orus.wav -outform DER -out voice.cms cert.pem
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fingerprint-voice
+          path: voice.cms
+          retention-days: 1
