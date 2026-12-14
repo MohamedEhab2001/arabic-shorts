@@ -1,0 +1,12 @@
+{
+  "title": "ارتفاع منسوب المياه",
+  "scenes": [{
+    "id": "level",
+    "say": {"egy": "شايف الميّه بتعلى إزاي؟"},
+    "elements": [
+      {"type": "component", "name": "text.title", "y": 640, "enter": "slideUp", "props": {"text": "منسوب المياه", "size": 72}},
+      {"type": "component", "name": "water.fill", "x": 420, "ease": "sine.inOut", "props": {"width": 620, "color": "#007ca9"}},
+      {"type": "component", "name": "indicator.level", "x": 800, "ease": "sine.inOut", "props": {}}
+    ]
+  }]
+}

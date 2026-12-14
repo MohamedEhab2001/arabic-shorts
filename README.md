@@ -8,6 +8,9 @@ Captions light up word by word with the voice (`--no-word-sync` for plain lines)
 
 ## Channels and render styles
 
+Create a fresh channel with `python3 shorts.py channel create studio`. See the
+[component registry and offline starter](docs/COMPONENTS.md) for JSON examples.
+
 Existing episodes default to `channels/map-and-story/channel.json`. For an offline
 Canvas example, run `python3 shorts.py make channels/demo/examples/intro --placeholder`.
 See [Channel and style authoring](docs/CHANNELS.md) for settings, custom layers,

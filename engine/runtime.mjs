@@ -24,6 +24,10 @@ window.loadTimeline = async (timeline, fps = 30) => {
   const animations = await loadAnimations(timeline);
   state = { timeline, fps, animations, brand: timeline.brand || {}, theme: timeline.theme || {},
     width: innerWidth, height: innerHeight, stage: document.getElementById("stage") };
+  if (timeline.scenes.some(s => s.elements?.some(el => el.type === "component"))) {
+    const {prepareComponents} = await import("/library/components.mjs");
+    state.drawComponents = await prepareComponents();
+  }
   await style.setup?.(state);
   await document.fonts.ready;
 };
