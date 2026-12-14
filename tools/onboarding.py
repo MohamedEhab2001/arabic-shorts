@@ -17,7 +17,7 @@ STEPS = {
     "assessment": ("راجع الاحتياجات والتغطية والتطوير والتوفير المتوقع.", "requirements"),
     "pilot": ("شاهد الحلقة التجريبية قبل اعتماد الإنتاج.", "episode variant sha256"),
 }
-EXTRA = {"visual": {"logo", "auto_logos", "image_source"}, "character": {"visibility", "character"}, "assessment": {"forecast"}}
+EXTRA = {"visual": {"logo", "auto_logos", "image_source", "ink"}, "character": {"visibility", "character"}, "assessment": {"forecast"}}
 
 
 def path(key):
@@ -101,7 +101,7 @@ def profile(a):
     else:
         provider["playback_speed"] = voice["speed"]
     return {"style": v["style"], "brand": {"name": d["name"], "accent": v["accent"]},
-            "theme": {"background": v["background"], "font": v["font"]},
+            "theme": {k: v[k] for k in ("background", "font", "ink") if k in v},
             "identity": identity, "voices": {"egy": provider},
             "variants": {"egy": {"voice": voice["voice"], "style": voice["dialect"] + ". " + voice["delivery"]}}}
 
@@ -118,9 +118,13 @@ def validate(key, approved, step, value, mode):
         start.features(value["style"], "none")
         if value["style"] == "ink-pop" and value["font"] not in ("Cairo", "Lalezar", "Alexandria"):
             raise ValueError("Ink Pop title fonts: Cairo, Lalezar or Alexandria")
-        if value["font"] == "Alexandria" and value["style"] not in ("ink-pop", "canvas-demo"):
+        if value["font"] == "Alexandria" and value["style"] not in ("ink-pop", "canvas-demo", "clean-illustration"):
             raise ValueError("Alexandria requires a supported renderer")
-        for field in ("accent", "background"):
+        if value["style"] == "clean-illustration" and value["font"] not in ("Cairo", "Alexandria"):
+            raise ValueError("Clean Illustration title fonts: Cairo or Alexandria")
+        if "ink" in value and value["style"] != "clean-illustration":
+            raise ValueError("Only clean-illustration supports ink")
+        for field in ("accent", "background", "ink") if "ink" in value else ("accent", "background"):
             if not re.fullmatch("#[a-fA-F0-9]{6}", value[field]):
                 raise ValueError(f"Expected #RRGGBB for {field}")
         value.setdefault("logo", "later")
@@ -183,6 +187,8 @@ def change(key, data, action, step, value=None, revision=None):
             report = validate(key, data["approved"], step, answers, data["mode"])
             if report and report != data["proposal"]["report"]:
                 raise ValueError("Capabilities changed. Propose assessment again")
+        if step == "visual":
+            data.pop("visual_draft", None)
         data["approved"][step] = answers
         data["proposal"] = None
         if step == "assessment":
@@ -223,7 +229,7 @@ def guard(ep, pilot=False):
     for k in ("style", "brand", "theme", "identity", "voices", "variants"):
         if channels.settings(ep).get(k) != expected.get(k):
             raise ValueError(f"Unapproved override: {k}")
-    if any(set(scene.get("theme", {})) & {"background", "font"} for scene in ep["scenes"]):
+    if any(set(scene.get("theme", {})) & {"background", "font", "ink"} for scene in ep["scenes"]):
         raise ValueError("Unapproved scene theme override")
     if ep["variants"] != expected["variants"]:
         raise ValueError("Unapproved voice override")
