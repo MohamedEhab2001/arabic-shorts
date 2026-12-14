@@ -3,7 +3,7 @@ const { chromium } = require("playwright");
 const fs = require("node:fs");
 const path = require("node:path");
 
-async function render(dir, output, lines) {
+async function render(dir, output, lines, brand) {
   if (!Array.isArray(lines) || lines.length !== 2 ||
       lines.some(s => typeof s !== "string" || !s.trim() || s.includes("\n"))) {
     throw new Error("cover.lines needs two short, nonempty strings");
@@ -15,7 +15,7 @@ async function render(dir, output, lines) {
   try {
     const page = await browser.newPage({viewport: {width: 1080, height: 1920}});
     await page.setContent('<canvas width="1080" height="1920"></canvas>');
-    const jpg = await page.evaluate(async ({ art, font, lines }) => {
+    const jpg = await page.evaluate(async ({ art, font, lines, brand }) => {
       const canvas = document.querySelector("canvas");
       const ctx = canvas.getContext("2d");
       const face = new FontFace("Headline", 'url(data:font/ttf;base64,' + font + ')');
@@ -53,16 +53,16 @@ async function render(dir, output, lines) {
         ctx.fillStyle = fill;
         ctx.fillText(text, 540, base);
       }
-      line("خريطة وحكاية", 303, 60, "#ffcf67", 5);
+      line(brand.name, 303, 60, brand.label || "#ffcf67", 5);
       line(lines[0], 524, 178, "#fff6df", 21);
-      line(lines[1], 717, 198, "#ffcd4b", 23);
+      line(lines[1], 717, 198, brand.accent || "#ffcd4b", 23);
       return canvas.toDataURL("image/jpeg", .95).split(",")[1];
-    }, {art, font, lines});
+    }, {art, font, lines, brand});
     fs.writeFileSync(output, Buffer.from(jpg, "base64"));
   } finally {
     await browser.close();
   }
 }
 
-const [dir, output, lines] = process.argv.slice(2);
-render(dir, output, JSON.parse(lines)).catch(error => { console.error(error); process.exitCode = 1; });
+const [dir, output, lines, brand] = process.argv.slice(2);
+render(dir, output, JSON.parse(lines), JSON.parse(brand)).catch(error => { console.error(error); process.exitCode = 1; });

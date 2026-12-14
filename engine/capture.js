@@ -13,7 +13,7 @@ const ROOT = path.resolve(__dirname, "..");
 const args = process.argv.slice(2);
 const opt = (name, def) => { const i = args.indexOf("--" + name); return i >= 0 ? args[i + 1] : def; };
 const [tlPath, outPath] = args;
-const fps = +opt("fps", 30);
+const fpsOption = opt("fps", null);
 const stills = opt("stills", null);
 const stillsDir = opt("stills-dir", path.dirname(outPath || "."));
 const voicePath = opt("voice", null);
@@ -35,11 +35,17 @@ function serve() {
 
 (async () => {
   const tl = JSON.parse(fs.readFileSync(tlPath, "utf8"));
+  const fps = Number(fpsOption ?? tl.fps ?? 30);
   if (voicePath && fs.existsSync(voicePath)) {
     const VE = require("./voice.js"); const w = VE.readWav(fs.readFileSync(voicePath));
     tl.voice_env = VE.analyse(w.samples, w.sr, 60);
     console.log(`lip sync: ${tl.voice_env.open.length} loudness samples from ${path.basename(voicePath)}`);
   }
+  // Timelines written before profiles always used the map renderer.
+  const style = tl.style ?? "animated-maps";
+  if (typeof style !== "string" || !/^[a-z0-9][a-z0-9-]*$/.test(style)) throw Error("Invalid style");
+  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "styles", style, "style.json"), "utf8"));
+  if (manifest.api !== 1) throw Error("Unsupported style API");
   const srv = await serve();
   const port = srv.address().port;
   // 3D globe scenes need WebGL; headless Chromium on a server without a GPU gets it from SwiftShader (software, slower)
@@ -49,10 +55,11 @@ function serve() {
     throw new Error("Expected 1–4 workers, a positive integer frame rate and a finite motion blur sample count");
   }
   let browser;
+  const pages = [];
   try {
     browser = await chromium.launch({
       executablePath: process.env.CHROMIUM_PATH || undefined,
-      args: hasGlobe ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] : [],
+      args: hasGlobe || manifest.webgl ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] : [],
     });
     const viewport = { width: 1080, height: 1920 };
     const startPage = async () => {
@@ -64,12 +71,16 @@ function serve() {
           failure = new Error("Missing render asset " + res.url());
         }
       });
-      await page.goto(`http://127.0.0.1:${port}/engine/render.html`);
-      await page.evaluate((timeline) => window.loadTimeline(timeline), tl);
+      await page.goto(`http://127.0.0.1:${port}/styles/${style}/render.html`);
+      await page.evaluate(async ({timeline, fps}) => {
+        await window.runtimeReady;
+        await window.loadTimeline(timeline, fps);
+      }, {timeline: tl, fps});
+      pages.push(page);
       const session = await page.context().newCDPSession(page);
       return async (time) => {
         if (failure) throw failure;
-        await page.evaluate((t) => window.renderAt(t), time);
+        await page.evaluate(([t, thumb]) => window.renderAt(t, thumb), [time, args.includes("--thumbnail")]);
         // One fixed viewport. Avoid repeating Playwright's layout and font checks per frame.
         const options = stills ? { format: "png" } : { format: "jpeg", quality: 93 };
         const { data } = await session.send("Page.captureScreenshot", options);
@@ -123,6 +134,7 @@ function serve() {
       throw err;
     }
   } finally {
+    await Promise.allSettled(pages.map(page => page.evaluate(() => window.disposeStyle())));
     await browser?.close();
     srv.close();
   }

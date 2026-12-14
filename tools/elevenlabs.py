@@ -8,12 +8,11 @@ import subprocess
 import tempfile
 import urllib.error
 import urllib.request
+import urllib.parse
 
 import numpy as np
 
 
-SPEED = 1.20
-VOICE = "Hammam - Calm and Expressive"
 API = "https://api.elevenlabs.io"
 
 
@@ -38,7 +37,7 @@ def split_track(path, starts, count, sr):
 def request(route, payload=None):
     key = os.getenv("ELEVENLABS_API_KEY", "").strip()
     if not key:
-        raise SystemExit("Set ELEVENLABS_API_KEY for Hammam, use --narration with a finished track, or choose --provider gemini.")
+        raise SystemExit("Set ELEVENLABS_API_KEY, use --narration with a finished track, or choose --provider gemini.")
     data = json.dumps(payload).encode() if payload else None
     req = urllib.request.Request(API + route, data=data,
                                  headers={"xi-api-key": key, "Content-Type": "application/json"})
@@ -49,26 +48,33 @@ def request(route, payload=None):
         raise SystemExit(f"ElevenLabs HTTP {e.code}. Check voice access, API permissions and credits.") from None
 
 
-def voice_id():
-    explicit = os.getenv("ELEVENLABS_HAMMAM_VOICE_ID", "").strip()
+def voice_id(config):
+    explicit = config.get("id") or os.getenv(config.get("id_env", "ELEVENLABS_VOICE_ID"), "").strip()
     if explicit:
         if not re.fullmatch(r"[A-Za-z0-9_-]+", explicit):
             raise ValueError("Expected an ElevenLabs voice ID")
         return explicit
-    voices = json.loads(request("/v2/voices?search=Hammam"))["voices"]
-    matches = [v["voice_id"] for v in voices if v["name"].casefold() == VOICE.casefold()]
+    name = config.get("name")
+    if not name:
+        raise ValueError("Configure an ElevenLabs voice for this variant or set ELEVENLABS_VOICE_ID")
+    search = urllib.parse.quote(name.split()[0], safe="")
+    voices = json.loads(request("/v2/voices?search=" + search))["voices"]
+    matches = [v["voice_id"] for v in voices if v["name"].casefold() == name.casefold()]
     if len(matches) != 1:
-        raise SystemExit("Add Hammam - Calm and Expressive to your voices or set ELEVENLABS_HAMMAM_VOICE_ID.")
+        raise SystemExit(f"Add {name} to your voices or configure its voice ID.")
     return matches[0]
 
 
-def generate(texts, cache, sr):
-    voice = voice_id()
+def generate(texts, cache, sr, config=None):
+    if config is None:
+        from tools import channels
+        config = channels.settings({})["voices"]["egy"]
+    voice = voice_id(config)
     cache = Path(cache)
     cache.mkdir(parents=True, exist_ok=True)
     clips = []
     for text in texts:
-        payload = {"text": text, "model_id": os.getenv("ELEVENLABS_MODEL", "eleven_v3")}
+        payload = {"text": text, "model_id": os.getenv("ELEVENLABS_MODEL", config.get("model", "eleven_v3"))}
         digest = hashlib.sha256(json.dumps([voice, payload], sort_keys=True).encode()).hexdigest()
         path = cache / (digest + ".mp3")
         if not path.exists():

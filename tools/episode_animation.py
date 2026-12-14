@@ -1,4 +1,4 @@
-"""Snapshot trusted episode-local SVG code for every capture worker and thumbnail."""
+"""Snapshot trusted episode-local animation code for every capture worker and thumbnail."""
 from pathlib import Path
 import re
 import subprocess

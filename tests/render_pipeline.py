@@ -105,3 +105,20 @@ class Capture(unittest.TestCase):
             subprocess.run(cmd + ["6,3"], check=True)
             # Allow subpixel antialiasing differences between Chromium processes.
             self.assertLess(np.abs(late - pixels(3)).mean(), 0.25)
+
+    def test_non_map_canvas_and_custom_thumbnail(self):
+        folder, ep = shorts.load_episode(ROOT / "channels/demo/examples/intro")
+        self.assertTrue(shorts.check_cmd(folder, ep, False, True))
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            with patch.object(shorts, "render_paths", return_value=(out, out / "work", "demo")):
+                shorts.build_variant(folder, ep, "egy", True, "unused", 2)
+                shorts.publish_files(folder, ep, "egy", True)
+            timeline = json.loads((out / "work/timeline.json").read_text())
+            self.assertEqual(timeline["style"], "canvas-demo")
+            self.assertNotIn("terrain", timeline)
+            self.assertNotIn("voices", timeline)
+            with Image.open(out / "demo.thumbnail.png") as image:
+                self.assertEqual(image.getpixel((700, 960))[:3], (68, 255, 186))
+            video = frames(out / "demo.mp4")
+            self.assertGreater(video[-1, 96, 70, 1] - video[0, 96, 70, 1], 100)

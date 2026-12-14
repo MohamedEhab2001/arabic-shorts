@@ -1,0 +1,111 @@
+"""Resolve local profiles. Only presentation settings travel into browser timelines."""
+import json
+from pathlib import Path
+import re
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT = "map-and-story"
+
+
+def slug(value):
+    if not isinstance(value, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", value):
+        raise ValueError(f"Invalid channel/style ID: {value!r}")
+    return value
+
+
+def merge(base, overrides):
+    result = dict(base)
+    for key, value in overrides.items():
+        if isinstance(value, dict) and isinstance(result.get(key), dict):
+            if "provider" not in value or value["provider"] == result[key].get("provider"):
+                value = merge(result[key], value)
+        result[key] = value
+    return result
+
+
+def read(path):
+    if not path.is_file():
+        raise ValueError(f"Missing configuration: {path}")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError(f"Expected an object in {path}")
+    return data
+
+
+def resolve(ep, channel=None):
+    key = slug(channel if channel is not None else ep.get("channel", DEFAULT))
+    profile = read(ROOT / "channels" / key / "channel.json")
+    overrides = ep.get("settings", {})
+    if not isinstance(overrides, dict):
+        raise ValueError("Expected episode settings object")
+    style = slug(overrides.get("style", profile.get("style")))
+    directory = ROOT / "styles" / style
+    manifest = read(directory / "style.json")
+    if manifest.get("api") != 1:
+        raise ValueError(f"Unsupported style API: {style}")
+    for entry in ("render.html", "renderer.mjs"):
+        if not (directory / entry).is_file():
+            raise ValueError(f"Missing {style}/{entry}")
+    config = merge(merge(manifest.get("defaults", {}), profile), overrides)
+    config.update(channel=key, pipeline=manifest.get("pipeline", False),
+                  requiresCredits=manifest.get("requiresCredits", False))
+    if config["pipeline"] and not (directory / "pipeline.py").is_file():
+        raise ValueError(f"Missing {style}/pipeline.py")
+    fps = config.get("fps", 30)
+    if type(fps) is not int or not 1 <= fps <= 120:
+        raise ValueError("Invalid profile fps")
+    brand = config.get("brand", {})
+    if not isinstance(brand, dict) or not isinstance(brand.get("name"), str) or not brand["name"].strip():
+        raise ValueError("Expected brand.name")
+    for field in ("label", "accent"):
+        if not re.fullmatch("#[0-9a-fA-F]{6}", str(brand.get(field, "#ffffff"))):
+            raise ValueError(f"Invalid brand.{field}")
+    for field in ("voices", "variants", "theme", "series"):
+        if not isinstance(config.get(field, {}), dict):
+            raise ValueError(f"Expected object for {field}")
+    for voice in config.get("voices", {}).values():
+        if not isinstance(voice, dict):
+            raise ValueError("Expected a voice configuration object")
+        if "id_env" in voice and not re.fullmatch(r"ELEVENLABS_[A-Z0-9_]*VOICE_ID", str(voice["id_env"])):
+            raise ValueError("Invalid voice ID environment variable")
+        if voice.get("provider") not in ("elevenlabs", "gemini"):
+            raise ValueError("Unsupported voice provider")
+        if "speed" in voice and (voice["provider"] != "elevenlabs" or
+                type(voice["speed"]) not in (float, int) or not .5 <= voice["speed"] <= 2):
+            raise ValueError("Expected ElevenLabs speed between 0.5 and 2")
+        if voice["provider"] == "elevenlabs" and not (voice.get("name") or voice.get("id")):
+            raise ValueError("Set ElevenLabs voice name or id")
+    return config
+
+
+def settings(ep):
+    return ep["_profile"] if "_profile" in ep else resolve(ep)
+
+
+def load(folder, channel=None):
+    ep = read(folder / "episode.json")
+    ep.pop("_profile", None)
+    profile = resolve(ep, channel)
+    ep["_profile"] = profile
+    ep["channel"] = profile["channel"]
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", ep["id"]):
+        raise ValueError("Invalid episode ID")
+    for field in ("music", "showCaptions", "digits", "target_seconds", "drift", "bloom"):
+        if field in profile:
+            ep.setdefault(field, profile[field])
+    ep["variants"] = merge(profile.get("variants", {}), ep.get("variants", {}))
+    for variant in ep["variants"]:
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", variant):
+            raise ValueError("Invalid variant ID")
+    for scene in ep["scenes"]:
+        scene.setdefault("elements", [])
+    return ep
+
+
+def pipeline(ep):
+    """Only installed styles can opt in to trusted Python hooks."""
+    from importlib import import_module
+    profile = settings(ep)
+    if profile["pipeline"]:
+        return import_module(f"styles.{slug(profile['style'])}.pipeline")
+    return None

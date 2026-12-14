@@ -1,0 +1,5 @@
+{
+  "api": 1,
+  "pipeline": true, "requiresCredits": true,
+  "defaults": {"fps": 30, "music": true, "showCaptions": true}
+}

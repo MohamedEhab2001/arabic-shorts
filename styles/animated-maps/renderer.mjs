@@ -1,5 +1,5 @@
 /* Animated-maps renderer. Deterministic: renderAt(t) draws the frame at time t (seconds). */
-(function () {
+
   const W = 1080, H = 1920, MAP_CY = 900;
   const $ = (id) => document.getElementById(id);
   const canvas = $("map"), ctx = canvas.getContext("2d");
@@ -388,7 +388,8 @@
     return TL.scenes.length - 1;
   }
 
-  window.renderAt = function (t) {
+  export function renderFrame(frame) {
+    const {time: t, animations} = frame;
     window.NOW = t; // global time, read by lip sync
     {
       const si0 = sceneIndex(t), k = t - TL.scenes[si0].start;
@@ -503,7 +504,7 @@
       g.setAttribute("opacity", tm.a);
       const progress = clamp(tm.k / span);
       const svg = custom ? fn({
-        progress, seconds: tm.k, duration: span, time: t, sceneId: sc.id,
+        ...frame, progress, seconds: tm.k, duration: span, time: t, sceneId: sc.id,
         width: W, height: H, props: el.props || {}, ease: window.EASE, atlas: window.CityAtlas, project: proj
       }) : fn(progress, tm.k, el);
       if (custom && typeof svg !== "string") throw new Error(sc.id + ": " + el.name + " must return SVG text");
@@ -535,19 +536,7 @@
     } else capN.style.display = "none";
   };
 
-  // Trusted, single-file ES module. Keep it separate from the shared illustration registry.
-  let animations;
-  window.loadTimeline = async function (tl) {
-    animations = Object.create(null);
-    if (tl.animation) {
-      const url = URL.createObjectURL(new Blob([tl.animation], { type: "text/javascript" }));
-      try { animations = await import(url); }
-      finally { URL.revokeObjectURL(url); }
-    }
-    for (const scene of tl.scenes) for (const el of scene.elements) {
-      if (el.type === "custom" && typeof animations[el.name] !== "function")
-        throw new Error(scene.id + ": missing custom animation " + el.name);
-    }
+  export async function setup({timeline: tl}) {
     ui.replaceChildren();
     mapCache.key = null;
     TL = tl;
@@ -575,4 +564,3 @@
     await Promise.all(TL.scenes.flatMap((s) => s.elements.filter((e) => e.type === "photo").map((e) => e._img && e._img.decode ? e._img.decode().catch(() => {}) : null)));
     return true;
   };
-})();

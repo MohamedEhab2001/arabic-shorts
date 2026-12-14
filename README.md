@@ -6,6 +6,13 @@ Soundtrack: the voice, a quiet music bed generated in code that ducks under the 
 a pop when a card appears and ticks while a counter runs. `--no-music` drops the music, `--no-sfx` the effects.
 Captions light up word by word with the voice (`--no-word-sync` for plain lines).
 
+## Channels and render styles
+
+Existing episodes default to `channels/map-and-story/channel.json`. For an offline
+Canvas example, run `python3 shorts.py make channels/demo/examples/intro --placeholder`.
+See [Channel and style authoring](docs/CHANNELS.md) for settings, custom layers,
+publishing isolation and the browser API.
+
 ## One command: a topic in, a finished Short out
 
 In a Claude Code session on this repo, type:
@@ -155,7 +162,7 @@ For an illustrated Egyptian court use `"set": "nile_court"` with an optional
    the total runs past `target_seconds`, the voice is sped up (at most ×1.18) to fit.
 3. Scene lengths follow the audio. Element times are *fractions of their scene* (`in`, `out`, `draw`),
    so one visual spec fits both voices.
-4. `engine/render.html` draws any frame at time `t` (map on canvas, overlays in SVG/HTML).
+4. `styles/animated-maps/render.html` draws any frame at time `t` (map on canvas, overlays in SVG/HTML).
    `engine/capture.js` screenshots every frame with Playwright and pipes them to ffmpeg.
 5. Word timing: each scene's speech runs come from its quiet stretches; phrase breaks (punctuation) are matched
    to the nearest pauses and words share the speech time by the letters actually spoken (a number written "133"

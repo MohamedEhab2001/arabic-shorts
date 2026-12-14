@@ -4,6 +4,8 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+from tools import channels
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -22,6 +24,6 @@ def render(ep_dir, ep, folder, stem):
     with tempfile.TemporaryDirectory(dir=folder) as tmp:
         draft = Path(tmp) / target.name
         subprocess.run(["node", str(ROOT / "engine/cover.js"), str(ep_dir), str(draft),
-                        json.dumps(lines, ensure_ascii=False)], check=True)
+                        json.dumps(lines, ensure_ascii=False), json.dumps(channels.settings(ep)["brand"])], check=True)
         draft.replace(target)
     return target

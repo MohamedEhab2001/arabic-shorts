@@ -1,0 +1,9 @@
+{
+  "style": "animated-maps",
+  "brand": {"name": "خريطة وحكاية", "accent": "#ffcd4b", "label": "#ffcf67"},
+  "series": {"number": "حكاية رقم", "next": "الحكاية الجاية"},
+  "voices": {
+    "egy": {"provider": "elevenlabs", "speed": 1.2, "model": "eleven_v3",
+            "name": "Hammam - Calm and Expressive", "id_env": "ELEVENLABS_HAMMAM_VOICE_ID"}
+  }
+}
