@@ -9,7 +9,7 @@ from tools import authoring, channels, media, character, start
 LEGACY = {"map-and-story", "demo", "men-gowwa"}
 STEPS = {
     "discovery": ("القناة بتشرح إيه، لمين، وعايز المشاهد يخرج بإيه؟", "name idea audience goal"),
-    "visual": ("إيه الستايل والألوان والخط واللوجو؟", "style accent background font logo"),
+    "visual": ("إيه الستايل والألوان والخط؟", "style accent background font"),
     "character": ("مقدم بشري بتصميم تختاره، روبوت، ولا من غير شخصية؟", "presenter"),
     "motion": ("إيه إيقاع الحركة ونوع الانتقالات؟", "pace transitions"),
     "voice": ("إيه مزود الصوت والصوت واللهجة وطريقة الإلقاء والسرعة؟", "provider voice dialect delivery speed"),
@@ -17,7 +17,7 @@ STEPS = {
     "assessment": ("راجع الاحتياجات والتغطية والتطوير والتوفير المتوقع.", "requirements"),
     "pilot": ("شاهد الحلقة التجريبية قبل اعتماد الإنتاج.", "episode variant sha256"),
 }
-EXTRA = {"visual": {"auto_logos", "image_source"}, "character": {"visibility", "character"}, "assessment": {"forecast"}}
+EXTRA = {"visual": {"logo", "auto_logos", "image_source"}, "character": {"visibility", "character"}, "assessment": {"forecast"}}
 
 
 def path(key):
@@ -52,6 +52,8 @@ def status(key, data):
     result = dict(channel=key, current=step, stages={s: "approved" if s in data["approved"]
                   else "pending" for s in STEPS}, **data)
     result["policy"] = authoring.policy(data.get("mode"))
+    if data["approved"].get("visual", {}).get("logo") == "later":
+        result["deferred_logo"] = f"onboard logo {key} local:brand --approve"
     if step == "mode":
         return {**result, **authoring.question(), "next": f"onboard mode {key} light|advanced"}
     if step:
@@ -60,7 +62,13 @@ def status(key, data):
         if step == "visual":
             result["preview"] = f"onboard preview {key}"
             result["image_sources"] = ["local", "generated"] if data["mode"] == "advanced" else ["local"]
-            result.update(styles=start.styles(), logo="media ID or none", ink_pop_fonts=["Cairo", "Lalezar", "Alexandria"])
+            result["logo"] = {
+                "question": "تحب أساعدك في تصميم اللوجو ولا هتضيفه بنفسك بعدين؟",
+                "later": "كمّل من غير لوجو. ده الاختيار الافتراضي لو الحقل مش موجود.",
+                "none": "بدون لوجو",
+                "asset": "استخدم ملف معتمد أو معرّف من المكتبة. صمّم فقط بطلب صريح ووفق وضع القناة.",
+            }
+            result.update(styles=start.styles(), ink_pop_fonts=["Cairo", "Lalezar", "Alexandria"])
         if step == "character":
             result.update(presenters=media.HOSTS, guide="character edit, then supply character and visibility")
         if step == "voice":
@@ -79,9 +87,14 @@ def brief(key, a):
             **c, **a["assessment"]}
 
 
+def logo_asset(visual):
+    logo = visual.get("logo", "later")
+    return None if logo in ("none", "later") else logo
+
+
 def profile(a):
     d, v, c, voice = (a[k] for k in ("discovery", "visual", "character", "voice"))
-    identity = dict(c, logo=None if v["logo"] == "none" else v["logo"], auto_logos=v.get("auto_logos", []))
+    identity = dict(c, logo=logo_asset(v), auto_logos=v.get("auto_logos", []))
     provider = {"provider": voice["provider"]}
     if voice["provider"] == "elevenlabs":
         provider.update(name=voice["voice"], speed=voice["speed"])
@@ -110,7 +123,10 @@ def validate(key, approved, step, value, mode):
         for field in ("accent", "background"):
             if not re.fullmatch("#[a-fA-F0-9]{6}", value[field]):
                 raise ValueError(f"Expected #RRGGBB for {field}")
-        media.validate({"logo": None if value["logo"] == "none" else value["logo"],
+        value.setdefault("logo", "later")
+        if not isinstance(value["logo"], str) or not value["logo"].strip():
+            raise ValueError("Use later, none or an existing asset ID")
+        media.validate({"logo": logo_asset(value),
                         "auto_logos": value.get("auto_logos", [])}, key)
     elif step == "character":
         media.validate(value, key)
@@ -228,8 +244,29 @@ def record(ep, variant, file, revision):
     print(f"Review {file} before approving pilot {token(key, data)}")
 
 
+def attach_logo(key, data, asset):
+    """Fill a deferred slot after explicit approval of the supplied artwork."""
+    approved = data["approved"]
+    if not data.get("mode") or approved.get("visual", {}).get("logo") != "later":
+        raise ValueError("Only a deferred logo can be filled here")
+    media.asset(asset, key)
+    if "assessment" in approved:
+        verify_profile(key, data)
+    approved["visual"]["logo"] = asset
+    if "assessment" in approved:
+        approved.pop("pilot", None)
+        data["proposal"] = None
+        channels.write_profile(path(key).with_name("channel.json"), profile(approved))
+    channels.write_profile(path(key), data)
+    return status(key, data)
+
+
 def register(sub):
     actions = sub.add_parser("onboard").add_subparsers(dest="action", required=True)
+    logo = actions.add_parser("logo", help="attach an approved asset to a deferred logo slot")
+    logo.add_argument("slug")
+    logo.add_argument("asset")
+    logo.add_argument("--approve", action="store_true", required=True)
     mode = actions.add_parser("mode", help="choose the channel authoring mode")
     mode.add_argument("slug")
     mode.add_argument("mode", choices=authoring.MODES)
@@ -263,6 +300,8 @@ def run(args):
                 raise ValueError("Revise assessment before switching to Light")
         data.update(mode=args.mode, proposal=None)
         channels.write_profile(path(key), data)
+    if args.action == "logo":
+        return attach_logo(key, data, args.asset)
     if args.action == "preview":
         return authoring.preview(key, data, args.source)
     if args.action in ("begin", "status", "mode"):
