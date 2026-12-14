@@ -88,6 +88,14 @@ def settings(ep):
 def load(folder, channel=None):
     ep = read(folder / "episode.json")
     ep.pop("_profile", None)
+    from tools import onboarding
+    folder = folder.resolve()
+    for parent in folder.parents:
+        if parent.parent == (ROOT / "channels").resolve() and (parent / "onboarding.json").exists():
+            if ep.get("channel") != parent.name:
+                raise ValueError("Episode needs its own channel ID")
+    if channel and channel != ep.get("channel") and onboarding.path(ep.get("channel", DEFAULT)).exists():
+        raise ValueError("Cannot switch a managed episode to another channel")
     profile = resolve(ep, channel)
     if "lite" in ep:
         if not profile["lite"]:
@@ -197,7 +205,8 @@ def create(args):
                "voices": {"egy": {"provider": "gemini"}},
                "variants": {"egy": {"voice": "Orus", "style": "Read in Egyptian Arabic."}}}
     customize(args, profile)
-    files = {"channel.json": profile}
+    from tools import onboarding
+    files = {"onboarding.json": onboarding.initial(), "channel.json": profile}
     if getattr(args, "brief", None):
         files["brief.json"] = args.brief
         if args.brief.get("character"):

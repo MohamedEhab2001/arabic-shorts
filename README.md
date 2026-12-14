@@ -8,7 +8,7 @@ Captions light up word by word with the voice (`--no-word-sync` for plain lines)
 
 ## First run
 
-Run `python3 shorts.py` for the Arabic interview, or use `python3 shorts.py start --questions`
+Run `python3 shorts.py` for the first Arabic discovery questions, or use `python3 shorts.py start --questions`
 for an agent. See [channel planning, savings and the offline character builder](docs/START.md).
 
 ## Channels and render styles
@@ -16,7 +16,7 @@ for an agent. See [channel planning, savings and the offline character builder](
 Run `python3 shorts.py channel options` for presenters and styles. See the
 [identity and media guide](docs/CHANNELS.md#identity-and-media) for local artwork, automatic brand logos and flags.
 
-Create a fresh channel with `python3 shorts.py channel create studio`. See the
+Begin with `python3 shorts.py onboard begin studio`. New channels need seven decisions before a pilot and pilot approval before production. See the
 [component registry and offline starter](docs/COMPONENTS.md) for JSON examples.
 
 Existing episodes default to `channels/map-and-story/channel.json`. For an offline

@@ -166,7 +166,7 @@ def run(args):
     folder = ROOT / "channels" / channel / "media" if channel else None
     if args.action == "add":
         from PIL import Image
-        if not args.id.startswith("local:") or not (folder.parent / "channel.json").is_file():
+        if not args.id.startswith("local:") or not any((folder.parent / f).is_file() for f in ("channel.json", "onboarding.json")):
             raise ValueError("Use local:slug and an existing channel")
         target = folder / (slug(args.id[6:]) + ".png")
         with Image.open(args.file) as image:

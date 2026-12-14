@@ -8,7 +8,7 @@ const palette={alert:green, unread:lilac, cash:gold, shop:paper, ask:blue, ride:
 let ctx,footer;
 export async function setup({stage,width,height,brand,timeline}){
   stage.width=width;stage.height=height;
-  ctx=stage.getContext("2d"); bind(ctx);
+  ctx=stage.getContext("2d"); bind(ctx,timeline.theme?.font);
   footer=document.querySelector("footer");
   footer.style.setProperty("--accent",brand.accent || gold);
   for(const sc of timeline.scenes)if(!Object.hasOwn(palette,sc.shot))throw Error("Unsupported shot "+sc.shot);
@@ -204,7 +204,7 @@ function draw(frame){
 }
 export function renderFrame(frame){
   const {scene,brand,time,timeline}=frame;
-  const bg=palette[scene.shot];
+  const bg=timeline.theme?.background || palette[scene.shot];
   box(540,960,1080,1920,0,bg,0);
   burst(time);
   for(let i=0;i<7;i++)shine(58+i%2*951,343+i*171,.37+.24*Math.sin(time*6+i));
