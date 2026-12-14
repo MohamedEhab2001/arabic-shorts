@@ -12,7 +12,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from tools import covers
+from tools import channels, covers
 
 TARGETS = ("facebook", "instagram", "tiktok")
 GRAPH = "https://graph.facebook.com/v27.0"
@@ -59,22 +59,37 @@ def inspect_video(path):
             "mean_db": float(volume[1]), "sha256": digest(path), "bytes": path.stat().st_size}
 
 
+def credentials(channel, site):
+    prefix = "" if channel == channels.DEFAULT else channels.slug(channel).upper().replace("-", "_") + "_"
+    return [prefix + name for name in CONFIG[site]]
+
+
+def journal_path(root, channel):
+    base = Path(os.environ.get("SHORTS_LEDGER", root / ".publisher.sqlite3"))
+    if channel == channels.DEFAULT:
+        return base
+    return base.with_name(base.name + "." + channels.slug(channel))
+
+
 def prepare(ep, variant, path, description):
+    channel = ep.get("channel", channels.DEFAULT)
     media = inspect_video(path)
     title = ep["title"]
     # Keep all asset credits even when the social copy differs from YouTube.
     _, marker, credits = description.partition("Credits:\n")
-    require(marker and credits.strip(), "Missing credits")
+    if channels.settings(ep)["requiresCredits"] or ep.get("credits"):
+        require(marker and credits.strip(), "Missing credits")
     credits = credits.split("\n\n#")[0].strip()
     base = ep.get("youtube", {}).get("description", "")
     tags = " ".join("#" + tag.replace(" ", "_") for tag in ep.get("youtube", {}).get("tags", [])[:4])
     destinations = {}
     for site in TARGETS:
         text = ep.get("social", {}).get(site) or "\n".join(filter(None, [title, base, tags]))
-        caption = text.strip() + "\n\n" + credits
+        caption = text.strip() + ("\n\n" + credits if credits else "")
         require(len(caption) <= 2200, f"{site} caption exceeds publisher limit including credits")
-        destinations[site] = {"account": os.getenv(CONFIG[site][0]), "caption": caption, "action": "inbox" if site == "tiktok" else "publish"}
-    return {"episode": ep["id"], "variant": variant, "file": str(path.resolve()),
+        destinations[site] = {"account": os.getenv(credentials(channel, site)[0]), "caption": caption, "action": "inbox" if site == "tiktok" else "publish"}
+    scope = {} if channel == channels.DEFAULT else {"channel": channel}
+    return {**scope, "episode": ep["id"], "variant": variant, "file": str(path.resolve()),
             "media": media, "destinations": destinations}
 
 
@@ -218,9 +233,10 @@ def dispatch(db, plan, site, *, receipt=None):
             require(db.execute("SELECT changes()").fetchone()[0], "Already recorded or conflicting video")
         return "recorded", receipt
 
-    missing = [k for k in CONFIG[site] if not os.environ.get(k)]
+    names = credentials(plan.get("channel", channels.DEFAULT), site)
+    missing = [k for k in names if not os.environ.get(k)]
     require(not missing, "Missing " + ", ".join(missing))
-    cfg = [os.environ[k] for k in CONFIG[site]]
+    cfg = [os.environ[k] for k in names]
     require(plan["destinations"][site]["account"] == cfg[0], "Account changed since review")
     if site == "instagram":
         u = urllib.parse.urlsplit(cfg[2])
@@ -268,7 +284,7 @@ def register(sub):
 
 def run(args, ep, paths, description, root):
     folder, _, stem = paths
-    journal = Path(os.environ.get("SHORTS_LEDGER", root / ".publisher.sqlite3"))
+    journal = journal_path(root, ep.get("channel", channels.DEFAULT))
     db = ledger(journal)
     try:
         if args.status:

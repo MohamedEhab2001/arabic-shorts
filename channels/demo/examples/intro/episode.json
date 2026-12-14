@@ -1,0 +1,10 @@
+{
+  "id": "intro",
+  "channel": "demo",
+  "title": "حركة بسيطة",
+  "scenes": [{
+    "id": "start",
+    "say": {"egy": "كل حاجة بتبدأ بنقطة"},
+    "elements": [{"type": "custom", "name": "dot", "props": {"radius": 190}}]
+  }]
+}

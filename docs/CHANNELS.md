@@ -1,0 +1,93 @@
+# Channel and style authoring
+
+The existing CLI still works with the episodes in `episodes/`. To try a second
+style locally without calling a voice provider, run
+
+```sh
+python3 shorts.py check channels/demo/examples/intro
+python3 shorts.py make channels/demo/examples/intro --placeholder
+python3 shorts.py stills episodes/cairo-name --channel map-and-story --variant egy --placeholder --at 1,10
+```
+
+The demo is a small Canvas contract example. Its circle grows with elapsed scene
+time and its thumbnail deliberately shows the final radius.
+
+## Channel selection
+
+Copy `channels/demo/channel.json` into `channels/<slug>/`. Use lowercase ASCII
+letters, numbers and hyphens. Set the episode's top-level `channel` to the slug.
+The CLI flag `--channel` wins over this field. Folder names never select a channel.
+Omission selects `map-and-story`, including its original publisher environment.
+Choose a compatible style for the scene types in the episode.
+
+Style defaults are merged with the profile, then episode `settings`.
+Objects merge recursively, arrays replace, and a provider switch replaces the
+old voice configuration. Existing top-level episode fields such as `music`,
+`showCaptions`, `digits`, `variants` and `target_seconds` take priority.
+Explicit CLI voice sources and FPS still win. For example, to override a channel
+while keeping its artwork and name, include this fragment in the episode JSON.
+
+```json
+{
+  "settings": {
+    "fps": 30,
+    "brand": {"accent": "#ffca44"},
+    "voices": {"egy": {"provider": "elevenlabs", "id": "VOICE_ID", "speed": 1.1}}
+  }
+}
+```
+
+- `brand.name` labels the standalone JPEG. Optional `accent` and `label` are hex
+  colors. Styles get the brand plus a free-form `theme` with shallow scene overrides.
+- `voices.<variant>` selects `gemini` or `elevenlabs`. Gemini reads voice, style
+  and optional model from `variants.<variant>`. ElevenLabs reads `id` or exact
+  `name`, optional `id_env`, model and speed (0.5–2). The existing
+  `ELEVENLABS_MODEL` environment override remains available. Speed is applied
+  once to synthesized clips. Imported recordings keep their timing.
+- Keep API keys in environment variables. Profiles, scenes and animation source
+  are local project files. Only use trusted code and assets. Style modules,
+  episode animations and Python hooks execute code and are not sandboxed.
+
+## Rendering API v1
+
+Copy `styles/canvas-demo/` to a new slug. Set `style` on the profile.
+The manifest `style.json` sets `api: 1`, optional `defaults`, `webgl` for
+software WebGL and `requiresCredits` for publication checks. The page
+`render.html` owns its DOM, CSS, fonts, libraries and a stage with id `stage`.
+Load `/engine/runtime.mjs` as a module. The runtime imports the adjacent
+`renderer.mjs` and manages a separate lifecycle in each Chromium worker.
+
+| Export | Contract |
+|---|---|
+| `setup(state)` | Optional. Initialize resources and await images and fonts. |
+| `renderFrame(frame)` | Required. Draw at an absolute time. Support random seeks and parallel pages. |
+| `renderThumbnail(frame)` | Optional PNG frame override. Defaults to renderFrame. The separate artwork JPEG stays independent. |
+| `dispose(state)` | Optional best-effort cleanup on page shutdown. |
+
+State includes `stage`, `timeline`, `animations`, `brand`, `theme`, `width`,
+`height` and `fps`. The viewport remains 1080×1920. Frame adds `time` in seconds,
+zero-based `frame`, `scene`, `sceneId`, scene-local `seconds`, `duration`, and
+normalized `progress`. Hooks may return promises.
+
+An element with `type: "custom"` names an exported function from the episode's
+self-contained `animation.mjs`. The runtime loads this source from the timeline.
+Styles call `animations[el.name]` with frame data and `props`. Animated maps
+use layer timing, add `atlas`, `project` and `ease`, and expect synchronous SVG text.
+The Canvas example supplies `ctx` and lets the function draw directly.
+
+Generic checks cover scene IDs, spoken text and custom exports. For additional
+preparation, set `pipeline: true` and implement the four Python hooks in
+`styles/animated-maps/pipeline.py` as a reference. Its map checks, series cards,
+terrain and credits only run when that adapter is selected. Use the episode
+`credits` array for additional attribution.
+
+## Output and delivery
+
+The default keeps `out/<episode>/`, the existing SQLite ledger, unprefixed
+publisher variables and review payload format. Other channels write to
+`out/_channels/<channel>/<episode>/`, append `.<channel>` to the ledger path
+(including a custom SHORTS_LEDGER), and prefix all publisher variables with the
+uppercase slug, replacing hyphens with underscores. For example, `demo` uses
+`DEMO_FB_PAGE_ID` and `DEMO_FB_PAGE_TOKEN`. There is no fallback to default
+social credentials. Verify the destination in the prepared manifest before
+sending. See [publisher instructions](PUBLISHER.md).

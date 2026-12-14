@@ -17,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-from tools import covers, elevenlabs, publisher
+from tools import channels, covers, elevenlabs, publisher
 
 ROOT = Path(__file__).resolve().parent
 SR = 48000
@@ -391,9 +391,9 @@ def music_bed(n, seed=3):
 
 
 # ---------------------------------------------------------------- build
-def load_episode(ep_dir):
+def load_episode(ep_dir, channel=None):
     ep_dir = Path(ep_dir)
-    ep = json.loads((ep_dir / "episode.json").read_text())
+    ep = channels.load(ep_dir, channel)
     return ep_dir, ep
 
 
@@ -646,7 +646,9 @@ def local_voice(ep, variant, model_path):
 
 
 def render_paths(ep, variant, placeholder):
-    folder = ROOT / "out" / ep["id"]
+    key = ep.get("channel", channels.DEFAULT)
+    base = ROOT / "out" if key == channels.DEFAULT else ROOT / "out" / "_channels" / channels.slug(key)
+    folder = base / ep["id"]
     label = variant + ("_placeholder" if placeholder else "")
     return folder, folder / f"work_{label}", f"{ep['id']}_{label}"
 
@@ -660,13 +662,18 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
     batch = ep.get("tts") == "batch" if batch_tts is None else batch_tts
     from tools.episode_animation import source_for
     animation = source_for(ep_dir, ep)
-    use_elevenlabs = not (placeholder or piper_model or narration) and (
-        provider == "elevenlabs" or (provider is None and variant == "egy"))
+    profile = channels.settings(ep)
+    voice = profile.get("voices", {}).get(variant, {})
+    provider = provider or voice.get("provider", "gemini")
+    use_elevenlabs = not (placeholder or piper_model or narration) and provider == "elevenlabs"
+    if use_elevenlabs and not voice and profile["channel"] == channels.DEFAULT:
+        # Preserve explicit --provider elevenlabs for legacy non-Egyptian variants.
+        voice = profile["voices"]["egy"]
     if narration:
         clips = elevenlabs.split_track(narration, scene_starts, len(ep["scenes"]), SR)
     elif use_elevenlabs:
         texts = [s["say"][variant] for s in ep["scenes"]]
-        clips = [trim_silence(c, SR) for c in elevenlabs.generate(texts, ROOT / "cache/elevenlabs", SR)]
+        clips = [trim_silence(c, SR) for c in elevenlabs.generate(texts, ROOT / "cache/elevenlabs", SR, voice)]
     elif piper_model:
         clips = local_voice(ep, variant, piper_model)
     else:
@@ -680,7 +687,7 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
     raw = sum(original_sizes) / SR + padding
     target = ep.get("target_seconds", 54)
     if use_elevenlabs:
-        clips = [atempo(c, elevenlabs.SPEED, work / f"tempo{i}") for i, c in enumerate(clips)]
+        clips = [atempo(c, voice.get("speed", 1.0), work / f"tempo{i}") for i, c in enumerate(clips)]
     elif raw > target + 1.5 and not placeholder and not narration:
         factor = min(1.18, (raw - padding) / max(.01, target - padding))
         print(f"  speeding voice x{factor:.3f} to approach {target}s (was {raw:.1f}s)")
@@ -719,23 +726,19 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
         scenes.append(s); cursor = end
 
     timeline = {"duration": round(cursor, 3), "digits": ep.get("digits", "western"), "paths": ep.get("paths", {}), "cast": ep.get("cast", {}), "scenes": scenes}
+    timeline.update(style=profile["style"], brand=profile["brand"], theme=profile.get("theme", {}), fps=fps)
     if animation:
         timeline["animation"] = animation
     for option in ("drift", "bloom", "showCaptions"):
         if option in ep:
             timeline[option] = ep[option]
-    series = ep.get("series") or {}
-    if series.get("number") and scenes:  # "حكاية رقم N" on the opening, the teaser for the next episode on the last scene
-        scenes[0]["elements"] = scenes[0]["elements"] + [{"type": "badge", "text": f"حكاية رقم {series['number']}"}]
-    if series.get("next") and scenes:
-        scenes[-1]["elements"] = scenes[-1]["elements"] + [{"type": "next", "text": series["next"], "in": series.get("next_in", 0.35)}]
+    adapter = channels.pipeline(ep)
+    if adapter:
+        adapter.prepare(ep, profile, timeline)
     pids = {e["id"] for sc in ep["scenes"] for e in sc.get("elements", []) if e.get("type") == "photo"}
     if pids:
         idx = json.loads((ROOT / "assets" / "photos" / "index.json").read_text())
         timeline["photos"] = {k: idx[k] for k in pids if k in idx}
-    if uses_globe(ep):  # 3D globe scenes: build any relief texture the episode lists that is not there yet
-        sys.path.insert(0, str(ROOT / "tools")); import terrain
-        timeline["terrain"] = terrain.ensure(ep)
     tl_path = work / "timeline.json"; tl_path.write_text(json.dumps(timeline, ensure_ascii=False, indent=1))
     print(f"  [{variant}] duration {cursor:.2f}s")
 
@@ -788,33 +791,32 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
     print(f"  wrote {final} (+ .srt, .description.txt)")
 
 
-def uses_globe(ep):
-    return any(sc.get("view") == "globe" for sc in ep["scenes"])
-
-
 def description(ep):
-    """YouTube description: the episode's own text, its sources, then the data credits the maps need (Natural Earth
-    always; the terrain sources whenever the video has a 3D globe scene). Paste it whole into the video's description."""
+    """Keep style credits and photo attribution with the episode copy."""
+    adapter = channels.pipeline(ep)
     yt = ep.get("youtube") or {}
     parts = [yt.get("description") or ep.get("description") or ep.get("title", "")]
+    labels = channels.settings(ep).get("series", {})
     series = ep.get("series") or {}
     if series.get("number"):
-        parts[0] = f"حكاية رقم {series['number']} · " + parts[0]
+        parts[0] = f"{labels.get('number', '#')} {series['number']} · " + parts[0]
     if series.get("next"):
-        parts.append(f"الحكاية الجاية: {series['next']}")
+        parts.append(f"{labels.get('next', 'Next')}: {series['next']}")
     if ep.get("sources"):
         urls = list(dict.fromkeys(s["url"] for s in ep["sources"] if s.get("url")))
         parts.append("Sources:\n" + "\n".join(urls))
-    credits = ["Map data: Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com."]
+    credits = adapter.credits(ep) if adapter else []
+    credits.extend(ep.get("credits", []))
     pids = [e["id"] for sc in ep.get("scenes", []) for e in sc.get("elements", []) if e.get("type") == "photo"]
     if pids:  # real photos: author, licence and source for each, as their licences require
         idx = json.loads((ROOT / "assets" / "photos" / "index.json").read_text())
         for pid in dict.fromkeys(pids):
             p = idx[pid]
             credits.append(f"Photo: \"{p['title']}\" by {p['author']}, {p['licence']} ({p['licence_url']}), via Wikimedia Commons: {p['source']}")
-    if uses_globe(ep):
-        credits.append((ROOT / "assets" / "terrain" / "CREDITS.txt").read_text().strip())
-    parts.append("Credits:\n" + "\n".join(credits))
+    if adapter:
+        credits.extend(adapter.trailing_credits(ep))
+    if credits:
+        parts.append("Credits:\n" + "\n".join(credits))
     if yt.get("tags"):
         parts.append(" ".join("#" + t.replace(" ", "_") for t in yt["tags"]))
     return "\n\n".join(p for p in parts if p) + "\n"
@@ -831,7 +833,7 @@ def publish_files(ep_dir, ep, variant, placeholder=False):
         raise SystemExit(f"Missing video or subtitles for {stem}. Run build or make first.")
     with tempfile.TemporaryDirectory(dir=out_dir) as thumb_dir:
         subprocess.run(["node", str(ROOT / "engine/capture.js"), str(work / "timeline.json"), str(work / "x.mp4"),
-                        "--stills", str(at), "--stills-dir", thumb_dir, "--voice", str(work / "voice.wav")], check=True)
+                        "--thumbnail", "--stills", str(at), "--stills-dir", thumb_dir, "--voice", str(work / "voice.wav")], check=True)
         next(Path(thumb_dir).glob("*.png")).replace(thumb)
     meta = {"title": yt.get("title", ep.get("title", "")), "description": description(ep), "tags": yt.get("tags", []),
             "thumbnail": thumb.name, "video": f"{stem}.mp4", "subtitles": f"{stem}.srt"}
@@ -843,8 +845,21 @@ def publish_files(ep_dir, ep, variant, placeholder=False):
 
 
 def check_cmd(ep_dir, ep, fix, strict, originality=True):
-    sys.path.insert(0, str(ROOT / "tools")); import episode_check
-    return episode_check.report(ep_dir, ep, fix=fix, strict=strict, originality=originality)
+    adapter = channels.pipeline(ep)
+    if adapter:
+        return adapter.check(ep_dir, ep, fix, strict, originality)
+    from tools.episode_animation import source_for
+    try:
+        source_for(ep_dir, ep)
+        ids = [s.get("id") for s in ep["scenes"]]
+        if not ids or not all(ids) or len(set(ids)) != len(ids):
+            raise ValueError("Expected unique scene IDs")
+        if not ep["variants"] or any(not s.get("say", {}).get(v) for s in ep["scenes"] for v in ep["variants"]):
+            raise ValueError("Expected narration text for every scene and variant")
+    except ValueError as exc:
+        print(exc, file=sys.stderr)
+        return False
+    return True
 
 
 def main():
@@ -861,7 +876,7 @@ def main():
         voice.add_argument("--narration", type=Path, help="finished audio at final speed")
         b.add_argument("--scene-starts", type=float, nargs="+", help="scene starts in finished audio, in seconds")
         b.add_argument("--model", help="explicit Gemini model")
-        b.add_argument("--fps", type=int, default=30)
+        b.add_argument("--fps", type=int)
         b.add_argument("--workers", type=int, choices=range(1, 5), default=1, help="parallel render pages (default 1)")
         b.add_argument("--no-sfx", action="store_true", help="voice only, no whooshes, pops or counter ticks")
         b.add_argument("--no-music", action="store_true", help="no music bed under the voice")
@@ -889,12 +904,18 @@ def main():
     cover.add_argument("--variant", default="egy")
     publisher.register(sub)
     sub.add_parser("voices")
+    for name, parser in sub.choices.items():
+        if name != "voices":
+            parser.add_argument("--channel", help="profile directory under channels/")
     a = ap.parse_args()
-    if getattr(a, "fps", 1) < 1 or getattr(a, "motion_blur", 1) < 1:
+    if (getattr(a, "fps", None) is not None and a.fps < 1) or getattr(a, "motion_blur", 1) < 1:
         ap.error("--fps and --motion-blur must be positive")
     if a.cmd == "voices":
         return list_tts_models()
-    ep_dir, ep = load_episode(a.episode)
+    try:
+        ep_dir, ep = load_episode(a.episode, a.channel)
+    except (ValueError, OSError) as exc:
+        ap.error(str(exc))
     if a.cmd == "cover":
         if a.variant not in ep["variants"] or "cover" not in ep:
             ap.error("Select an existing variant and configure cover.lines")
@@ -934,7 +955,9 @@ def main():
     for v in a.variant or list(ep["variants"]):
         if v not in ep["variants"]:
             ap.error(f"unknown variant {v!r} for {ep['id']}")
-        build_variant(ep_dir, ep, v, a.placeholder, a.model or DEFAULT_MODEL, a.fps, stills=a.at if a.cmd == "stills" else None,
+        fps = a.fps or channels.settings(ep).get("fps", 30)
+        build_variant(ep_dir, ep, v, a.placeholder, a.model or DEFAULT_MODEL, fps,
+                      stills=a.at if a.cmd == "stills" else None,
                       sfx_on=not a.no_sfx, motion_blur=a.motion_blur, batch_tts=a.batch_tts,
                       word_sync=not a.no_word_sync, music=not a.no_music, workers=a.workers, piper_model=a.piper_model,
                       provider=a.provider, narration=a.narration, scene_starts=a.scene_starts)

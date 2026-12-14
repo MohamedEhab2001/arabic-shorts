@@ -95,8 +95,10 @@ class Episodes(unittest.TestCase):
             self.assertEqual(synth.call_count, 8)
 
     def test_javascript_syntax(self):
-        for folder in ("engine", "tools"):
-            for file in (ROOT / folder).glob("*.js"):
+        for folder in ("engine", "tools", "styles", "channels"):
+            for file in (ROOT / folder).rglob("*.*js"):
+                if file.suffix not in (".js", ".mjs"):
+                    continue
                 subprocess.run(["node", "--check", str(file)], check=True)
 
 

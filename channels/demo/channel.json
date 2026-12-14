@@ -1,0 +1,6 @@
+{
+  "style": "canvas-demo",
+  "brand": {"name": "تجربة", "accent": "#44ffba"},
+  "variants": {"egy": {"voice": "Orus", "style": "Read in Egyptian Arabic."}},
+  "voices": {"egy": {"provider": "gemini"}}
+}

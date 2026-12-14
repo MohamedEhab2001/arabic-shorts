@@ -1,0 +1,41 @@
+// One page per worker. Every seek is absolute, including out-of-order stills.
+let style;
+window.runtimeReady = import(new URL("./renderer.mjs", document.baseURI)).then(module => { style = module; });
+let state;
+
+async function loadAnimations(timeline) {
+  let animations = Object.create(null);
+  if (timeline.animation) {
+    const url = URL.createObjectURL(new Blob([timeline.animation], {type: "text/javascript"}));
+    try { animations = await import(url); }
+    finally { URL.revokeObjectURL(url); }
+  }
+  for (const scene of timeline.scenes) {
+    for (const el of scene.elements || []) {
+      if (el.type === "custom" && typeof animations[el.name] !== "function")
+        throw new Error(scene.id + ": missing custom animation " + el.name);
+    }
+  }
+  return animations;
+}
+
+window.loadTimeline = async (timeline, fps = 30) => {
+  if (typeof style.renderFrame !== "function") throw Error("Style must export renderFrame");
+  const animations = await loadAnimations(timeline);
+  state = { timeline, fps, animations, brand: timeline.brand || {}, theme: timeline.theme || {},
+    width: innerWidth, height: innerHeight, stage: document.getElementById("stage") };
+  await style.setup?.(state);
+  await document.fonts.ready;
+};
+
+window.renderAt = async (time, thumbnail = false) => {
+  const {scenes} = state.timeline;
+  const scene = scenes.find(s => time < s.end) || scenes.at(-1);
+  const seconds = time - scene.start, duration = scene.end - scene.start;
+  const progress = Math.min(1, Math.max(0, seconds / duration));
+  const render = thumbnail && style.renderThumbnail || style.renderFrame;
+  await render({...state, time, seconds, duration, progress, scene, sceneId: scene.id,
+    frame: Math.floor(time * state.fps), theme: {...state.theme, ...scene.theme}});
+};
+
+window.disposeStyle = async () => style.dispose?.(state);
