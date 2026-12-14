@@ -12,8 +12,8 @@ def expand(ep):
         raise ValueError("Supply 1–16 lite shots without scenes")
     scenes = []
     for i, item in enumerate(ep.pop("lite"), 1):
-        if not isinstance(item, dict) or set(item) - {"badge"} != {"shot", "say", "headline"}:
-            raise ValueError(f"Shot {i} needs shot, say, headline and optionally badge")
+        if not isinstance(item, dict) or set(item) - {"badge", "media", "presenter"} != {"shot", "say", "headline"}:
+            raise ValueError(f"Shot {i} needs shot, say, headline and optionally badge, media or presenter")
         if item["shot"] not in SHOTS:
             raise ValueError(f"Shot {i}: choose from {SHOTS}")
         for key, limit in (("say", 240), ("headline", 32)):
@@ -25,6 +25,9 @@ def expand(ep):
             raise ValueError(f"Shot {i}: badge must be at most 26 characters")
         scenes.append({"id": f"shot{i}", "shot": item["shot"], "headline": item["headline"],
                        "say": {"egy": item["say"]}, "badge": badge, "elements": []})
+        for field in ("media", "presenter"):
+            if field in item:
+                scenes[-1][field] = item[field]
     counts = {}
     for scene in scenes:
         key, label = scene["shot"], scene["badge"]

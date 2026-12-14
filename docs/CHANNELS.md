@@ -134,3 +134,75 @@ and this short prompt.
 
 The Lite compiler targets the egy variant. Other styles opt in with
 `"lite": true` in style.json and a trusted lite.py expand(ep) hook.
+
+## Identity and media
+
+Run `npm ci` after updating the engine. Icons and flags are installed locally.
+Start from an empty channels folder with the following commands.
+
+```sh
+python3 shorts.py channel options
+python3 shorts.py media search واتساب
+python3 shorts.py media search Egypt --kind flag
+python3 shorts.py media info logo:whatsapp
+python3 shorts.py channel create studio --name "الحكاية" --style ink-pop \
+  --accent '#ffd231' --presenter guide --auto-logos logo:whatsapp logo:youtube
+python3 shorts.py channel show studio
+python3 shorts.py channel preview studio --at 0.5,2
+python3 shorts.py channel set studio --presenter bot --visibility always
+```
+
+Preview captures placeholder stills with estimated timing. Pass
+`--episode channels/studio/episodes/intro` to select an episode explicitly.
+Styles without a starter need an episode folder. Preview does not call TTS.
+
+The brand name and accent, voice settings and optional identity live in
+channel.json. Use episode settings.identity for a one-off override.
+Presenter choices are guide, bot and none (the default). The spoken voice
+is independent. With visibility selected, mark each speaking shot with
+`"presenter": true`. With always, hide the host on any shot with
+`"presenter": false`. Both presets animate from the narration envelope.
+The Ink Pop quiz uses a larger pointing pose when a host is visible.
+
+For a channel watermark, use your own transparent PNG (up to 4096px on
+either side). Local IDs are scoped to a channel. The add command refuses
+to overwrite existing artwork. A different ID lets you keep earlier versions.
+
+```sh
+python3 shorts.py media add local:mark ./mark.png --channel studio
+python3 shorts.py media search mark --channel studio
+python3 shorts.py channel set studio --logo local:mark
+python3 shorts.py channel set studio --presenter none --logo none --auto-logos
+```
+
+The last command clears the watermark, presenter and automatic logo list.
+These edits keep the existing voice and publisher settings. The watermark
+appears in video and frame thumbnails. Standalone artwork covers have
+their own layout.
+
+### Scene media
+
+`media stats` returns installed counts. Search by English title, slug or
+a supported Arabic alias. The auto-logos list is opt-in and ordered.
+The engine matches a name or alias in the headline, badge or narration
+across variants and shows the first match. Use explicit media for regional
+flags, ambiguous names and multiple brands. An empty array suppresses
+automatic graphics for one scene. Check the result in a preview.
+
+Regular scenes and Lite shots accept the same optional fields.
+
+```json
+{
+  "presenter": true,
+  "media": ["logo:whatsapp", {"id": "flag:eg", "at": "mid-right", "size": 160}]
+}
+```
+
+Use one item per slot. Available slots are right (default), left (reserved
+when the host appears), mid-left, mid-right and center. Sizes range from
+64 to 240 pixels, up to 640 at center. Set size to 182 for the default.
+The overlay runs after the style. Keep the target area clear of text.
+Only selected asset paths and colors are sent to Chromium. Brand marks
+come from Simple Icons and flags from flag-icons. Consult the packages'
+licenses and Simple Icons DISCLAIMER.md, check the brand's usage guidelines
+and retain third-party notices when distributing the engine.

@@ -11,9 +11,8 @@
   "license": "ISC",
   "dependencies": {
     "d3-geo": "^3.1.2",
-    "playwright": "1.62.1"
-  },
-  "devDependencies": {
-    "flag-icons": "7.8.0"
+    "flag-icons": "7.8.0",
+    "playwright": "1.62.1",
+    "simple-icons": "13.21.0"
   }
 }

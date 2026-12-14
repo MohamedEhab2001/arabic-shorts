@@ -8,6 +8,9 @@ Captions light up word by word with the voice (`--no-word-sync` for plain lines)
 
 ## Channels and render styles
 
+Run `python3 shorts.py channel options` for presenters and styles. See the
+[identity and media guide](docs/CHANNELS.md#identity-and-media) for local artwork, automatic brand logos and flags.
+
 Create a fresh channel with `python3 shorts.py channel create studio`. See the
 [component registry and offline starter](docs/COMPONENTS.md) for JSON examples.
 

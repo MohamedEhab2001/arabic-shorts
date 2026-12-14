@@ -180,9 +180,11 @@ function draw(frame){
     case "send":case "delivered":case "read":score(frame);break;
     case "quiz":
       title(h,376,146,gold);
+      if(frame.hasPresenter) frame.presenterPose="explain";
       choices.forEach((label,i)=>{
         const a=ease((p-i*.13)*5);
-        tag(label,540+1050*(1-a),660+260*i,.06*Math.sin(i*4+t*6),paper,145,708);
+        if(frame.hasPresenter)tag(label,745+700*(1-a),665+240*i,.035*Math.sin(i*4+t*6),paper,117,429);
+        else tag(label,540+1050*(1-a),660+260*i,.06*Math.sin(i*4+t*6),paper,145,708);
       });
       break;
     case "total":
