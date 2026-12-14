@@ -12,7 +12,7 @@
 The Gemini key is read from GEMINI_API_KEY (or the misspelled GEMENEI_API_KEY) and is only ever
 sent in the x-goog-api-key request header. It is never printed, logged, cached or written to disk.
 """
-import argparse, base64, hashlib, html, json, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.request, wave
+import argparse, base64, hashlib, html, io, json, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.request, wave
 from pathlib import Path
 
 import numpy as np
@@ -117,6 +117,46 @@ def atempo(a, factor, tmp):
 
 
 # ---------------------------------------------------------------- Gemini TTS
+INTERACTION_TTS = {"gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"}
+
+
+def speech_request(text, voice, style, model):
+    if model in INTERACTION_TTS:
+        # 3.8 reads the transcript verbatim. Directions belong only in metadata.
+        item = {"type": "text", "text": text,
+                "annotations": [{"type": "speech_metadata", "style": style}]}
+        return f"{API}/interactions", {
+            "model": model, "store": False,
+            "input": [{"type": "user_input", "content": [item]}],
+            "response_format": {"type": "audio"},
+            "generation_config": {"speech_config": [{"voice": voice}]},
+        }
+    return f"{API}/models/{model}:generateContent", {
+        "contents": [{"parts": [{"text": f"{style}\n\n{text}"}]}],
+        "generationConfig": {"responseModalities": ["AUDIO"],
+                             "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}},
+    }
+
+
+def interaction_audio(data):
+    blocks = [block for step in data.get("steps", []) if step.get("type") == "model_output"
+              for block in step.get("content", []) if block.get("type") == "audio"]
+    if not blocks:
+        raise ValueError("Gemini returned no narration")
+    try:
+        buf = io.BytesIO(base64.b64decode(blocks[-1]["data"], validate=True))
+        with wave.open(buf) as wav:
+            if wav.getsampwidth() != 2 or not wav.getnframes() or wav.getframerate() < 1:
+                raise ValueError()
+            raw = wav.readframes(wav.getnframes())
+            if len(raw) != wav.getnframes() * wav.getnchannels() * 2:
+                raise ValueError()
+            samples = np.frombuffer(raw, dtype="<i2").reshape(-1, wav.getnchannels())
+            return resample(samples.mean(axis=1, dtype=np.float32) / 32768, wav.getframerate())
+    except (EOFError, wave.Error, KeyError, TypeError, ValueError) as exc:
+        raise ValueError("Gemini returned an invalid narration WAV") from exc
+
+
 def tts(text, voice, style, model, cache_dir):
     cache_dir.mkdir(parents=True, exist_ok=True)
     h = hashlib.sha1(f"{model}|{voice}|{style}|{text}".encode()).hexdigest()[:16]
@@ -124,16 +164,22 @@ def tts(text, voice, style, model, cache_dir):
     if out.exists():
         usage.voice("gemini", text, True)
         return out
-    body = {
-        "contents": [{"parts": [{"text": f"{style}\n\n{text}"}]}],
-        "generationConfig": {"responseModalities": ["AUDIO"],
-                             "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}},
-    }
+    url, body = speech_request(text, voice, style, model)
     for attempt in range(7):
         usage.voice("gemini", text, False)
-        status, data = _request("POST", f"{API}/models/{model}:generateContent", body)
+        status, data = _request("POST", url, body)
         usage.gemini("tts", model, data)
         if status == 200:
+            if model in INTERACTION_TTS:
+                audio = interaction_audio(data)
+                with tempfile.NamedTemporaryFile(dir=cache_dir, delete=False) as tmp:
+                    pending = Path(tmp.name)
+                try:
+                    write_wav(pending, audio)
+                    pending.replace(out)
+                finally:
+                    pending.unlink(missing_ok=True)
+                return out
             try:
                 part = next(p for p in data["candidates"][0]["content"]["parts"] if "inlineData" in p)
             except (KeyError, IndexError, StopIteration):
