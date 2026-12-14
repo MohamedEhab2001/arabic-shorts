@@ -206,3 +206,12 @@ Only selected asset paths and colors are sent to Chromium. Brand marks
 come from Simple Icons and flags from flag-icons. Consult the packages'
 licenses and Simple Icons DISCLAIMER.md, check the brand's usage guidelines
 and retain third-party notices when distributing the engine.
+
+### Clean Illustration
+
+Use `clean-illustration` for a light, flat 2D composition with a channel
+header, optional scene `headline`, custom Canvas art, components and
+word-highlighted captions. The visual proposal accepts an optional hex
+`ink` for titles and caption panels. Use Alexandria or Cairo for headings.
+Body text uses Cairo Bold. Leave space above y=500 for the brand and title
+and below y=1400 for captions. Use the shared identity overlay for logos.
