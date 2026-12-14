@@ -47,7 +47,7 @@ def check(ep):
 
     # 1. opening
     if hook.get("view") == "globe":
-        problems.append("style: the opening is the slow globe dive; open on the strongest image (photo, drawn scene or map) and go to the globe later")
+        problems.append("style: the opening is the slow globe dive; open on the strongest image (photo, drawn scene or map) and use flat camera keys")
     heads = [e for e in hook.get("elements", []) if e.get("type") == "headline"]
     if not heads:
         problems.append("style: the opening needs a big headline on screen from frame 0: {\"type\": \"headline\", \"text\": ...}")
@@ -71,9 +71,9 @@ def check(ep):
         types = [e.get("type") for e in els]
         if v == "globe":
             if not EXPLAIN & set(types):
-                problems.append(f"style: globe scene '{sid}' shows bare terrain: add coloured borders (highlight), a route or arrow, flags or a photo, or use a drawn map")
+                problems.append(f"style: globe scene '{sid}' shows an empty map: add coloured borders (highlight), a route or arrow, flags or a photo, or use a drawn map")
             if sum(t in OVERLAY for t in types) < 2:
-                problems.append(f"style: globe scene '{sid}' needs at least two explanatory elements on the terrain (now {sum(t in OVERLAY for t in types)})")
+                problems.append(f"style: globe scene '{sid}' needs at least two explanatory elements on the map (now {sum(t in OVERLAY for t in types)})")
         elif v == "map":
             if not _moves(sc.get("camera"), ("center", "width")):
                 problems.append(f"style: map scene '{sid}' holds still: give it camera keys that move")

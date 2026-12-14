@@ -265,7 +265,7 @@ def check(ep_dir, ep, fetch_sources=False):
     if not 5 <= len(scenes) <= 10:
         problems.append(f"{len(scenes)} scenes: use 5-7")
     if len(set(v)) < 3:
-        problems.append(f"only {len(set(v))} kind(s) of shot ({', '.join(sorted(set(v)))}): mix globe, map and a drawn scene or photo")
+        problems.append(f"only {len(set(v))} kind(s) of shot ({', '.join(sorted(set(v)))}): mix maps, drawn scenes and photos")
     if not any(x in ("scene", "photo") for x in v):
         problems.append("no drawn scene or real photo: show people, a place or an event, not only maps")
     for sc in scenes:

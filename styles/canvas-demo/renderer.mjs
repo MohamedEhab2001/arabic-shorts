@@ -1,4 +1,4 @@
-// Minimal reference style. No D3, map data, or Three.js dependencies.
+// Minimal reference style. No map dependencies.
 export async function setup({stage, width, height}) {
   stage.width = width;
   stage.height = height;

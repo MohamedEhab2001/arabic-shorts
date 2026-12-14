@@ -7,7 +7,7 @@ What it checks:
   * every scene says what kind of shot it is ("view": "globe", "map" or "scene"), and a globe scene says how its
     camera moves (fly_to, hop, orbit or camera keys)
   * every asset the story names exists: flags, countries to highlight, route paths, illustrated scenes, sets,
-    characters (cast), poses, props, head wear and outfit types of episode-only characters, terrain textures
+    characters (cast), poses, props, head wear and outfit types of episode-only characters
   * the facts are sourced ("sources": claims with URLs) and the YouTube title is there and short enough
 
 Missing flags can be added automatically. Missing characters, sets, poses, props and scenes cannot: they are drawn
@@ -17,7 +17,7 @@ import json, shutil, subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VIEWS = {"custom": "episode animation", "globe": "3D globe", "map": "flat map", "scene": "drawn scene", "photo": "real photo"}
+VIEWS = {"custom": "episode animation", "globe": "legacy flat map", "map": "flat map", "scene": "drawn scene", "photo": "real photo"}
 GLOBE_MOVES = ("fly_to", "hop", "orbit", "camera")
 KNOWN_TYPES = {"component", "custom", "headline", "badge", "next", "highlight", "route", "arrow", "pin", "label", "year", "tag", "stat", "counter", "title", "follow", "flags", "pie", "illus", "photo"}
 FLAG_SRC = ROOT / "node_modules" / "flag-icons" / "flags" / "4x3"
@@ -40,7 +40,7 @@ def shot_of(sc):
     v = sc.get("view")
     if v == "globe":
         move = next((m for m in GLOBE_MOVES if m in sc), None)
-        return f"3D globe ({move})" if move else "3D globe (no camera move!)"
+        return f"legacy flat map ({move})" if move else "legacy flat map (no camera move!)"
     return VIEWS.get(v, f"not chosen (\"view\" is {v!r})" if v else "not chosen")
 
 
@@ -74,7 +74,7 @@ def check(ep_dir, ep, fix=False, strict=True, originality=True):
         # the shot decision
         view = sc.get("view")
         if view not in VIEWS:
-            (problems if strict else notes).append(f"scene {sid}: say what kind of shot it is: \"view\": \"globe\" (3D), \"map\" or \"scene\" (drawn)")
+            (problems if strict else notes).append(f"scene {sid}: say what kind of shot it is: \"view\": \"globe\" (legacy), \"map\" or \"scene\" (drawn)")
         elif view == "globe" and not any(m in sc for m in GLOBE_MOVES):
             problems.append(f"scene {sid}: a globe scene needs a camera move: one of {', '.join(GLOBE_MOVES)}")
         elif view == "custom" and not any(e.get("type") == "custom" for e in sc["elements"]):
@@ -158,16 +158,6 @@ def check(ep_dir, ep, fix=False, strict=True, originality=True):
     for kind, items in missing.items():
         for name, where in items.items():
             problems.append(f"missing {kind} {name!r} ({', '.join(sorted(set(where)))}): {hint[kind]}")
-
-    # terrain textures for globe scenes
-    if any(sc.get("view") == "globe" for sc in ep.get("scenes", [])):
-        idx = ROOT / "assets" / "terrain" / "index.json"
-        have = json.loads(idx.read_text())["textures"] if idx.exists() else {}
-        for t in ep.get("terrain", []):
-            if t["name"] not in have:
-                notes.append(f"terrain {t['name']!r} will be built on the first render (downloads free elevation tiles)")
-        if not ep.get("terrain"):
-            notes.append("no regional terrain listed: close globe shots will use the whole-Earth texture only")
 
     from episode_animation import source_for
     if not problems:

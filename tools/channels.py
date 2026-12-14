@@ -47,7 +47,7 @@ def resolve(ep, channel=None):
         if not (directory / entry).is_file():
             raise ValueError(f"Missing {style}/{entry}")
     config = merge(merge(manifest.get("defaults", {}), profile), overrides)
-    config.update(channel=key, components=manifest.get("components", False),
+    config.update(channel=key, lite=manifest.get("lite", False), components=manifest.get("components", False),
                   pipeline=manifest.get("pipeline", False),
                   requiresCredits=manifest.get("requiresCredits", False))
     if config["pipeline"] and not (directory / "pipeline.py").is_file():
@@ -87,11 +87,16 @@ def load(folder, channel=None):
     ep = read(folder / "episode.json")
     ep.pop("_profile", None)
     profile = resolve(ep, channel)
+    if "lite" in ep:
+        if not profile["lite"]:
+            raise ValueError("This style has no Lite shot compiler")
+        from importlib import import_module
+        import_module(f"styles.{profile['style']}.lite").expand(ep)
     ep["_profile"] = profile
     ep["channel"] = profile["channel"]
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", ep["id"]):
         raise ValueError("Invalid episode ID")
-    for field in ("music", "showCaptions", "digits", "target_seconds", "drift", "bloom"):
+    for field in ("music", "showCaptions", "digits", "target_seconds", "drift"):
         if field in profile:
             ep.setdefault(field, profile[field])
     ep["variants"] = merge(profile.get("variants", {}), ep.get("variants", {}))

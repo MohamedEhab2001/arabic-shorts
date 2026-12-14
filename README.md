@@ -25,7 +25,7 @@ In a Claude Code session on this repo, type:
 ```
 
 The skill (`.claude/skills/new-episode/SKILL.md`) does the whole episode: it checks every date and number
-against sources, writes the Egyptian-Arabic script, plans each shot (3D globe, flat map or drawn scene), adds any
+against sources, writes the Egyptian-Arabic script, plans each shot (flat map or drawn scene), adds any
 missing character, set, prop or flag to the library, renders, reviews the frames, and hands you the video, title,
 description and thumbnail to approve. Nothing is uploaded and nothing is merged into main without you.
 
@@ -82,7 +82,7 @@ python3 shorts.py publish episodes/misr --placeholder
 ```
 
 Use `--workers 1` (default) through `--workers 4` for video capture. Each page needs its own map and
-globe textures. Start with two pages and measure elapsed time on your machine. Frames are encoded in
+scene assets. Start with two pages and measure elapsed time on your machine. Frames are encoded in
 timeline order. The speedup depends on available CPU, GPU and memory.
 
 `--placeholder` keeps its own work folder, MP4, captions, description, thumbnail and upload manifest.
@@ -90,7 +90,7 @@ The output files end in `_placeholder` before the extension. Stills use a separa
 and leave the previous video timeline intact. A standalone `publish` needs the previous MP4 and SRT.
 
 For an offline regression run, use `npm test` and `npm run test:render`. The latter exercises Chromium,
-WebGL, the audio mix and FFmpeg with a synthetic voice track. Neither command uses a Gemini key.
+Canvas 2D, the audio mix and FFmpeg with a synthetic voice track. Neither command uses a Gemini key.
 
 The editable `episodes/misr` is reconstructed from the archived `media/misr-name` render, subtitles
 and metadata at `8b4f51e`. It has new scene geometry, timing and some revised wording.
@@ -190,15 +190,12 @@ For an illustrated Egyptian court use `"set": "nile_court"` with an optional
 
 Camera keyframes: `{"t": 0..1, "center": [lon, lat], "width": degrees of longitude visible}`.
 
-3D globe scenes: add `"view": "globe"` and a `fly_to`, `hop` or `orbit` camera to draw the scene on a 3D Earth
-with real relief (the Suez hook does this). See [docs/GLOBE.md](docs/GLOBE.md).
+Archived globe shots use 2D map pans and zooms. New episodes should use map camera keys.
 Keep content between y≈220 and y≈1250. Captions sit at y≈1360, and the Shorts UI covers the bottom
 and the right edge.
 
 ## Assets and licences
-- Map data: Natural Earth (public domain). Terrain for the 3D globe: Terrain Tiles on AWS (credits required, see
-  [assets/terrain/ATTRIBUTION.md](assets/terrain/ATTRIBUTION.md); `shorts.py build` writes them into a
-  `.description.txt` next to each video). Three.js and its post-processing addons (MIT; globe bloom is opt-in). Fonts: Cairo, Lalezar, Reem Kufi (SIL OFL).
+- Map data: Natural Earth (public domain). Fonts: Cairo, Lalezar, Reem Kufi (SIL OFL).
 - Flags: lipis/flag-icons (MIT). Ship icon: Noto Color Emoji (OFL).
 - Characters, props and scene sets (`engine/characters.js`, `cast.js`, `sets.js`): drawn in code in this repo, no third-party artwork.
 - Music and sound effects: synthesised in `shorts.py` (no samples), nothing to credit.
@@ -232,11 +229,9 @@ Use `atlas.camera(svg, {center, anchor, zoom})` to move a full illustration in 1
 coordinates. Place labels outside the camera group to keep their type size constant.
 The kit includes `palms(x,y,scale)`, `boat(x,y,time,scale)`, and `house(x,y,scale,seed)`.
 The architecture and `nileValley(time)` backdrop depict medieval Egypt. Adapt the art
-to the place and era. Existing flat maps and globe shots retain their own styles.
+to the place and era.
 
-When identification depends on a real landmark, prefer a verified photograph. When
-depth or changing perspective explains the story, use a 3D globe or an appropriately
-licensed model rendered for the shot. Record source, license and required credits for
+When identification depends on a real landmark, prefer a verified photograph. Record source, license and required credits for
 each external asset, and review the framing at mobile size.
 
 ## Social Publisher

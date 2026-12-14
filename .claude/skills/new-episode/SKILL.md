@@ -1,6 +1,6 @@
 ---
 name: new-episode
-description: Make a finished Arabic geography/history YouTube Short from a topic, in one go — fact-checked Egyptian-Arabic script, a shot plan that decides what is 3D globe, flat map or drawn scene, every character and asset the story needs added to the library, voice, render, subtitles, title, description and thumbnail. Use when asked for a new episode or Short on a topic ("/new-episode Strait of Hormuz", "اعمل حلقة عن ...").
+description: Make a finished Arabic geography/history YouTube Short from a topic, in one go — fact-checked Egyptian-Arabic script, a shot plan that decides what is flat map or drawn scene, every character and asset the story needs added to the library, voice, render, subtitles, title, description and thumbnail. Use when asked for a new episode or Short on a topic ("/new-episode Strait of Hormuz", "اعمل حلقة عن ...").
 ---
 
 # /new-episode <topic>
@@ -33,10 +33,10 @@ read out other people's text (support.google.com/youtube/answer/1311392). Every 
   to us), `comparison` (with something the viewer knows), `conclusion` (what it shows, a lesson, a twist), or
   `viewer_question` (a real question back to the viewer, with the reason to care).
 - **Hook**: pick a hook type that differs from the last two episodes: `question`, `number` (a shocking figure),
-  `scene` (open on a drawn moment or a photo, not the globe), `mystery`, `contrast`, `myth` (a belief to bust).
+  `scene` (open on a drawn moment or a photo), `mystery`, `contrast`, `myth` (a belief to bust).
 - **Arc**: pick the story shape, and don't repeat the last two: `mystery_reveal`, `timeline`, `comparison`,
   `myth_bust`, `countdown`, `journey`, `what_if`. The shot order follows the story, not a fixed pattern; don't
-  always open on the globe dive or always end on the globe orbit.
+  repeat the same opening and closing moves.
 - **Words**: no stock phrases carried from episode to episode. The closing line is this episode's own; the follow
   call can stay but its words change (tie it to the topic or the next one).
 - **Title**: its own wording and shape, not "<fact> 😳 <name> #shorts" every time.
@@ -57,9 +57,9 @@ user. `docs/originality-demo/` has a before/after pair on one topic.
 
 Viewers decide in the first second, and ~40% swiped away early on the old 55 s style. Every new episode:
 
-- **Frame 0 is the strongest picture**, never a slow globe fly-in: the hook scene is a map or a drawn scene with a big `headline` element (no `in`, so it is on screen from frame 0; `\n` breaks lines). The hook may not be a globe.
+- **Frame 0 is the strongest picture**, from the first frame: the hook scene is a map or a drawn scene with a big `headline` element (no `in`, so it is on screen from frame 0; `\n` breaks lines).
 - **30–40 s**: 60–92 words, 5–7 scenes, at most 16 words a scene, `target_seconds` ≤ 40 (default 36). No summary ("الخلاصة") card, and no `title` element in the last scene.
-- **Terrain is never bare**: a globe scene needs a highlight, route, arrow, flags or photo plus at least two overlay elements (labels, stats, counters, tags…). If there is nothing to mark, use a drawn map instead.
+
 - **Always moving**: maps need camera keys that change center/width, drawn scenes an illus camera that moves, photos a from/to. At least 2 elements a scene. The engine adds a short punch-in at each cut.
 - **Thumbnail frame**: the opening headline frame is the cover. `thumbnail_at` ≤ 1.0 (default 0.4) so the uploader can pick it in Studio.
 - **Series**: `"series": {"number": N, "next": "teaser for the next episode"}`. The pipeline adds the "حكاية رقم N" badge to the first scene and a "الحكاية الجاية" card to the end, and puts both in the description. Don't end with a generic "تابعنا عشان حكايات أكتر".
@@ -75,27 +75,22 @@ Episodes made before these rules carry `"look": 1`, which skips the style check 
 - `caption`: what is on screen. Same words, numbers as digits ("711"), Arabic punctuation.
 - Natural Cairene colloquial, short sentences, no Modern Standard Arabic unless the user asks for it.
 
-## 3. Shot plan: decide what is 3D
+## 3. Plan the 2D shots
 
 Every scene gets `"view"`, and `check` refuses a scene without one:
 
 | view | use it for | camera |
 |---|---|---|
-| `"globe"` (3D, docs/GLOBE.md) | **where on Earth**: the opening dive from space (`fly_to`), a journey or comparison between distant places over the curve of the Earth (`hop`), a landmark whose relief matters — mountains, straits, coasts, deltas (`orbit`) | `fly_to` / `hop` / `orbit` / `camera` |
 | `"map"` (flat) | borders, countries to highlight, routes and arrows, before/after, anything with several labels | `camera` keys |
 | `"scene"` (drawn) | people and events: a battle, a speech, a crossing, workers, a ceremony | an `illus` element (`stage` or a scene in engine/illus.js) |
 
-Rules of thumb: a globe `fly_to` is a strong opening when the place is the subject, but not every time (the check
-refuses a fourth episode in a row that opens on the same kind of shot); use at most 3 globe scenes (they cost
-render time); don't put many labels on the globe; every drawn scene needs real period detail.
-List the regions the globe gets close to under `"terrain"` (bbox `[lon0, lon1, lat0, lat1]`): one wide (≈15°),
-one medium (≈4°) and, for an `orbit`, one close (≈1°). They are built from free elevation data on the first render.
+Use a mix of maps, photos and illustrated scenes. Change the composition with each story beat.
 
 ## 4. Write the episode
 
 `episodes/<id>/episode.json`. Copy the structure of `episodes/gibraltar/episode.json` (it uses every field):
 `id`, `title`, `target_seconds: 54`, `tts: "batch"`, `youtube` (title ≤ 100 characters with `#shorts`,
-description, tags, `thumbnail_at` = seconds of a frame with a strong card), `sources`, `terrain`, `paths`,
+description, tags, `thumbnail_at` = seconds of a frame with a strong card), `sources`, `paths`,
 `variants.egy` (voice `Orus`, the Egyptian style text), `scenes`.
 Layout: keep cards and labels between y≈220 and y≈1250; captions sit at y≈1360; year card at y 290, tags/flags at
 470–600. Pins: `[lon, lat]` of the real place — look them up, don't guess.
@@ -143,7 +138,7 @@ Never print or log the key.
 ## 7. Review, then hand over
 
 - Frames from every scene (`ffmpeg ... -vf fps=0.4,tile`): pins on the right places, nothing under the cards or
-  captions, the 3D shots land where they should, the drawn scene reads.
+  captions, the map shots land where they should, the drawn scene reads.
 - The `make` output: a cut "still in doubt" means the voice and captions around it may be off; look at it.
 - The thumbnail (`out/<id>/<id>_egy.thumbnail.png`): the frame at `youtube.thumbnail_at` seconds of the real
   voice. If it misses the strong card, change `thumbnail_at` and run `python3 shorts.py publish episodes/<id>`
@@ -153,5 +148,5 @@ Never print or log the key.
   Stop there: the user approves the upload and the merge.
 
 Limits to keep in mind: the free Gemini TTS quota (a few requests a day; `make` uses one per episode plus any scene
-it has to re-voice), render time (~4–5 min for 54 s with globe scenes), and only code-drawn or open-licence media
+it has to re-voice), render time, and only code-drawn or open-licence media
 (no paid services, no AI-generated images or video).

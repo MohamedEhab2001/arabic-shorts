@@ -64,7 +64,7 @@ class Capture(unittest.TestCase):
             self.assertGreater(np.abs(a[0]-a[-1]).mean(), 5)
             self.assertLess(np.abs(a-b).mean(axis=(1, 2, 3)).max(), 1.0)
 
-    def test_globe_photo_and_cast(self):
+    def test_legacy_flat_map_photo_and_cast(self):
         cave = shorts.load_episode(ROOT / "episodes/swimmers-cave")[1]
         misr = shorts.load_episode(ROOT / "episodes/misr")[1]
         shots = [cave["scenes"][0], misr["scenes"][2], misr["scenes"][3]]
@@ -74,7 +74,7 @@ class Capture(unittest.TestCase):
             out = Path(tmp)
             timeline = out / "timeline.json"
             timeline.write_text(json.dumps(dict(duration=12, scenes=shots, cast=misr["cast"],
-                terrain=["global", "egypt"], photos=json.loads((ROOT/"assets/photos/index.json").read_text()))))
+                photos=json.loads((ROOT/"assets/photos/index.json").read_text()))))
             subprocess.run(["node", str(ROOT / "engine/capture.js"), str(timeline), str(out / "unused.mp4"),
                             "--stills", "2,6,10", "--stills-dir", tmp], check=True)
             for time in (2, 6, 10):
