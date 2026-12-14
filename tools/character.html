@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>استوديو الشخصية</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ef;color:#20192e;font:16px/1.65 system-ui,Arial,sans-serif}
+main{width:min(1040px,94%);margin:4vh auto}header,.bar,.line{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,36px)}p{color:#655c71;font-size:15px}
+header{margin-bottom:22px}header b{background:#20192e;color:#fff;border-radius:18px;padding:5px 16px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:18px}article,aside{border:1px solid #ded9d1;border-radius:24px;background:white;padding:24px}
+aside{display:flex;flex-direction:column;justify-content:space-between;background:#20192e;color:white;overflow:hidden}
+aside p{color:#cdc4de}canvas{width:100%;aspect-ratio:1;display:block;border-radius:16px;background:radial-gradient(#ffffff28 1px, transparent 1.6px) 0 0/18px 18px,#382c51}
+.line{margin:16px 0}.line b{min-width:18%}button,label.pick{font:inherit;background:#f4f2f7;border:1px solid transparent;border-radius:10px;padding:7px 13px;color:inherit;cursor:pointer}
+button:hover,label.pick:hover{border-color:#7861ec}button[aria-pressed=true],.primary{background:#6142de;color:#fff}
+.choices{display:flex;flex-wrap:wrap;gap:5px}button{font-size:14px}.choices button{padding:7px 11px}
+aside button{background:#473b60}aside button[aria-pressed=true]{background:#ffe072;color:#20192e}
+.colors{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+.colors label{display:flex;align-items:center;gap:10px;background:#faf9f6;border-radius:10px;padding:6px 10px}
+input[type=color]{width:42px;height:38px;padding:2px;border:none;cursor:pointer;background:none}
+.bar{flex-wrap:wrap;margin-top:15px}aside .bar{margin:0 0 16px}.primary{padding:11px 21px;font-weight:bold}
+details{margin:18px 0}summary{cursor:pointer}pre{background:#fff;padding:18px;border-radius:15px;overflow:auto;text-align:left;direction:ltr}
+#status{margin-top:12px;color:#5740b6}button:focus-visible{outline:3px solid #f1b618}
+@media(max-width:790px){section{grid-template-columns:1fr}aside{grid-row:1;padding:12px}canvas{max-height:36vh;object-fit:contain}article{padding:14px}.line{flex-wrap:wrap}header b{display:none}}
+</style>
+<main>
+<header><div><h1>استوديو الشخصية</h1><p>صمّم مقدّم قناتك وجرّب حركته قبل الرندر.</p></div><b>من جوّه الرسمة ✦</b></header>
+<section>
+<article><div class="bar" style="margin:0"><h2>شكل المقدّم</h2><button id="reset">رجوع للبداية</button></div>
+<div id="fields"></div><div class="colors" id="colors"></div>
+<div class="bar"><button class="primary" id="save">حفظ الشخصية ↓</button>
+<label class="pick">فتح تصميم<input type="file" hidden id="file" accept=".json"></label><button id="copy">نسخ الإعدادات</button></div>
+<p id="status" role="status">احفظ ملف الشخصية وابعته للمساعد عشان يطبّقه على القناة.</p></article>
+<aside><div class="bar"><b>معاينة مباشرة</b><div class="choices"><button id="face">الوجه</button><button id="full">الشرح</button></div></div>
+<canvas width="860" height="860" aria-label="معاينة مقدّم القناة"></canvas>
+<div class="bar" style="margin:16px 0 0"><p>محاكاة الكلام من غير صوت</p><button id="pause">إيقاف الحركة</button></div></aside>
+</section>
+<details><summary>إعدادات الـEngine</summary><pre id="json"></pre></details>
+</main>
+<script type="module">
+/* PRESENTER */
+const config=/* SETTINGS */;
+const labels={hair:"الشعر",wave:"مموّج",curls:"كيرلي",crop:"قصير",bald:"أصلع",glasses:"النظارة",round:"مدوّرة",square:"مربّعة",none:"بدون",outfit:"اللبس",hoodie:"هودي",jacket:"جاكيت",tee:"تيشيرت",expression:"التعبير",curious:"فضولي",smile:"مبتسم",surprised:"مندهش",serious:"جاد",motion:"الحركة",natural:"طبيعية",calm:"هادية",lively:"نشيطة",still:"ثابتة",skin:"البشرة",hair_color:"لون الشعر",shirt:"الملابس",frames:"الإطار"};
+const el=id=>document.getElementById(id), c=document.querySelector("canvas").getContext("2d");
+let state={...config.values}, full=false, paused=false, time=0, last=0;
+const stringify=()=>JSON.stringify(state,null,2);
+function update(){
+  document.querySelectorAll("[data-key]").forEach(b=>b.setAttribute("aria-pressed",state[b.dataset.key]===b.value));
+  document.querySelectorAll("input[type=color]").forEach(b=>b.value=state[b.id]);
+  el("face").setAttribute("aria-pressed",!full);el("full").setAttribute("aria-pressed",full);
+  el("json").textContent=stringify();
+}
+for(const [key,choices] of Object.entries(config.options)){
+  const row=document.createElement("div");row.className="line";
+  const title=document.createElement("b");title.textContent=labels[key];row.append(title);
+  const group=document.createElement("div");group.className="choices";
+  for(const value of choices){
+    const b=document.createElement("button");b.textContent=labels[value];b.dataset.key=key;b.value=value;
+    b.onclick=()=>{state[key]=value;update()};group.append(b);
+  }
+  row.append(group);el("fields").append(row);
+}
+for(const k of Object.keys(state).filter(k=>!config.options[k])){
+  const l=document.createElement("label"),input=document.createElement("input");
+  input.id=k;input.type="color";input.oninput=()=>{state[k]=input.value;update()};
+  l.append(input,labels[k]);el("colors").append(l);
+}
+el("face").onclick=()=>{full=false;update()};el("full").onclick=()=>{full=true;update()};
+el("reset").onclick=()=>{state={...config.values};update()};
+el("pause").onclick=()=>{paused=!paused;el("pause").textContent=paused?"تشغيل الحركة":"إيقاف الحركة"};
+el("save").onclick=()=>{
+ const a=document.createElement("a");a.download="character.json";a.href=URL.createObjectURL(new Blob([stringify()],{type:"application/json"}));
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+};
+el("copy").onclick=async()=>{try{await navigator.clipboard.writeText(stringify());el("status").textContent="تم نسخ الإعدادات."}
+ catch{document.querySelector("details").open=true;el("status").textContent="انسخ الإعدادات من المربع تحت."}};
+el("file").onchange=async e=>{
+ try{
+   const input=JSON.parse(await e.target.files[0].text());
+   if(!input||Array.isArray(input)||typeof input!=="object"||!Object.keys(input).length)throw Error();
+   for(const [key,v] of Object.entries(input)){
+     if(!Object.hasOwn(config.defaults,key)||typeof v!=="string"||!(config.options[key]?.includes(v)??/^#[0-9a-f]{6}$/i.test(v)))throw Error();
+   }
+   state={...config.defaults,...input};update();el("status").textContent="تم تحميل التصميم.";
+ }catch{el("status").textContent="اختار ملف شخصية صالح بصيغة JSON."}
+};
+function draw(now){
+ if(!paused)time+=Math.min(50,now-last)/1000;last=now;
+ const mouth={open:Math.max(0,Math.sin(time*11)*.7+.25)*Math.max(0,Math.sin(time*2.1)),wide:.5+.32*Math.sin(time*7)};
+ c.clearRect(0,0,860,860);c.save();
+ if(full){c.translate(300,368);c.scale(1.35,1.35);c.translate(-221,-927);explain(c,"guide",config.accent,time,mouth,.55+.39*Math.sin(time*2),state)}
+ else{c.translate(430,430);c.scale(3.51,3.51);portrait(c,"guide",config.accent,time,mouth,state)}
+ c.restore();requestAnimationFrame(draw);
+}
+update();requestAnimationFrame(draw);
+</script></html>

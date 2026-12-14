@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>خطة القناة</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f5ef;color:#211932;margin:0;font:16px/1.7 system-ui,Arial,sans-serif}
+main{width:min(960px,93%);margin:32px auto}header,section{border-radius:22px;padding:clamp(18px,4vw,34px);margin:15px 0}
+header{background:#24193c;color:white}section{background:white;border:1px solid #dedbe4}
+h1,h2,p{margin:0 0 9px}h1{font-size:34px}header strong{font-size:42px;color:#ffdd67}header p{color:#eee8ff}
+#bar{display:flex;height:19px;border-radius:9px;overflow:hidden;margin:21px 0}#key{display:flex;gap:14px;flex-wrap:wrap}
+i{display:inline-block;height:11px;width:11px;margin-left:5px;border-radius:4px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid #eee;padding:10px 0}
+.row b{white-space:nowrap;font-size:14px}small{display:block;color:#736b83}#form{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+input{display:block;margin-top:5px;border-radius:10px;border:1px solid #d3ccdf;padding:12px;width:100%;font:inherit;direction:ltr;text-align:right}
+output{border-radius:12px;background:#f0ebff;color:#422791;padding:16px;display:block;font-weight:bold}
+@media(max-width:540px){#form{grid-template-columns:1fr}.row{align-items:start;gap:8px}.row b{font-size:12px}}
+</style>
+<main>
+<header><h1 id="name"></h1><p id="idea"></p><p id="audience"></p>
+<strong id="score"></strong> من المطلوب متاح بعد الإعداد
+<div id="bar"></div><div id="key"></div></header>
+<section><h2>حساب الوفر التقديري</h2>
+<p>استخدم نفس الموديل ونفس مستوى الجودة في التقديرين. احسب الكتابة والتعديلات والمحاولات، وسيب تكلفة الصوت والرندر خارج المقارنة.</p>
+<div id="form"></div><output id="result"></output>
+<small id="benchmark"></small></section>
+<section><h2>الاحتياجات بندًا بندًا</h2><p>النسب مبنية على وزن كل بند من إجمالي المطلوب. وقت التنفيذ واستهلاك التوكنز لهم حساب منفصل.</p><div id="rows"></div></section>
+</main>
+<script>
+const report=/* REPORT */;
+const el=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:2});
+const labels=/* LABELS */, colors={ready:'#35cc9a',setup:'#a493ff',build:'#ffbc61',editorial:'#ff8297',review:'#b6c0d1'};
+el('name').textContent=report.name;el('idea').textContent=report.idea;el('audience').textContent="الجمهور المستهدف — "+report.audience;
+el('score').textContent=fmt(report.covered_after_setup_percent)+"%";
+function add(container,tag,text=''){
+ const node=document.createElement(tag);node.textContent=text;container.append(node);return node;
+}
+for(const [k,v] of Object.entries(report.percent)){
+ if(v===0)continue;
+ const piece=add(el('bar'),'div');piece.style.background=colors[k];piece.style.flex=report.weights[k];
+ const key=add(el('key'),'span');add(key,'i').style.background=colors[k];key.append(labels[k]+' '+v+'%');
+}
+for(const item of report.requirements){
+ const r=add(el('rows'),'div');r.className="row";
+ const title=add(r,'div',item.reason);
+ add(title,'small','الوزن '+item.weight);
+ const state=add(r,'b');add(state,'i').style.background=colors[item.status];state.append(labels[item.status]);
+}
+const fields={episodes:"عدد الحلقات",setup_tokens:"توكنز إعداد القناة مرة واحدة",standalone_per_episode:"توكنز الحلقة من الصفر",engine_per_episode:"توكنز الحلقة بالمحرك"};
+for(const [k,v] of Object.entries(fields)){
+ const field=add(add(el("form"),"label",v),'input');
+ field.id=k;field.type='number';field.min=k==='setup_tokens'?0:1;field.max=1e12;field.placeholder="اكتب تقديرك";
+ field.value=report.forecast[k]??'';field.required=true;field.oninput=calculate;
+}
+function calculate(){
+ const result=el('result');
+ if(Object.keys(fields).some(k=>!el(k).validity.valid)){result.textContent="املأ الخانات الأربع بأعداد صحيحة عشان يظهر صافي الوفر.";return}
+ const [n,setup,base,per]=Object.keys(fields).map(k=>Number(el(k).value));
+ const net=(base-per)*n-setup;
+ result.textContent="من الصفر "+fmt(n*base)+" توكن، وبالمحرك مع الإعداد "+fmt(n*per+setup)+" توكن. "+(net<0?"الزيادة المتوقعة ":"الوفر المتوقع ")+fmt(Math.abs(net))+" توكن ("+fmt(Math.abs(100*net/(base*n)))+"٪). "+(base>per?"أول حلقة بعدها يبدأ الوفر الصافي هي رقم "+fmt(Math.floor(setup/(base-per))+1)+".":"بالقيم دي مفيش وفر صافي.");
+}
+calculate();
+const pair=report.benchmark;
+el('benchmark').textContent=pair?.status==="user_supplied_pair"?"فرق التوكنز في المقارنة المرفقة للحلقة "+pair.episode+" هو "+pair.saved_percent+"٪.":"لسه مفيش قياسين متطابقين للوفر الفعلي. الحاسبة بتستخدم تقديراتك بس.";
+</script></html>

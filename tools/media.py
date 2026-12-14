@@ -1,4 +1,5 @@
 """Resolve only selected graphics into a render. No remote lookups."""
+from tools import character
 from functools import lru_cache
 from pathlib import Path
 import json
@@ -64,8 +65,9 @@ def asset(key, channel):
 
 
 def validate(identity, channel):
-    if not isinstance(identity, dict) or set(identity) - {"presenter", "visibility", "logo", "auto_logos"}:
+    if not isinstance(identity, dict) or set(identity) - {"presenter", "visibility", "logo", "auto_logos", "character"}:
         raise ValueError("Expected identity with presenter, visibility, logo or auto_logos")
+    character.validate(identity.get("character", {}))
     if identity.get("presenter", "none") not in HOSTS:
         raise ValueError("Unknown presenter")
     if identity.get("visibility", "always") not in ("always", "selected"):
@@ -96,6 +98,7 @@ def prepare(scenes, profile):
     identity = profile.get("identity", {})
     channel = profile["channel"]
     for scene in scenes:
+        character.validate(scene.get("character", {}), scene=True)
         if type(scene.get("presenter", False)) is not bool:
             raise ValueError("Scene presenter must be true or false")
         if "media" not in scene:

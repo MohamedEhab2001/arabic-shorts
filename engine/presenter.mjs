@@ -1,6 +1,11 @@
 // Portraits in a 200-unit circle. All poses depend on absolute narration time.
-export function portrait(c, model, accent, time, mouth) {
-  const dark = "#20192E", white = "#fff9e8", skin = "#ffb676";
+const pace = look => ({calm:.55, lively:1.65, still:0}[look.motion] ?? 1);
+export function portrait(c, model, accent, time, mouth, look={}) {
+  if (model === "bot") look = {};
+  time *= pace(look);
+  const hair = look.hair_color || "#20192e";
+  const frames = look.frames || "#20192e";
+  const dark = "#20192E", white = "#fff9e8", skin = look.skin || "#ffb676";
   c.lineJoin = c.lineCap = "round";
   function paint(fill, width = 5, edge = dark) {
     if (fill) { c.fillStyle = fill; c.fill(); }
@@ -24,11 +29,18 @@ export function portrait(c, model, accent, time, mouth) {
   c.save();
   c.clip();
   c.translate(0, 1.7*sway-3*open);
-  rect(-68,53,136,79,40,bot ? white : "#7058f5");
+  rect(-68,53,136,79,40,bot ? white : (look.shirt || "#7058f5"));
   if (bot) {
     rect(-27,69,54,15,6,dark,2);
     rect(-23,73,6+40*open,7,3,accent,0);
   } else {
+    if (look.outfit === "hoodie") {
+      rect(-55,51,110,26,13,look.shirt || "#7058f5",5);
+      line("M-17 70v19M17 70v19",4,white);
+    } else if (look.outfit === "jacket") {
+      line("M-30 55L0 99L30 55",14,white);
+      line("M-40 61L-16 94M40 61L16 94",4);
+    }
     line("M-30 56 Q-23 86 24 58",7);
     line("M-26 60 Q-21 75 18 61",4,white);
     line("M-42 82V99 M42 82V99");
@@ -47,33 +59,53 @@ export function portrait(c, model, accent, time, mouth) {
   } else {
     for (const x of [-54,54]) ellipse(x,9,13,15,skin,5);
     rect(-51,-60,106,118,45,skin);
-    line("M-42 -8L-49 -35Q-55 -61 -26 -59Q-11 -86 8 -65Q43 -89 48 -51Q67 -43 49 -23",19);
-    line("M-45 -20Q-29 -23 -20 -42Q18 -27 48 -41",16);
-    line("M-29 -57Q-17 -71 -6 -57M6 -60Q22 -72 33 -64",5,"#504262");
+    if (look.hair === "curls") {
+      for (const [x,y] of [[-48,-32],[-41,-53],[-22,-66],[0,-62],[20,-67],[38,-55],[49,-36]])
+        ellipse(x,y,17,17,hair,0);
+      line("M-29 -69q7 -9 14 -2M12 -68q7 -9 14 -2",4,white);
+    } else if (look.hair === "crop") {
+      line("M-46 -16Q-56 -57 -21 -58H29Q57 -57 50 -16",12,hair);
+      line("M-35 -47H39",15,hair);
+    } else if (look.hair !== "bald") {
+      line("M-42 -8L-49 -35Q-55 -61 -26 -59Q-11 -86 8 -65Q43 -89 48 -51Q67 -43 49 -23",19,hair);
+      line("M-45 -20Q-29 -23 -20 -42Q18 -27 48 -41",16,hair);
+      line("M-29 -57Q-17 -71 -6 -57M6 -60Q22 -72 33 -64",5,"#ffffff44");
+    }
     for(const x of [-22,28]) {
-      ellipse(x,0,23,22,white,5);
+      if (look.glasses==="none") ellipse(x,0,14,17,white,2);
+      else {
+        if (look.glasses==="square") rect(x-22,-19,44,38,9,white,0);
+        else ellipse(x,0,22,22,white,0);
+        c.lineWidth=5; c.strokeStyle=frames; c.stroke();
+      }
       if(blink) line("M"+(x-7)+" 0h14",4);
       else {
         ellipse(x+4,0,7,11,dark,0);
         ellipse(x+6,-4,2.6,3,white,0);
       }
-      line("M"+(x-10)+" -27q9 -5 18 -2",4);
+      const lift = look.expression==="surprised" || (look.expression==="curious" && x>0);
+      line("M"+(x-10)+" "+(lift?-34:-27)+(look.expression==="serious" ? "l18 0" : "q9 -5 18 -2"),4);
+
     }
-    line("M0 0H5M4 10l5 9h-7",3);
+    if (look.glasses!=="none") line("M0 0H5",4,frames);
+    line("M4 10l5 9h-7",3);
     if(open>.08){
       ellipse(5,36,10+7*wide,3+10*open,dark,2);
       ellipse(5,38+4*open,8,open*4,"#ff786b",0);
-    } else line("M-8 32Q6 44 19 31",4);
+    } else if (look.expression==="surprised") ellipse(5,35,7,9,dark,0);
+    else if (look.expression==="serious") line("M-6 36H16",4);
+    else if (look.expression==="curious") line("M-6 37Q7 39 15 31",4);
+    else line("M-8 32Q6 44 19 31",4);
     line("M-7 50Q5 54 14 50",4);
   }
   c.restore();
 }
 
 // A larger speaking pose leaves the right half of the stage for choices.
-export function explain(c, model, accent, time, mouth, progress) {
+export function explain(c, model, accent, time, mouth, progress, look={}) {
   const bot = model === "bot";
-  const ink = "#20192e", sleeve = bot ? "#fff9e8" : "#7058f5";
-  const skin = bot ? accent : "#ffb676";
+  const ink = "#20192e", sleeve = bot ? "#fff9e8" : (look.shirt || "#7058f5");
+  const skin = bot ? accent : (look.skin || "#ffb676");
   c.save();
   c.translate(221, 927 + Math.max(0,1-progress*7)**3 * 380);
   c.scale(1.74,1.74);
@@ -88,11 +120,11 @@ export function explain(c, model, accent, time, mouth, progress) {
   shape("M-28 94H27L27 113H-28Z",accent);
   c.save();
   c.translate(62,98);
-  c.rotate(-.98+1.01*progress+.11*Math.sin(9*time));
+  c.rotate(pace(look) ? -.98+1.01*progress+.11*Math.sin(9*time*pace(look)) : -.45);
   shape("M2 -24L51 -18L46 19L0 23",sleeve);
   shape("M47 -13L76 -9L85 -17Q93 -26 96 -14L93 -7L119 -7Q136 0 118 7L103 8Q102 25 81 20L48 15Z",skin);
   c.restore();
   c.translate(0,-19);
-  portrait(c,model,accent,time,mouth);
+  portrait(c,model,accent,time,mouth,look);
   c.restore();
 }

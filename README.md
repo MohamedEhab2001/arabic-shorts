@@ -6,6 +6,11 @@ Soundtrack: the voice, a quiet music bed generated in code that ducks under the 
 a pop when a card appears and ticks while a counter runs. `--no-music` drops the music, `--no-sfx` the effects.
 Captions light up word by word with the voice (`--no-word-sync` for plain lines).
 
+## First run
+
+Run `python3 shorts.py` for the Arabic interview, or use `python3 shorts.py start --questions`
+for an agent. See [channel planning, savings and the offline character builder](docs/START.md).
+
 ## Channels and render styles
 
 Run `python3 shorts.py channel options` for presenters and styles. See the

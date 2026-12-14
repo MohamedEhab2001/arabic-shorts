@@ -58,16 +58,17 @@ export async function prepareIdentity({timeline, width, height, brand}) {
     draw({scene, time, seconds, thumbnail, progress, presenterPose, hasPresenter}) {
       ctx.clearRect(0,0,width,height);
       if (hasPresenter) {
+        const look = {...identity.character, ...scene.character};
         const index = env ? Math.floor(time*env.rate) : 0;
         const mouth = env && {open:env.open[index], wide:env.wide[index]};
         if (presenterPose === "explain") {
-          explain(ctx, identity.presenter, brand.accent || "#ffd231", time, mouth, progress);
+          explain(ctx, identity.presenter, brand.accent || "#ffd231", time, mouth, progress, look);
         } else {
           ctx.save();
           ctx.translate(...slots.left);
-          const k = 1.08 + .035*Math.sin(time*4);
+          const k = 1.08 + (look.motion==="still" ? 0 : .035*Math.sin(time*4));
           ctx.scale(k,k);
-          portrait(ctx, identity.presenter, brand.accent || "#ffd231", time, mouth);
+          portrait(ctx, identity.presenter, brand.accent || "#ffd231", time, mouth, look);
           ctx.restore();
         }
       }
