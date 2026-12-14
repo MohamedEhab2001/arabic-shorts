@@ -1,0 +1,28 @@
+{
+  "name": "من جوّه",
+  "slug": "men-gowwa",
+  "idea": "نفهم إزاي الخدمات اللي بنستخدمها كل يوم بتشتغل وبتكسب، بحكاية مصرية قصيرة وسؤال يخلي المشاهد يجرّب يجاوب.",
+  "audience": "جمهور عربي عام من غير خلفية تقنية",
+  "style": "ink-pop",
+  "presenter": "guide",
+  "visibility": "always",
+  "accent": "#ffd231",
+  "auto_logos": ["logo:whatsapp", "logo:youtube", "logo:tiktok", "logo:instagram"],
+  "character": {
+    "hair": "curls",
+    "glasses": "square",
+    "outfit": "hoodie",
+    "expression": "curious",
+    "motion": "natural",
+    "skin": "#ffb676",
+    "hair_color": "#302035",
+    "shirt": "#594dde",
+    "frames": "#20192e"
+  },
+  "requirements": [
+    "video", "captions", "music", "thumbnail", "lipsync", "shot:quiz",
+    "brand", "character", "gemini",
+    "build:مشهد عام يوضح حركة الفلوس بين العميل والشركة والمنصة",
+    "script", "research"
+  ]
+}

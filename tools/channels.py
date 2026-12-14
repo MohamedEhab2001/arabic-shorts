@@ -159,6 +159,14 @@ def customize(args, profile):
     media.validate(profile.get("identity", {}), args.slug)
 
 
+def write_profile(path, profile):
+    import tempfile
+    with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
+        draft = Path(tmp) / "channel.json"
+        draft.write_text(json.dumps(profile, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        draft.replace(path)
+
+
 def run(args):
     if args.action == "create":
         return create(args)
@@ -170,10 +178,7 @@ def run(args):
         profile = read(path)
         if args.action == "set":
             customize(args, profile)
-            temp = path.with_suffix(".json.tmp")
-            with temp.open("x") as stream:
-                stream.write(json.dumps(profile, ensure_ascii=False, indent=2) + "\n")
-            temp.replace(path)
+            write_profile(path, profile)
         data = {k: profile.get(k, {}) for k in ("style", "brand", "identity")}
     print(json.dumps(data, ensure_ascii=False, indent=2))
 
@@ -193,6 +198,11 @@ def create(args):
                "variants": {"egy": {"voice": "Orus", "style": "Read in Egyptian Arabic."}}}
     customize(args, profile)
     files = {"channel.json": profile}
+    if getattr(args, "brief", None):
+        files["brief.json"] = args.brief
+        if args.brief.get("character"):
+            profile["identity"]["character"] = args.brief["character"]
+            media.validate(profile["identity"], key)
     starter = directory / "starter.json"
     if starter.is_file():
         files["episodes/intro/episode.json"] = {**read(starter), "channel": key, "id": "intro"}

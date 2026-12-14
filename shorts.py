@@ -17,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-from tools import channels, components, media, covers, elevenlabs, publisher, usage
+from tools import channels, character, start, components, media, covers, elevenlabs, publisher, usage
 
 ROOT = Path(__file__).resolve().parent
 SR = 48000
@@ -931,7 +931,17 @@ def main():
     components.register(sub)
     channels.register(sub)
     media.register(sub)
-    a = ap.parse_args()
+    start.register(sub)
+    character.register(sub)
+    a = ap.parse_args(None if len(sys.argv) > 1 else ["start"])
+    if a.cmd in ("character", "start", "plan", "capabilities"):
+        try:
+            result = character.run(a) if a.cmd == "character" else start.run(a)
+            if not (a.cmd == "start" and not a.brief and not a.questions and sys.stdin.isatty()):
+                print(json.dumps(result, ensure_ascii=False, indent=2))
+        except (ValueError, OSError, EOFError) as exc:
+            ap.error(str(exc))
+        return
     if a.cmd in ("channel", "components", "media"):
         try:
             if a.cmd == "media":
