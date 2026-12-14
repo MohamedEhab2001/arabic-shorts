@@ -6,6 +6,7 @@
 <title>معاينة الهوية</title>
 <style>
 @font-face{font-family:Cairo;src:url(data:font/ttf;base64,@Cairo@);font-weight:200 1000}
+@font-face{font-family:Alexandria;src:url(data:font/ttf;base64,@Alexandria@);font-weight:100 900}
 @font-face{font-family:Title;src:url(data:font/ttf;base64,@Lalezar@)}
 *{box-sizing:border-box}
 body{background:#f5f3ed;color:#21172e;font:16px Cairo,sans-serif;margin:0;padding:3vw}
@@ -24,7 +25,7 @@ output{font:14px monospace;direction:ltr}summary{cursor:pointer}pre{white-space:
 <template>
 <article>
 <canvas width="600" height="820"></canvas>
-<header><b></b><select aria-label="الخط"><option>Lalezar</option><option>Cairo</option></select></header>
+<header><b></b><select aria-label="الخط"><option>Lalezar</option><option>Cairo</option><option value="Alexandria">Alexandria + Cairo</option></select></header>
 <label>العنوان <output></output><input type="color"></label>
 <label>الخلفية <output></output><input type="color"></label>
 <details><summary>إعدادات المعاينة</summary><pre dir="ltr"></pre></details>
@@ -33,7 +34,7 @@ output{font:14px monospace;direction:ltr}summary{cursor:pointer}pre{white-space:
 <script type="module">
 /* ART */
 const channelName=/* NAME */;
-await Promise.all([document.fonts.load("70px Title"),document.fonts.load("70px Cairo")]);
+await Promise.all([document.fonts.load("70px Title"),document.fonts.load("70px Cairo"),document.fonts.load("700 70px Alexandria"),document.fonts.load("700 47px Cairo")]);
 function sample(letter,fg,bg,fontName){
   const card=document.querySelector("template").content.firstElementChild.cloneNode(true);
   document.querySelector("section").append(card);
@@ -50,7 +51,7 @@ function sample(letter,fg,bg,fontName){
     place(300,455,-.15,.93,()=>envelope(.4));
     place(409,554,.17,.91,()=>coin(.2));
     box(300,733,438,80,40,paper,7);
-    text("مين بيدفع؟",300,738,47,ink,372);
+    bodyText("مين بيدفع؟",300,738,47,ink,372);
     for(const input of [a,b])input.parentElement.querySelector("output").textContent=input.value;
     card.querySelector("pre").textContent=JSON.stringify({style:"ink-pop",accent:a.value,background:b.value,font:font.value},null,2);
   }

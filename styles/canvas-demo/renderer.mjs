@@ -1,8 +1,10 @@
 // Minimal reference style. No map dependencies.
-export async function setup({stage, width, height}) {
+export async function setup({stage, width, height, theme}) {
   stage.width = width;
   stage.height = height;
-  await document.fonts.load("68px Cairo");
+  if (theme.font === "Alexandria") {
+    await Promise.all([document.fonts.load("700 68px Alexandria"), document.fonts.load("700 68px Cairo")]);
+  } else await document.fonts.load("68px Cairo");
 }
 
 export async function renderFrame(frame) {
@@ -12,7 +14,7 @@ export async function renderFrame(frame) {
   ctx.fillRect(0, 0, width, height);
   ctx.fillStyle = brand.accent || "#fff";
   ctx.textAlign = "center";
-  ctx.font = "68px Cairo";
+  ctx.font = theme.font === "Alexandria" ? "700 68px Alexandria" : "68px Cairo";
   ctx.fillText(brand.name, width / 2, height * .25, width * .88);
   for (const el of scene.elements) {
     if (el.type === "component") continue;
@@ -25,6 +27,7 @@ export async function renderFrame(frame) {
   ctx.fillRect(0, height - 18, width * progress, 18);
   const caption = scene.captions.find(c => c.start <= time && c.end > time);
   if (caption && timeline.showCaptions !== false) {
+    if (theme.font === "Alexandria") ctx.font = "700 68px Cairo";
     ctx.fillStyle = "#fff";
     ctx.fillText(caption.text, width / 2, height * .75, width * .9);
   }

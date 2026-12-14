@@ -3,7 +3,10 @@ export const ink="#21172e", paper="#fff6db", red="#ff5045", gold="#ffca28",
   green="#22de9c", lilac="#b5a1ff", blue="#5740ef", pink="#ff9ac5";
 const tau=Math.PI*2;
 let c, titleFont;
-export function bind(ctx, font){ titleFont=font==="Cairo"?"Cairo":"Title"; c=ctx; c.lineJoin=c.lineCap="round"; }
+export function bind(ctx, font){
+  titleFont=font==="Alexandria"?"Alexandria":font==="Cairo"?"Cairo":"Title";
+  c=ctx; c.lineJoin=c.lineCap="round";
+}
 export function place(x,y,r,s,draw){
   c.save(); c.translate(x,y); c.rotate(r); c.scale(s,s); draw(); c.restore();
 }
@@ -22,8 +25,12 @@ export function path(d,color,w=12,edge=ink){
   if(color){c.fillStyle=color;c.fill(p);}
   if(w){c.lineWidth=w;c.strokeStyle=edge;c.stroke(p);}
 }
-export function text(str,x,y,size,color=ink,width=930,stroke=0,edge=ink){
-  c.font=size+"px "+titleFont; c.textBaseline="middle";c.textAlign="center";
+export function bodyText(str,x,y,size,color=ink,width=930){
+  text(str,x,y,size,color,width,0,ink,true);
+}
+export function text(str,x,y,size,color=ink,width=930,stroke=0,edge=ink,body=false){
+  c.font=titleFont==="Alexandria" ? "700 "+size+"px "+(body?"Cairo":"Alexandria") : size+"px "+titleFont;
+  c.textBaseline="middle";c.textAlign="center";
   c.direction=/[\u0600-\u06ff]/.test(str)?"rtl":"ltr";
   if(stroke){c.strokeStyle=edge;c.lineWidth=stroke;c.strokeText(str,x,y,width);}
   c.fillStyle=color;c.fillText(str,x,y,width);
@@ -120,7 +127,7 @@ export function slip(t,amount,label){
   path("M-284 -340H284V302L241 337L200 302L160 337L120 302L80 337L40 302L0 337L-40 302L-80 337L-120 302L-160 337L-200 302L-240 337L-284 302Z",paper);
   place(0,-219,.1,.37,()=>pizza(t));
   for(let i=-4;i<=4;i++)box(i*56,-108,33,7,1,ink,0);
-  text(label,0,-33,72,ink,510);
+  bodyText(label,0,-33,72,ink,510);
   text(amount,0,106,173,ink,510);
   for(let i=0;i<47;i++)box(-229+i*10,233,2+(i*17%7),76,0,ink,0);
 }

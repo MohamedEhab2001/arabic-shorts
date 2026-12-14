@@ -1,4 +1,4 @@
-import {bind,ink,paper,red,gold,green,lilac,blue,pink,place,oval,box,path,text,star,shine,eyes,envelope,pizza,slice,coin,store,scooter,slip} from "./art.mjs";
+import {bind,ink,paper,red,gold,green,lilac,blue,pink,place,oval,box,path,text,bodyText,star,shine,eyes,envelope,pizza,slice,coin,store,scooter,slip} from "./art.mjs";
 
 const clamp=n=>Math.min(1,Math.max(0,n));
 const ease=n=>1-(1-clamp(n))**3;
@@ -12,7 +12,10 @@ export async function setup({stage,width,height,brand,timeline}){
   footer=document.querySelector("footer");
   footer.style.setProperty("--accent",brand.accent || gold);
   for(const sc of timeline.scenes)if(!Object.hasOwn(palette,sc.shot))throw Error("Unsupported shot "+sc.shot);
-  await Promise.all([document.fonts.load("132px Title"),document.fonts.load("900 59px Cairo")]);
+  const paired=timeline.theme?.font==="Alexandria";
+  footer.style.fontWeight=paired?"700":"900";
+  await Promise.all([document.fonts.load(paired?"700 132px Alexandria":"132px Title"),
+    document.fonts.load(footer.style.fontWeight+" 59px Cairo")]);
 }
 function burst(t){
   ctx.save();ctx.globalAlpha=.11;
@@ -25,7 +28,7 @@ function tag(label,x,y,r,color,size=79,w=500){
   place(x,y,r,1,()=>{
     box(7,12,w,size*1.42,20,ink,8);
     box(0,0,w,size*1.42,20,color,9);
-    text(label,0,7,size,ink,w-42);
+    bodyText(label,0,7,size,ink,w-42);
   });
 }
 function title(label,y=400,size=152,color=paper){
@@ -70,7 +73,7 @@ function score(frame){
       place(0,0,0,.43,()=>envelope(t,gold));
     });
   }
-  text("كل ظرف = ١٠٠ رسالة",540,1332,52);
+  bodyText("كل ظرف = ١٠٠ رسالة",540,1332,52);
 }
 function draw(frame){
   const {progress:p,seconds:s,time:t,scene:{shot,headline:h,badge:b,choices}}=frame;
