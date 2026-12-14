@@ -14,6 +14,44 @@
       "font": "Alexandria",
       "image_source": "generated",
       "logo": "local:brand"
+    },
+    "character": {
+      "presenter": "cube-eye",
+      "visibility": "selected"
+    },
+    "motion": {
+      "pace": "إيقاع ديناميكي بيتغير حسب السكريبت والمعلومة، من غير مشاهد ثابتة مملة.",
+      "transitions": "انتقالات بين العناصر مرتبطة بالشرح، مع حركة الكاميرا وتفاعل المكعب مع الرسومات في المشاهد المختارة."
+    },
+    "voice": {
+      "provider": "gemini",
+      "voice": "Orus",
+      "dialect": "Egyptian Arabic",
+      "delivery": "أسلوب فضولي وذكي، بخفة دم طبيعية ومن غير حماس مبالغ فيه.",
+      "speed": 1.1
+    },
+    "content": {
+      "hook": "نختار حسب الموضوع سؤال يثير الفضول، أو معلومة مفاجئة، أو موقف يومي يشد المشاهد في أول ثانيتين من غير مقدمات.",
+      "storytelling": "نحكي قصة بسيطة تناسب الموضوع ونكشف المعلومة تدريجيًا، مع أمثلة بصرية وأرقام حقيقية عند الحاجة.",
+      "ending": "قفلة مُرضية تربط النهاية بالبداية، ونتجنب تكرار طلب اللايك والفولو."
+    },
+    "assessment": {
+      "requirements": [
+        "video",
+        "captions",
+        "music",
+        "thumbnail",
+        "import_voice",
+        "usage",
+        "brand",
+        "gemini",
+        "script",
+        "research",
+        "presenter",
+        "lipsync",
+        "character",
+        "custom_animation"
+      ]
     }
   },
   "proposal": null,

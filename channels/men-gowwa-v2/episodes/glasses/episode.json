@@ -1,0 +1,240 @@
+{
+  "id": "glasses",
+  "title": "إزاي نضّارة النظر بتخلّيك تشوف البعيد بوضوح؟",
+  "channel": "men-gowwa-v2",
+  "sources": [
+    {
+      "url": "https://www.nei.nih.gov/eye-health-information/eye-conditions-and-diseases/nearsightedness-myopia",
+      "claim": "Myopia focuses distant light in front of the retina. Corrective lenses compensate."
+    },
+    {
+      "url": "https://nba.uth.tmc.edu/neuroscience/m/s2/chapter14.html",
+      "claim": "Myopia and optical correction using a diverging lens."
+    }
+  ],
+  "youtube": {
+    "thumbnail_at": 0.7,
+    "description": "٣٨ ولا ٣٩؟ بنشوف من جوّه العين إزاي عدسة نضارة قصر النظر بتغيّر مسار الضوء. الرسم مبسّط للتوضيح."
+  },
+  "scenes": [
+    {
+      "id": "bus",
+      "say": {
+        "egy": "الأتوبيس ده رقمه تمانية وتلاتين، ولا تسعة وتلاتين؟"
+      },
+      "caption": {
+        "egy": "الأتوبيس ده رقمه تمانية وتلاتين، ولا تسعة وتلاتين؟"
+      },
+      "elements": [
+        {
+          "type": "custom",
+          "name": "optics",
+          "props": {
+            "i": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "clear",
+      "say": {
+        "egy": "أهو! أول ما لبست النضّارة، الرقم وضح."
+      },
+      "caption": {
+        "egy": "أهو! أول ما لبست النضارة، الرقم وضح."
+      },
+      "elements": [
+        {
+          "type": "custom",
+          "name": "optics",
+          "props": {
+            "i": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "question",
+      "say": {
+        "egy": "طب إيه اللي اتغيّر في ثانية؟"
+      },
+      "caption": {
+        "egy": "طب إيه اللي اتغير في ثانية؟"
+      },
+      "presenter": true,
+      "character": {
+        "expression": "curious",
+        "motion": "lively"
+      },
+      "presenterPose": "explain",
+      "elements": [
+        {
+          "type": "custom",
+          "name": "optics",
+          "props": {
+            "i": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "source",
+      "say": {
+        "egy": "لو عندك قِصَر نَظَر، بصّ على النور اللي جاي من نقطة في الرقم."
+      },
+      "caption": {
+        "egy": "لو عندك قصر نظر، بص على النور اللي جاي من نقطة في الرقم."
+      },
+      "presenter": true,
+      "character": {
+        "expression": "serious",
+        "motion": "lively"
+      },
+      "elements": [
+        {
+          "type": "custom",
+          "name": "optics",
+          "props": {
+            "i": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "retina",
+      "say": {
+        "egy": "المفروض عينك تجمّع النور ده في نقطة على الشَّبَكيّة، في ضهر العين."
+      },
+      "caption": {
+        "egy": "المفروض عينك تجمع النور ده في نقطة على الشبكية، في ضهر العين."
+      },
+      "elements": [
+        {
+          "type": "custom",
+          "name": "optics",
+          "props": {
+            "i": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "early",
+      "say": {
+        "egy": "بس في قِصَر النَّظَر، النور بيتجمّع قبل ما يوصل لها."
+      },
+      "caption": {
+        "egy": "بس في قصر النظر، النور بيتجمع قبل ما يوصل لها."
+      },
+      "elements": [
+        {
+          "type": "custom",
+          "name": "optics",
+          "props": {
+            "i": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "spot",
+      "say": {
+        "egy": "وبعدين يتفرّق تاني، فيوصل لها بُقعة بدل نقطة."
+      },
+      "caption": {
+        "egy": "وبعدين يتفرق تاني، فيوصل لها بقعة بدل نقطة."
+      },
+      "elements": [
+        {
+          "type": "custom",
+          "name": "optics",
+          "props": {
+            "i": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "overlap",
+      "say": {
+        "egy": "تخيّل بقى كل نقطة في الرقم عملت كده. البُقَع تركب على بعض، والرقم يِتْشَوِّش."
+      },
+      "caption": {
+        "egy": "تخيل بقى كل نقطة في الرقم عملت كده. البقع تركب على بعض، والرقم يتشوش."
+      },
+      "elements": [
+        {
+          "type": "custom",
+          "name": "optics",
+          "props": {
+            "i": 7
+          }
+        }
+      ]
+    },
+    {
+      "id": "diverge",
+      "say": {
+        "egy": "هنا بقى المفاجأة! عدسة النضّارة دي بتفرّق النور شوية، قبل ما يدخل عينك."
+      },
+      "caption": {
+        "egy": "هنا بقى المفاجأة! عدسة النضارة دي بتفرق النور شوية، قبل ما يدخل عينك."
+      },
+      "presenter": true,
+      "character": {
+        "expression": "surprised",
+        "motion": "lively"
+      },
+      "elements": [
+        {
+          "type": "custom",
+          "name": "optics",
+          "props": {
+            "i": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "correct",
+      "say": {
+        "egy": "فعيْنك تجمّعه على الشَّبَكيّة بالظبط."
+      },
+      "caption": {
+        "egy": "فعينك تجمعه على الشبكية بالظبط."
+      },
+      "elements": [
+        {
+          "type": "custom",
+          "name": "optics",
+          "props": {
+            "i": 9
+          }
+        }
+      ]
+    },
+    {
+      "id": "catch",
+      "say": {
+        "egy": "والبُقعة ترجع نقطة. أهو تمانية وتلاتين! الحق اركب!"
+      },
+      "caption": {
+        "egy": "والبقعة ترجع نقطة. أهو تمانية وتلاتين! الحق اركب!"
+      },
+      "presenter": true,
+      "character": {
+        "expression": "smile",
+        "motion": "lively"
+      },
+      "elements": [
+        {
+          "type": "custom",
+          "name": "optics",
+          "props": {
+            "i": 10
+          }
+        }
+      ]
+    }
+  ]
+}

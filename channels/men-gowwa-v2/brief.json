@@ -1,0 +1,26 @@
+{
+  "slug": "men-gowwa-v2",
+  "name": "من جوّه",
+  "idea": "بنكشف إزاي الحاجات اللي بنشوفها ونستخدمها كل يوم بتشتغل، من التكنولوجيا والبيزنس لتفاصيل الحياة اليومية.",
+  "audience": "الجمهور العربي كله، بلهجة مصرية خفيفة ومفهومة، من غير ما نحتاج خلفية تقنية.",
+  "style": "clean-illustration",
+  "accent": "#FF8A24",
+  "presenter": "cube-eye",
+  "visibility": "selected",
+  "requirements": [
+    "video",
+    "captions",
+    "music",
+    "thumbnail",
+    "import_voice",
+    "usage",
+    "brand",
+    "gemini",
+    "script",
+    "research",
+    "presenter",
+    "lipsync",
+    "character",
+    "custom_animation"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "style": "clean-illustration",
+  "brand": {
+    "name": "من جوّه",
+    "accent": "#FF8A24"
+  },
+  "theme": {
+    "background": "#FFF5E4",
+    "font": "Alexandria",
+    "ink": "#102A43"
+  },
+  "identity": {
+    "presenter": "cube-eye",
+    "visibility": "selected",
+    "logo": "local:brand",
+    "auto_logos": []
+  },
+  "voices": {
+    "egy": {
+      "provider": "gemini",
+      "playback_speed": 1.1
+    }
+  },
+  "variants": {
+    "egy": {
+      "voice": "Orus",
+      "style": "Egyptian Arabic. أسلوب فضولي وذكي، بخفة دم طبيعية ومن غير حماس مبالغ فيه."
+    }
+  }
+}
