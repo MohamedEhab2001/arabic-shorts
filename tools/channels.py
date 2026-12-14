@@ -96,7 +96,7 @@ def load(folder, channel=None):
     ep["channel"] = profile["channel"]
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", ep["id"]):
         raise ValueError("Invalid episode ID")
-    for field in ("music", "showCaptions", "digits", "target_seconds", "drift", "bloom"):
+    for field in ("music", "showCaptions", "digits", "target_seconds", "drift"):
         if field in profile:
             ep.setdefault(field, profile[field])
     ep["variants"] = merge(profile.get("variants", {}), ep.get("variants", {}))

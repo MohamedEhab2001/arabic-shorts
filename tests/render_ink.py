@@ -1,4 +1,4 @@
-"""Smoke test the Lite compiler through the real WebGL renderer."""
+"""Smoke test the Lite compiler through the 2D renderer."""
 from pathlib import Path
 import tempfile
 import unittest
@@ -10,13 +10,13 @@ from PIL import Image
 import shorts
 
 
-class PocketCity(unittest.TestCase):
-    def test_phone_opens(self):
+class InkPop(unittest.TestCase):
+    def test_distinct_shots(self):
         folder, ep = shorts.load_episode(shorts.ROOT / "channels/men-gowwa/episodes/whatsapp")
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
             with patch.object(shorts, "render_paths", return_value=(out, out / "work", "pilot")):
-                shorts.build_variant(folder, ep, "egy", True, "mock", 15, stills="0,1.6,4")
+                shorts.build_variant(folder, ep, "egy", True, "mock", 15, stills="0,2,5")
             frames = []
             for path in sorted((out / "stills_egy").glob("*.png")):
                 with Image.open(path) as im:

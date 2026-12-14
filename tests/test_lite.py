@@ -14,8 +14,10 @@ class Lite(unittest.TestCase):
     def test_compiles_into_ordinary_scenes(self):
         ep = channels.load(PILOT)
         self.assertNotIn("lite", ep)
-        self.assertEqual(len(ep["scenes"]), 7)
-        self.assertEqual(ep["scenes"][1]["badge"], "رسالة من العميل")
+        self.assertEqual(len(ep["scenes"]), 16)
+        self.assertEqual(ep["scenes"][12]["badge"], "8,000")
+        self.assertEqual(ep["scenes"][12]["envelopes"], 80)
+        self.assertEqual(ep["scenes"][14]["choices"], ["10,000", "100", "8,000"])
         self.assertEqual(ep["variants"]["egy"]["voice"], "Orus")
         self.assertEqual(channels.resolve({})["voices"]["egy"]["provider"], "elevenlabs")
 
@@ -25,7 +27,7 @@ class Lite(unittest.TestCase):
         starts = timing["scene_starts"]
         self.assertEqual(len(starts), len(ep["scenes"]))
         self.assertEqual(starts[0], 0)
-        for scene, start, end in zip(ep["scenes"], starts, starts[1:] + [32.4]):
+        for scene, start, end in zip(ep["scenes"], starts, starts[1:] + [32.39]):
             times = timing["word_boundaries"][scene["id"]]
             self.assertEqual(len(times), len(scene["say"]["egy"].split()) + 1)
             self.assertLessEqual(start, times[0])
@@ -38,7 +40,7 @@ class Lite(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             for overrides in ({"lite": []}, {"scenes": []}, {"channel": "map-and-story"},
                               *({"lite": [{**shot, **bad}]} for bad in
-                                ({"shot": "unknown"}, {"say": " "}, {"headline": 0},
+                                ({"shot": "quiz"}, {"shot": "send", "badge": "105"}, {"shot": "unknown"}, {"say": " "}, {"headline": 0},
                                  {"badge": "x"*27}, {"script": "alert()"}))):
                 (Path(tmp) / "episode.json").write_text(json.dumps({**data, **overrides}))
                 with self.subTest(overrides=overrides), self.assertRaises(ValueError):

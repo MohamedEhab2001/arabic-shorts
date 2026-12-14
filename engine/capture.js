@@ -48,8 +48,6 @@ function serve() {
   if (manifest.api !== 1) throw Error("Unsupported style API");
   const srv = await serve();
   const port = srv.address().port;
-  // 3D globe scenes need WebGL; headless Chromium on a server without a GPU gets it from SwiftShader (software, slower)
-  const hasGlobe = (tl.scenes || []).some((s) => s.view === "globe");
   const workers = stills ? 1 : Number(opt("workers", 1));
   if (!Number.isInteger(workers) || workers < 1 || workers > 4 || !Number.isInteger(fps) || fps < 1 || !Number.isFinite(blurN)) {
     throw new Error("Expected 1–4 workers, a positive integer frame rate and a finite motion blur sample count");
@@ -59,7 +57,6 @@ function serve() {
   try {
     browser = await chromium.launch({
       executablePath: process.env.CHROMIUM_PATH || undefined,
-      args: hasGlobe || manifest.webgl ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] : [],
     });
     const viewport = { width: 1080, height: 1920 };
     const startPage = async () => {

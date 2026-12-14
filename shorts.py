@@ -742,7 +742,7 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
     timeline.update(style=profile["style"], brand=profile["brand"], theme=profile.get("theme", {}), fps=fps)
     if animation:
         timeline["animation"] = animation
-    for option in ("drift", "bloom", "showCaptions"):
+    for option in ("drift", "showCaptions"):
         if option in ep:
             timeline[option] = ep[option]
     adapter = channels.pipeline(ep)

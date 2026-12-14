@@ -1,5 +1,10 @@
 """Compile a short list of shot choices into the ordinary scene contract."""
-SHOTS = ("reveal", "ask", "reply", "offer", "charge", "delivery", "end")
+SHOTS = (
+    "alert", "unread", "cash", "shop",
+    "ask", "ride", "stamp", "calendar",
+    "offer", "ad", "bill", "send",
+    "delivered", "read", "quiz", "total",
+)
 
 
 def expand(ep):
@@ -20,4 +25,20 @@ def expand(ep):
             raise ValueError(f"Shot {i}: badge must be at most 26 characters")
         scenes.append({"id": f"shot{i}", "shot": item["shot"], "headline": item["headline"],
                        "say": {"egy": item["say"]}, "badge": badge, "elements": []})
+    counts = {}
+    for scene in scenes:
+        key, label = scene["shot"], scene["badge"]
+        if key in ("send", "delivered", "read"):
+            raw = label.replace(",", "")
+            if not raw.isascii() or not raw.isdigit() or label not in (raw, f"{int(raw):,}"):
+                raise ValueError(f"{key} needs a numerical badge")
+            count = int(raw)
+            if not 0 <= count <= 10000 or count % 100:
+                raise ValueError("Each envelope represents 100 messages, up to 10,000")
+            scene["envelopes"] = count // 100
+            counts[key] = label
+        if key == "quiz":
+            if not counts.keys() >= {"send", "delivered", "read"}:
+                raise ValueError("Place the three counts before the quiz")
+            scene["choices"] = [counts[k] for k in ("send", "read", "delivered")]
     ep["scenes"] = scenes

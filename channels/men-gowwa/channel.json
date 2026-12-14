@@ -1,6 +1,6 @@
 {
-  "style": "pocket-city",
-  "brand": {"name": "من جوّه", "accent": "#62ffbb"},
+  "style": "ink-pop",
+  "brand": {"name": "من جوّه", "accent": "#ffd231"},
   "voices": {"egy": {"provider": "gemini"}},
   "variants": {"egy": {"voice": "Orus", "style": "Speak conversational Egyptian Arabic with a warm, curious male Cairene voice. Brisk, clear, friendly and grounded. Avoid announcer emphasis."}},
   "target_seconds": 33

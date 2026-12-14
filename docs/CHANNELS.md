@@ -51,8 +51,7 @@ while keeping its artwork and name, include this fragment in the episode JSON.
 ## Rendering API v1
 
 Copy `styles/canvas-demo/` to a new slug. Set `style` on the profile.
-The manifest `style.json` sets `api: 1`, optional `defaults`, `webgl` for
-software WebGL and `requiresCredits` for publication checks. The page
+The manifest `style.json` sets `api: 1`, optional `defaults`, and `requiresCredits` for publication checks. The page
 `render.html` owns its DOM, CSS, fonts, libraries and a stage with id `stage`.
 Load `/engine/runtime.mjs` as a module. The runtime imports the adjacent
 `renderer.mjs` and manages a separate lifecycle in each Chromium worker.
@@ -77,8 +76,8 @@ The Canvas example supplies `ctx` and lets the function draw directly.
 
 Generic checks cover scene IDs, spoken text and custom exports. For additional
 preparation, set `pipeline: true` and implement the four Python hooks in
-`styles/animated-maps/pipeline.py` as a reference. Its map checks, series cards,
-terrain and credits only run when that adapter is selected. Use the episode
+`styles/animated-maps/pipeline.py` as a reference. Its map checks, series cards
+and credits only run when that adapter is selected. Use the episode
 `credits` array for additional attribution.
 
 ## Output and delivery
@@ -92,11 +91,12 @@ uppercase slug, replacing hyphens with underscores. For example, `demo` uses
 social credentials. Verify the destination in the prepared manifest before
 sending. See [publisher instructions](PUBLISHER.md).
 
-## Pocket City
+## Ink Pop
 
-The Men Gowwa pilot uses a phone opening into a miniature shop. A model that
-can write JSON can select the camera shots. Three.js builds and animates the
-scene locally. No video generation API is involved.
+The Men Gowwa pilot is a Canvas 2D short about a pizza promotion. A text
+model selects from 16 illustrated shots. The renderer handles movement,
+Arabic captions and transitions locally. Old map episodes with `view: globe`
+use flat camera pans and zooms. Tilt, lighting and relief no longer apply.
 
 ```sh
 ep=channels/men-gowwa/episodes/whatsapp
@@ -118,17 +118,19 @@ Check provider quotas and billing on the selected project. Placeholder builds
 use estimated timings without speech. See [usage](USAGE.md) for comparison limits.
 
 To start an independent channel, run
-`python3 shorts.py channel create my-shop --style pocket-city`.
+`python3 shorts.py channel create my-shop --style ink-pop`.
 Keep the episode metadata and replace just the lite array. Verify all claims
 and sources before synthesis. Give an authoring model the verified brief
 and this short prompt.
 
 > Return a JSON array of 1–16 objects only. Each has shot, headline (up to
 > 32 characters), say (Egyptian Arabic, up to 240 characters), and optionally
-> badge (up to 26 characters). Use only reveal (opening phone), ask (customer
-> question), reply (shop answers), offer (discount), charge (coins),
-> delivery (confirmation), end (wide shop view with coins). Choose only
-> relevant shots. Keep headlines short and speak one idea per shot.
+> badge (up to 26 characters). Pick from alert, unread, cash, shop, ask,
+> ride, stamp, calendar, offer, ad, bill, send, delivered, read, quiz, total.
+> Use one idea per shot. Include a short badge for visible stickers.
+> For send, delivered and read, supply counts in multiples of 100 up to
+> 10,000 as ASCII digits in badge. Only use quiz after all three counts.
+> The total shot closes with a zero-order pizza receipt.
 
 The Lite compiler targets the egy variant. Other styles opt in with
 `"lite": true` in style.json and a trusted lite.py expand(ep) hook.

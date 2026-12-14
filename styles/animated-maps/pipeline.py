@@ -5,10 +5,6 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def globe(ep):
-    return any(scene.get("view") == "globe" for scene in ep["scenes"])
-
-
 def prepare(ep, profile, timeline):
     scenes = timeline["scenes"]
     labels = profile.get("series", {})
@@ -20,9 +16,6 @@ def prepare(ep, profile, timeline):
         card = {"type": "next", "label": labels.get("next", "Next"),
                 "text": series["next"], "in": series.get("next_in", .35)}
         scenes[-1]["elements"] = scenes[-1]["elements"] + [card]
-    if globe(ep):
-        from tools import terrain
-        timeline["terrain"] = terrain.ensure(ep)
 
 
 def credits(ep):
@@ -30,7 +23,7 @@ def credits(ep):
 
 
 def trailing_credits(ep):
-    return [(ROOT / "assets/terrain/CREDITS.txt").read_text().strip()] if globe(ep) else []
+    return []
 
 
 def check(folder, ep, fix, strict, originality):
