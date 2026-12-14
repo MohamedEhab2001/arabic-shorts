@@ -12,6 +12,8 @@ import urllib.parse
 
 import numpy as np
 
+from tools import usage
+
 
 API = "https://api.elevenlabs.io"
 
@@ -77,7 +79,9 @@ def generate(texts, cache, sr, config=None):
         payload = {"text": text, "model_id": os.getenv("ELEVENLABS_MODEL", config.get("model", "eleven_v3"))}
         digest = hashlib.sha256(json.dumps([voice, payload], sort_keys=True).encode()).hexdigest()
         path = cache / (digest + ".mp3")
-        if not path.exists():
+        cached = path.exists()
+        usage.voice("elevenlabs", text, cached)
+        if not cached:
             audio = request(f"/v1/text-to-speech/{voice}?output_format=mp3_44100_128", payload)
             with tempfile.TemporaryDirectory(dir=cache) as tmp:
                 candidate = Path(tmp) / "voice.mp3"

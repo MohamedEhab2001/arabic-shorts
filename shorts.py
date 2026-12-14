@@ -17,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-from tools import channels, components, covers, elevenlabs, publisher
+from tools import channels, components, covers, elevenlabs, publisher, usage
 
 ROOT = Path(__file__).resolve().parent
 SR = 48000
@@ -122,6 +122,7 @@ def tts(text, voice, style, model, cache_dir):
     h = hashlib.sha1(f"{model}|{voice}|{style}|{text}".encode()).hexdigest()[:16]
     out = cache_dir / f"{h}.wav"
     if out.exists():
+        usage.voice("gemini", text, True)
         return out
     body = {
         "contents": [{"parts": [{"text": f"{style}\n\n{text}"}]}],
@@ -129,7 +130,9 @@ def tts(text, voice, style, model, cache_dir):
                              "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}},
     }
     for attempt in range(7):
+        usage.voice("gemini", text, False)
         status, data = _request("POST", f"{API}/models/{model}:generateContent", body)
+        usage.gemini("tts", model, data)
         if status == 200:
             try:
                 part = next(p for p in data["candidates"][0]["content"]["parts"] if "inlineData" in p)
@@ -486,7 +489,9 @@ def transcribe_clips(clips, model=CHECK_MODEL):
             try:
                 status, data = _request("POST", f"{API}/models/{model}:generateContent", body)
             except (OSError, ValueError):
+                usage.gemini("transcribe", model, {})
                 return None
+            usage.gemini("transcribe", model, data)
             if status in (429, 500, 502, 503, 504):
                 time.sleep(15 * (attempt + 1)); continue
             break
@@ -666,18 +671,26 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
     voice = profile.get("voices", {}).get(variant, {})
     provider = provider or voice.get("provider", "gemini")
     use_elevenlabs = not (placeholder or piper_model or narration) and provider == "elevenlabs"
-    if use_elevenlabs and not voice and profile["channel"] == channels.DEFAULT:
-        # Preserve explicit --provider elevenlabs for legacy non-Egyptian variants.
-        voice = profile["voices"]["egy"]
-    if narration:
-        clips = elevenlabs.split_track(narration, scene_starts, len(ep["scenes"]), SR)
-    elif use_elevenlabs:
-        texts = [s["say"][variant] for s in ep["scenes"]]
-        clips = [trim_silence(c, SR) for c in elevenlabs.generate(texts, ROOT / "cache/elevenlabs", SR, voice)]
-    elif piper_model:
-        clips = local_voice(ep, variant, piper_model)
-    else:
-        clips = scene_audio(ep, ep_dir, variant, placeholder, model, batch=batch)
+    source = ("imported" if narration else "placeholder" if placeholder else
+              "piper" if piper_model else provider)
+    mode = "stills" if stills is not None else "video"
+    suffix = ".stills" if stills is not None else ""
+    output = out_dir / f"{stem}{suffix}.usage.json"
+    started = time.perf_counter()
+    with usage.collect(ep, variant, fps, mode, source) as report:
+        report["episode_sha256"] = usage.fingerprint(ep, variant, fps, animation)
+        if use_elevenlabs and not voice and profile["channel"] == channels.DEFAULT:
+            # Preserve explicit --provider elevenlabs for legacy non-Egyptian variants.
+            voice = profile["voices"]["egy"]
+        if narration:
+            clips = elevenlabs.split_track(narration, scene_starts, len(ep["scenes"]), SR)
+        elif use_elevenlabs:
+            texts = [s["say"][variant] for s in ep["scenes"]]
+            clips = [trim_silence(c, SR) for c in elevenlabs.generate(texts, ROOT / "cache/elevenlabs", SR, voice)]
+        elif piper_model:
+            clips = local_voice(ep, variant, piper_model)
+        else:
+            clips = scene_audio(ep, ep_dir, variant, placeholder, model, batch=batch)
     if not placeholder and not narration:
         clips = level_clips(clips)
     original_sizes = [len(c) for c in clips]
@@ -739,6 +752,7 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
     if pids:
         idx = json.loads((ROOT / "assets" / "photos" / "index.json").read_text())
         timeline["photos"] = {k: idx[k] for k in pids if k in idx}
+    report["duration_seconds"] = timeline["duration"]
     tl_path = work / "timeline.json"; tl_path.write_text(json.dumps(timeline, ensure_ascii=False, indent=1))
     print(f"  [{variant}] duration {cursor:.2f}s")
 
@@ -755,6 +769,7 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
 
     if stills is not None:
         subprocess.run(["node", str(ROOT / "engine/capture.js"), str(tl_path), str(work / "x.mp4"), "--stills", stills, "--stills-dir", str(out_dir / f"stills_{variant}")] + lip, check=True)
+        usage.finish(report, ep_dir, output, started)
         return
 
     # --- audio mix
@@ -788,6 +803,7 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
         for i, (a, b, c) in enumerate(srt, 1):
             f.write(f"{i}\n{srt_time(a)} --> {srt_time(b)}\n{c}\n\n")
     final.with_suffix(".description.txt").write_text(description(ep))
+    usage.finish(report, ep_dir, output, started)
     print(f"  wrote {final} (+ .srt, .description.txt)")
 
 
@@ -902,6 +918,10 @@ def main():
     cover = sub.add_parser("cover", help="render the standalone vertical cover without video or TTS")
     cover.add_argument("episode")
     cover.add_argument("--variant", default="egy")
+    stats = sub.add_parser("usage", help="refresh an existing video report from external authoring totals")
+    stats.add_argument("episode")
+    stats.add_argument("--variant", default="egy")
+    stats.add_argument("--placeholder", action="store_true")
     publisher.register(sub)
     sub.add_parser("voices")
     for name, parser in sub.choices.items():
@@ -924,6 +944,14 @@ def main():
         ep_dir, ep = load_episode(a.episode, a.channel)
     except (ValueError, OSError) as exc:
         ap.error(str(exc))
+    if a.cmd == "usage":
+        if a.variant not in ep["variants"]:
+            ap.error("Unknown variant")
+        folder, _, stem = render_paths(ep, a.variant, a.placeholder)
+        try:
+            return usage.refresh(folder / f"{stem}.usage.json", ep_dir, ep, a.variant)
+        except (ValueError, OSError, KeyError) as exc:
+            ap.error(str(exc))
     if a.cmd == "cover":
         if a.variant not in ep["variants"] or "cover" not in ep:
             ap.error("Select an existing variant and configure cover.lines")
