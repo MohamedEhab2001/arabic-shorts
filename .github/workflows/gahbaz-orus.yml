@@ -1,0 +1,69 @@
+name: Wheel and voice Orus narration
+on:
+  push:
+    branches: [codex/gahbaz-orus-1215]
+    paths: [.github/workflows/gahbaz-orus.yml]
+permissions:
+  contents: read
+jobs:
+  voice:
+    if: github.repository == 'MohamedEhab2001/arabic-shorts' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install -q -r requirements.txt
+      - name: Narrate with Orus
+        shell: python
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          import sys,os
+          sys.path.insert(0,os.getcwd())
+          import shorts
+          scripts={"Wheel":"استنّى كده! العربية ماشية لقدّام، والعَجَلة بتلفّ لَوَرَا؟\n\nأنا جَهْبَذ، وتعالى أقولّك ليه العَجَل بيبان بالمقلوب في الفيديو.\n\nوقّف الصورة هنا. شايف الدِّراع اللي فوق ده؟ هنلوّنه برتقاني.\n\nالكاميرا بتصوّر صور ورا بعض، بسرعة.\n\nما بين صورتين، الدِّراع البرتقاني اتحرّك لقدّام، لحدّ هنا.\n\nوبُصّ مين وصل مكانه تقريبًا؟ الدِّراع اللي وراه!\n\nلسّه فاضِل له حتّة صُغيّرة، ويوصل لفوق.\n\nشيل اللون بقى. كلّ الدِّراعات بقت شبه بعض.\n\nفعينك بتشوف كإنّ نفس الدِّراع رجع حتّة لَوَرَا.\n\nرجّع اللون. أهو! كان بيلفّ لقدّام طول الوقت.\n\nبَسّ كِدَه، أَشُوفَك بَعْدِيييين!","Voice":"هوّ ده صوتي؟! طبّ إنت كمان بتتخضّ لمّا تسمع صوتك في ريكورد؟\n\nأنا جَهْبَذ، وتعالى أقولّك ليه صوتك في التسجيل غريب.\n\nوإنت بتتكلم، صوتك بيوصل لودنك من طريقين.\n\nالأول، من بُقّك في الهوا، لحدّ ما يوصل لطبلة ودنك.\n\nوالتاني؟ جرّب تقول مِمّ، وإنت حاطط إيدك على فكّك. حاسس بالاهتزاز؟\n\nعِضام جمجمتك بتنقل اهتزازات لودنك الداخلية كمان.\n\nوده بيخلّي صوتك يبان لك أتقل شوية.\n\nطبّ المايك سجّل إيه؟ الصوت اللي وصله في الهوا.\n\nفلمّا تشغّل الريكورد، بتسمع صوتك من غير الطريق التاني اللي إنت متعوّد عليه.\n\nبَسّ كِدَه، أَشُوفَك بَعْدِيييين!"}
+          style="Speak as a friendly Egyptian storyteller in natural Cairo Egyptian Arabic, curious, conversational and relaxed. Clear unhurried delivery. Brief pauses between paragraphs. Pronounce Gahbaz with a hard Egyptian G. Smile and stretch ba'deen at the end."
+          for name,text in scripts.items():
+              url,body=shorts.speech_request(text,"Orus",style,"gemini-3.8-flash-tts")
+              status,data=shorts._request("POST",url,body)
+              if status!=200:
+                  sys.exit(f"HTTP {status} "+shorts._scrub(str(data.get("error",{}).get("message","")))[:190])
+              samples=shorts.interaction_audio(data)
+              print(len(samples)/shorts.SR)
+              shorts.write_wav(f"{name}.wav",samples)
+      - name: Encrypt narration
+        run: |
+          cat > cert.pem <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIID/zCCAmegAwIBAgIUY0xOof9+Q31YmW00c0UkNiRHPnEwDQYJKoZIhvcNAQEL
+          BQAwDzENMAsGA1UEAwwET3J1czAeFw0yNjEyMTQyMzM1NThaFw0yNjEyMTkyMzM1
+          NThaMA8xDTALBgNVBAMMBE9ydXMwggGiMA0GCSqGSIb3DQEBAQUAA4IBjwAwggGK
+          AoIBgQCcVXZh3TkqFalynMXzy4WNtEbdGmsgaClyLlUYHRsct+CL4PLBSi0qHASP
+          3R6YORQnmjrAc+N2N5eSVY9rjSs4xP/kTT/3k5OWKo/N6LrBY9IVEV5RovVrNTDD
+          KyqkCyVv8Tp4teAPsccXP5Os+6MIZbLB/h7+uPJREWMHFAftnHxEbJXTgYoJRrFl
+          QhTSOZRSANa/JA3BeKyy5WKsGTZHCZpSipm/+TryXoX/8HoGS7Tj8a21HPMtE0Vp
+          wNQZ1kNOE27n8ki5CPcMXtKNDN2EZ+gbe7nlQ4Ky+hHS/9HJA3fHVtCi+3KXm7xO
+          usx2oBUploP8fIU+g4AQvkfnlFOiHq11aZ9pi2XeFR2K+eSwT5huNDhgudduLoUx
+          r2ndIMODpItSKLSVyG+qmdnb0TLYoDsPAD34mR6q8uaGfiyHL96GpHKRm6dVnspe
+          5YUBFgmXkqS27nmbgoXxTm7BCSBqCkLC4zlN1D7KErEn1+BDii0ehHFYV7uvzWSv
+          1QyuvP8CAwEAAaNTMFEwHQYDVR0OBBYEFCoY35JunFRu0xhWPA2rRofxL6SyMB8G
+          A1UdIwQYMBaAFCoY35JunFRu0xhWPA2rRofxL6SyMA8GA1UdEwEB/wQFMAMBAf8w
+          DQYJKoZIhvcNAQELBQADggGBABT40tQkHvkRzVJTiEvFGUCnC0lqd7AizQXv/Yyx
+          u+ytRiYahJNvMgwZA57lzFKxKtuCLX588GrsMWv+DxH82Vt6Lb+S4qswUmsIdjvf
+          vHp8S7ptGyV842Xjn3kv+ePs/c9mVsT2TbDpgCu96jVozsl/IcR90Ng2rEaEniD7
+          +4JIoeD3D5OYZLHPddSKk+7QhxJhv+puZHoEAKqkFJrmEPoE5e22Mh3WYwHLltea
+          jxrIm+3h2d+4GrpmSHDHOBWx7bJbh22bSfzmDH27GJFA2q7ihUbehmOFXubMUBKZ
+          1FrAsxFzqwdPP0JHtdDpD0ri7uVqdftrBSfmHiY+Yku4J6tAg8GTR3P2VrL3sTog
+          Rc2xebUimx6ETuUZzMbwfQBhFSdGm2qUq09Z0uLinOYqCakuAgigOgCPshd/sGXz
+          Qt9FmO/NQ1swWc7nECRqYp8xPzYtrywj0YUwSOF8MQxkTUQSUXJMnq8YeTC6ixbX
+          HyS4h5pNoxbe8zoCQ8SSLnnaYA==
+          -----END CERTIFICATE-----
+          CERT
+          for n in Wheel Voice; do openssl cms -encrypt -binary -aes256 -in "$n.wav" -outform DER -out "$n.cms" cert.pem; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gahbaz-voice
+          path: '*.cms'
+          retention-days: 1
