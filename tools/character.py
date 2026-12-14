@@ -56,7 +56,16 @@ def run(args):
     key = channels.slug(args.slug) if args.slug else None
     if key:
         path = channels.ROOT / "channels" / key / "channel.json"
-        profile = channels.read(path)
+        from tools import onboarding
+        if args.action == "edit" and onboarding.path(key).exists():
+            data = onboarding.read(key)
+            approved = data["approved"]
+            design = approved.get("character", {})
+            if onboarding.current(data) == "character" and data["proposal"]:
+                design = data["proposal"]["answers"]
+            profile = {"identity": design, "brand": approved.get("visual", {})}
+        else:
+            profile = channels.read(path)
     else:
         profile = {}
     identity = profile.setdefault("identity", {})
@@ -65,6 +74,8 @@ def run(args):
         dest = channels.ROOT / "out" / "characters" / f"{key or 'guide'}.html"
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(editor(values, profile.get("brand", {}).get("accent", "#ffd231")), encoding="utf-8")
+        if key and onboarding.path(key).exists():
+            return {"open": str(dest), "apply": "Include exported design under character in the character proposal"}
         return {"open": str(dest), "apply": f"python3 shorts.py character set {key or '<slug>'} --file character.json"}
     patch = channels.read(args.file) if args.file else {}
     patch.update({k: getattr(args, k) for k in DEFAULTS if getattr(args, k) is not None})

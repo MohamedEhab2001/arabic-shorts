@@ -2,8 +2,8 @@
 export const ink="#21172e", paper="#fff6db", red="#ff5045", gold="#ffca28",
   green="#22de9c", lilac="#b5a1ff", blue="#5740ef", pink="#ff9ac5";
 const tau=Math.PI*2;
-let c;
-export function bind(ctx){ c=ctx; c.lineJoin=c.lineCap="round"; }
+let c, titleFont;
+export function bind(ctx, font){ titleFont=font==="Cairo"?"Cairo":"Title"; c=ctx; c.lineJoin=c.lineCap="round"; }
 export function place(x,y,r,s,draw){
   c.save(); c.translate(x,y); c.rotate(r); c.scale(s,s); draw(); c.restore();
 }
@@ -23,7 +23,7 @@ export function path(d,color,w=12,edge=ink){
   if(w){c.lineWidth=w;c.strokeStyle=edge;c.stroke(p);}
 }
 export function text(str,x,y,size,color=ink,width=930,stroke=0,edge=ink){
-  c.font=size+"px Title"; c.textBaseline="middle";c.textAlign="center";
+  c.font=size+"px "+titleFont; c.textBaseline="middle";c.textAlign="center";
   c.direction=/[\u0600-\u06ff]/.test(str)?"rtl":"ltr";
   if(stroke){c.strokeStyle=edge;c.lineWidth=stroke;c.strokeText(str,x,y,width);}
   c.fillStyle=color;c.fillText(str,x,y,width);

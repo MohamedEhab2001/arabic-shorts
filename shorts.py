@@ -17,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-from tools import channels, character, start, components, media, covers, elevenlabs, publisher, usage
+from tools import channels, character, start, onboarding, components, media, covers, elevenlabs, publisher, usage
 
 ROOT = Path(__file__).resolve().parent
 SR = 48000
@@ -659,7 +659,16 @@ def render_paths(ep, variant, placeholder):
 
 
 def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx_on=True, motion_blur=1, batch_tts=None, word_sync=True, music=True, workers=1, piper_model=None,
-                  provider=None, narration=None, scene_starts=None):
+                  provider=None, narration=None, scene_starts=None, pilot=False):
+    revision = None
+    if stills is None or not placeholder:
+        revision = onboarding.guard(ep, pilot)
+        if pilot and (placeholder or stills is not None):
+            raise ValueError("A pilot requires a narrated video")
+        if onboarding.path(ep.get("channel", channels.DEFAULT)).exists():
+            approved = channels.settings(ep)["voices"][variant]["provider"]
+            if piper_model or provider and provider != approved:
+                raise ValueError("Use the approved provider or import finished narration")
     out_dir, work, stem = render_paths(ep, variant, placeholder)
     if stills is not None:
         work = work.with_name("preview_" + work.name)
@@ -701,6 +710,8 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
     target = ep.get("target_seconds", 54)
     if use_elevenlabs:
         clips = [atempo(c, voice.get("speed", 1.0), work / f"tempo{i}") for i, c in enumerate(clips)]
+    elif "playback_speed" in voice and not placeholder and not narration and not piper_model:
+        clips = [atempo(c, voice["playback_speed"], work / f"tempo{i}") for i, c in enumerate(clips)]
     elif raw > target + 1.5 and not placeholder and not narration:
         factor = min(1.18, (raw - padding) / max(.01, target - padding))
         print(f"  speeding voice x{factor:.3f} to approach {target}s (was {raw:.1f}s)")
@@ -805,6 +816,8 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
             f.write(f"{i}\n{srt_time(a)} --> {srt_time(b)}\n{c}\n\n")
     final.with_suffix(".description.txt").write_text(description(ep))
     usage.finish(report, ep_dir, output, started)
+    if pilot:
+        onboarding.record(ep, variant, final, revision)
     print(f"  wrote {final} (+ .srt, .description.txt)")
 
 
@@ -885,6 +898,8 @@ def main():
     for name in ("build", "stills", "make"):
         b = sub.add_parser(name)
         b.add_argument("episode")
+        if name == "build":
+            b.add_argument("--pilot", action="store_true", help="render one narrated pilot for approval")
         b.add_argument("--variant", nargs="+", default=["egy"] if name == "make" else None)
         voice = b.add_mutually_exclusive_group()
         voice.add_argument("--piper-model", type=Path, help="local Piper .onnx file, one recording per scene")
@@ -933,7 +948,16 @@ def main():
     media.register(sub)
     start.register(sub)
     character.register(sub)
-    a = ap.parse_args(None if len(sys.argv) > 1 else ["start"])
+    onboarding.register(sub)
+    a = ap.parse_args(None if len(sys.argv) > 1 else ["start", "--questions"])
+    if a.cmd == "start" and not a.brief and not a.interview:
+        a.questions = True
+    if a.cmd == "onboard":
+        try:
+            print(json.dumps(onboarding.run(a), ensure_ascii=False, indent=2))
+        except (ValueError, OSError) as exc:
+            ap.error(str(exc))
+        return
     if a.cmd in ("character", "start", "plan", "capabilities"):
         try:
             result = character.run(a) if a.cmd == "character" else start.run(a)
@@ -966,6 +990,11 @@ def main():
         return list_tts_models()
     try:
         ep_dir, ep = load_episode(a.episode, a.channel)
+        if a.cmd in ("make", "build", "publish", "distribute") or (a.cmd == "stills" and not a.placeholder):
+            pilot = getattr(a, "pilot", False)
+            onboarding.guard(ep, pilot)
+            if pilot and (a.placeholder or len(a.variant or ep["variants"]) != 1):
+                raise ValueError("Choose one narrated variant for the pilot")
     except (ValueError, OSError) as exc:
         ap.error(str(exc))
     if a.cmd == "usage":
@@ -1007,6 +1036,9 @@ def main():
         if a.provider == "elevenlabs" or a.narration or a.piper_model:
             ap.error("--model, --batch-tts and --per-scene-tts select Gemini")
         a.provider = "gemini"
+    if onboarding.path(ep.get("channel", channels.DEFAULT)).exists() and (a.piper_model or a.provider and
+            a.provider != channels.settings(ep)["voices"]["egy"]["provider"]):
+        ap.error("Choose the approved provider or import finished narration")
     if a.cmd == "make" and a.batch_tts is None:
         a.batch_tts = True
     if a.cmd == "make":  # the one command: check (and add missing flags), voice, render, subtitles, publishing files
@@ -1020,7 +1052,7 @@ def main():
                       stills=a.at if a.cmd == "stills" else None,
                       sfx_on=not a.no_sfx, motion_blur=a.motion_blur, batch_tts=a.batch_tts,
                       word_sync=not a.no_word_sync, music=not a.no_music, workers=a.workers, piper_model=a.piper_model,
-                      provider=a.provider, narration=a.narration, scene_starts=a.scene_starts)
+                      provider=a.provider, narration=a.narration, scene_starts=a.scene_starts, pilot=getattr(a, "pilot", False))
         if a.cmd == "make":
             publish_files(ep_dir, ep, v, a.placeholder)
 

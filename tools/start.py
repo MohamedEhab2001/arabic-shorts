@@ -173,6 +173,7 @@ def register(sub):
     caps.add_argument("--presenter", choices=media.HOSTS, default="none")
     setup = sub.add_parser("start", help="interview or read an agent-supplied channel brief")
     source = setup.add_mutually_exclusive_group()
+    source.add_argument("--interview", action="store_true", help="optional exploratory brief, never grants approvals")
     source.add_argument("--questions", action="store_true")
     source.add_argument("--brief", help="JSON file or - for stdin")
     setup.add_argument("--as", dest="new_slug", help="give this copy a new channel slug")
@@ -192,8 +193,8 @@ def run(args):
     if not args.brief and (args.questions or not interactive):
         if args.apply:
             raise ValueError("Use --brief FILE or --brief - to create a channel non-interactively")
-        return {"questions":QUESTIONS, "styles":styles(), "presenters":media.HOSTS,
-                "next":"capabilities --style STYLE --presenter HOST, then plan BRIEF.json"}
+        return {"stage": "discovery", "questions": {**{k: QUESTIONS[k] for k in ("name","idea","audience")},
+                "goal":"عايز المشاهد يخرج بإيه؟"}, "next":"onboard begin SLUG"}
     brief = interview() if interactive else json.load(sys.stdin) if args.brief=="-" else channels.read(Path(args.brief))
     if getattr(args, "new_slug", None):
         brief["slug"] = args.new_slug
@@ -238,6 +239,7 @@ def run(args):
         with redirect_stdout(io.StringIO()):
             channels.create(cmd)
         report["created"] = f"channels/{key}"
+        report["onboarding"] = f"onboard status {key}"
         report["recheck"] = f"python3 shorts.py plan channels/{key}/brief.json"
     if interactive:
         if apply:

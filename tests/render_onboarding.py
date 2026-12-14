@@ -48,3 +48,39 @@ const assert=require('node:assert/strict');
 """
             values = json.loads(subprocess.check_output(["node","-e",js,editor.as_uri(),report.as_uri()],cwd=ROOT))
             character.validate(values)
+
+
+class Pilot(unittest.TestCase):
+    def test_review_real_mp4_before_production(self):
+        import numpy as np
+        from unittest.mock import patch
+        import shorts
+        from tools import onboarding as ob
+        from test_onboarding import ANSWERS
+        with tempfile.TemporaryDirectory() as tmp, patch.object(channels, "ROOT", Path(tmp)), \
+                patch.object(shorts, "ROOT", Path(tmp)):
+            root = Path(tmp)
+            for name in ("styles", "engine", "assets", "node_modules"):
+                (root / name).symlink_to(ROOT / name)
+            key = "review"
+            folder = ob.path(key).parent / "episodes" / "trial"
+            folder.mkdir(parents=True)
+            channels.write_profile(ob.path(key), ob.initial())
+            for step, value in ANSWERS.items():
+                draft = ob.change(key, ob.read(key), "propose", step, value.copy())
+                ob.change(key, ob.read(key), "approve", step, revision=draft["revision"])
+            starter = channels.read(ROOT / "styles/ink-pop/starter.json")
+            starter["lite"] = starter["lite"][:1]
+            channels.write_profile(folder / "episode.json", dict(starter, id="trial", channel=key))
+            ep = channels.load(folder)
+            signal = .35 * np.sin(np.arange(shorts.SR) * (2 * np.pi * 360 / shorts.SR))
+            with patch.object(shorts, "scene_audio", return_value=[signal]) as voice:
+                with self.assertRaises(ValueError):
+                    shorts.build_variant(folder, ep, "egy", False, "mock", 3)
+                voice.assert_not_called()
+                shorts.build_variant(folder, ep, "egy", False, "mock", 3, pilot=True)
+            data = ob.read(key)
+            with self.assertRaises(ValueError):
+                ob.guard(ep)
+            ob.change(key, data, "approve", "pilot", revision=ob.token(key, data))
+            ob.guard(ep)
