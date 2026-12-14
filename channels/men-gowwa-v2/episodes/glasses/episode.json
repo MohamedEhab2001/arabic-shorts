@@ -1,6 +1,6 @@
 {
   "id": "glasses",
-  "title": "إزاي نضّارة النظر بتخلّيك تشوف البعيد بوضوح؟",
+  "title": "إزاي النضارة بتشتغل؟",
   "channel": "men-gowwa-v2",
   "sources": [
     {
@@ -54,19 +54,19 @@
       ]
     },
     {
-      "id": "question",
+      "id": "host-intro",
       "say": {
-        "egy": "طب إيه اللي اتغيّر في ثانية؟"
+        "egy": "أنا جَهْبَذ، وتعالى أقولّك إزّاي النضّارة بتشتغل."
       },
       "caption": {
-        "egy": "طب إيه اللي اتغير في ثانية؟"
+        "egy": "أنا جهبذ، وتعالى أقولك إزاي النضارة بتشتغل."
       },
       "presenter": true,
+      "presenterPose": "explain",
       "character": {
         "expression": "curious",
-        "motion": "lively"
+        "motion": "calm"
       },
-      "presenterPose": "explain",
       "elements": [
         {
           "type": "custom",
@@ -88,7 +88,7 @@
       "presenter": true,
       "character": {
         "expression": "serious",
-        "motion": "lively"
+        "motion": "calm"
       },
       "elements": [
         {
@@ -183,7 +183,7 @@
       "presenter": true,
       "character": {
         "expression": "surprised",
-        "motion": "lively"
+        "motion": "calm"
       },
       "elements": [
         {
@@ -224,7 +224,7 @@
       "presenter": true,
       "character": {
         "expression": "smile",
-        "motion": "lively"
+        "motion": "calm"
       },
       "elements": [
         {
@@ -232,6 +232,30 @@
           "name": "optics",
           "props": {
             "i": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "host-outro",
+      "say": {
+        "egy": "بَسّ كِدَه، أَشُوفَك بَعْدِيييين!"
+      },
+      "caption": {
+        "egy": "بس كده، أشوفك بعديييين!"
+      },
+      "presenter": true,
+      "presenterPose": "explain",
+      "character": {
+        "expression": "smile",
+        "motion": "calm"
+      },
+      "elements": [
+        {
+          "type": "custom",
+          "name": "optics",
+          "props": {
+            "i": 11
           }
         }
       ]
