@@ -92,7 +92,7 @@ class Pilot(unittest.TestCase):
             folder.mkdir(parents=True)
             channels.write_profile(ob.path(key), dict(ob.initial(), mode="light"))
             for step, value in ANSWERS.items():
-                proposal = dict(value, font="Alexandria") if step == "visual" else value.copy()
+                proposal = dict(value, font="Alexandria", logo="later") if step == "visual" else value.copy()
                 draft = ob.change(key, ob.read(key), "propose", step, proposal)
                 ob.change(key, ob.read(key), "approve", step, revision=draft["revision"])
             starter = channels.read(ROOT / "styles/ink-pop/starter.json")

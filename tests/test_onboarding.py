@@ -95,6 +95,42 @@ class Workflow(unittest.TestCase):
         self.assertEqual(info["proposal"]["answers"]["character"]["hair"], "bald")
         self.assertIn("shirt", info["proposal"]["answers"]["character"])
 
+    def test_optional_logo(self):
+        self.approve("discovery")
+        visual = dict(ANSWERS["visual"])
+        del visual["logo"]
+        draft = self.change("propose", "visual", value=visual)
+        self.assertNotIn("logo", draft["required"])
+        self.assertEqual(draft["proposal"]["answers"]["logo"], "later")
+        self.change("approve", "visual", revision=draft["revision"])
+        for step in list(ANSWERS)[2:]:
+            self.approve(step)
+        folder, ep = self.episode()
+        self.assertIsNone(ep["_profile"]["identity"]["logo"])
+        file = ob.pilot_file(self.key, dict(episode="demo", variant="egy"))
+        file.parent.mkdir(parents=True)
+        file.write_bytes(b"demo")
+        ob.record(ep, "egy", file, ob.guard(ep, True))
+        self.change("approve", "pilot", revision=ob.token(self.key, ob.read(self.key)))
+        ob.guard(ep)
+        with self.assertRaises(ValueError):
+            ob.attach_logo(self.key, ob.read(self.key), "local:missing")
+        ob.guard(ep)
+        info = ob.attach_logo(self.key, ob.read(self.key), "logo:whatsapp")
+        self.assertEqual(info["current"], "pilot")
+        self.assertEqual(len(info["approved"]), 7)
+        updated = channels.load(folder)
+        self.assertEqual(updated["_profile"]["identity"]["logo"], "logo:whatsapp")
+        ob.guard(updated, True)
+        with self.assertRaises(ValueError):
+            ob.guard(updated)
+
+    def test_no_logo_is_not_deferred(self):
+        self.approve("discovery")
+        self.approve("visual")
+        with self.assertRaises(ValueError):
+            ob.attach_logo(self.key, ob.read(self.key), "logo:whatsapp")
+
     def test_title_pair(self):
         self.approve("discovery")
         value = dict(ANSWERS["visual"], font="Alexandria")
