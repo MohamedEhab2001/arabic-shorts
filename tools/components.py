@@ -47,11 +47,21 @@ CATALOG = {
 }
 
 
+def catalog():
+    from tools.extensions import discover
+    items = dict(CATALOG)
+    for name, item in discover("component", "animation").items():
+        items["ext."+name] = (item["description"], item["kind"],
+                              {"size": number(1, 1920, 240), "data":{"type":"object","default":{}}}, {})
+    return items
+
+
 def definition(name):
-    if name not in CATALOG:
-        match = difflib.get_close_matches(str(name), CATALOG, n=1)
+    items = catalog()
+    if name not in items:
+        match = difflib.get_close_matches(str(name), items, n=1)
         raise ValueError(f"Unknown component {name!r}" + (f". Try {match[0]}" if match else ""))
-    summary, _, props, sample = CATALOG[name]
+    summary, _, props, sample = items[name]
     fields = {"type": {"const": "component"}, "name": {"const": name},
               "x": number(0, 1080, 540), "y": number(0, 1920, 960),
               "in": number(0, 1, 0), "out": number(0, 1, 1),
@@ -66,7 +76,7 @@ def definition(name):
 
 
 def schema():
-    return {"$schema": DRAFT, "oneOf": [definition(name) for name in CATALOG]}
+    return {"$schema": DRAFT, "oneOf": [definition(name) for name in catalog()]}
 
 
 def defaults(values, fields):
@@ -108,7 +118,7 @@ def compile_scenes(scenes, supported):
 def search(query):
     terms = set(re.findall(r"\w+", query.casefold())) - {"animation", "animated", "component", "حركة"}
     results = []
-    for name, (summary, tags, _, _) in CATALOG.items():
+    for name, (summary, tags, _, _) in catalog().items():
         haystack = f"{name} {summary} {tags}".casefold()
         score = sum(term in haystack for term in terms)
         if score or not terms:

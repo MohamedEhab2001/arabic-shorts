@@ -10,6 +10,13 @@ import unicodedata
 
 ROOT = Path(__file__).resolve().parents[1]
 HOSTS = ("none", "guide", "bot")
+
+
+def hosts():
+    from tools.extensions import discover
+    return HOSTS + tuple(discover("character"))
+
+
 SLOTS = ("right", "left", "center", "mid-left", "mid-right")
 ALIASES = {
     "logo:whatsapp": ["واتساب", "واتس اب", "واتس آب", "واتس", "وتساب"],
@@ -68,7 +75,7 @@ def validate(identity, channel):
     if not isinstance(identity, dict) or set(identity) - {"presenter", "visibility", "logo", "auto_logos", "character"}:
         raise ValueError("Expected identity with presenter, visibility, logo or auto_logos")
     character.validate(identity.get("character", {}))
-    if identity.get("presenter", "none") not in HOSTS:
+    if identity.get("presenter", "none") not in hosts():
         raise ValueError("Unknown presenter")
     if identity.get("visibility", "always") not in ("always", "selected"):
         raise ValueError("Unknown presenter visibility")

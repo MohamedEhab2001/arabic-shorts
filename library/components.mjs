@@ -102,7 +102,10 @@ export async function prepareComponents() {
       ctx.save();
       ctx.translate(el.x, el.y);
       entrances[el.enter](ctx, motion.clamp(seconds / .45), motion, seconds);
-      components[el.name](ctx, el.props, {...frame, motion, seconds, phase, color});
+      const local = {...frame, motion, seconds, phase, color};
+      if (el.name.startsWith("ext.")) {
+        frame.plugins.get(el.name.slice(4))(ctx, {...local, props:el.props});
+      } else components[el.name](ctx, el.props, local);
       ctx.restore();
     }
   };

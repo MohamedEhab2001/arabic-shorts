@@ -1,6 +1,6 @@
 """Resolve local profiles. Only presentation settings travel into browser timelines."""
 import json
-from tools import media
+from tools import media, extensions
 from pathlib import Path
 import re
 
@@ -40,7 +40,7 @@ def resolve(ep, channel=None):
     if not isinstance(overrides, dict):
         raise ValueError("Expected episode settings object")
     style = slug(overrides.get("style", profile.get("style")))
-    directory = ROOT / "styles" / style
+    directory = extensions.style_dir(style)
     manifest = read(directory / "style.json")
     if manifest.get("api") != 1:
         raise ValueError(f"Unsupported style API: {style}")
@@ -48,6 +48,7 @@ def resolve(ep, channel=None):
         if not (directory / entry).is_file():
             raise ValueError(f"Missing {style}/{entry}")
     config = merge(merge(manifest.get("defaults", {}), profile), overrides)
+    config.pop("extensions", None)
     config.update(channel=key, lite=manifest.get("lite", False), components=manifest.get("components", False),
                   pipeline=manifest.get("pipeline", False),
                   requiresCredits=manifest.get("requiresCredits", False))
@@ -118,6 +119,9 @@ def load(folder, channel=None):
     media.prepare(ep["scenes"], profile)
     from tools.components import compile_scenes
     compile_scenes(ep["scenes"], profile["components"])
+    active = extensions.selected(profile, ep["scenes"])
+    if active:
+        profile["extensions"] = active
     return ep
 
 
@@ -134,6 +138,10 @@ def register(sub):
     cmd = sub.add_parser("channel", help="manage local profiles")
     actions = cmd.add_subparsers(dest="action", required=True)
     actions.add_parser("options", help="installed styles and presenters")
+    host = actions.add_parser("set-character", help="propose a presenter for owner review")
+    host.add_argument("slug")
+    host.add_argument("presenter", choices=media.hosts())
+    host.add_argument("--visibility", choices=("always","selected"), default="selected")
     actions.add_parser("show").add_argument("slug")
     preview = actions.add_parser("preview", help="offline identity stills from the starter or an episode")
     preview.add_argument("slug")
@@ -146,7 +154,7 @@ def register(sub):
         parser.add_argument("slug")
         parser.add_argument("--name")
         parser.add_argument("--accent", help="#RRGGBB")
-        parser.add_argument("--presenter", choices=media.HOSTS)
+        parser.add_argument("--presenter", choices=media.hosts())
         parser.add_argument("--visibility", choices=("always", "selected"))
         parser.add_argument("--logo", help="media ID or none")
         parser.add_argument("--auto-logos", nargs="*", help="logo IDs, omit values to clear")
@@ -176,11 +184,20 @@ def write_profile(path, profile):
 
 
 def run(args):
+    if args.action == "set-character":
+        from tools import onboarding
+        value = {"presenter": args.presenter}
+        if args.presenter != "none":
+            value["visibility"] = args.visibility
+        if args.presenter == "guide":
+            raise ValueError("Use character edit and onboard propose with the chosen design")
+        result = onboarding.change(args.slug, onboarding.read(args.slug), "propose", "character", value)
+        return print(json.dumps(result, ensure_ascii=False, indent=2))
     if args.action == "create":
         return create(args)
     if args.action == "options":
-        data = {"styles": sorted(p.parent.name for p in (ROOT / "styles").glob("*/style.json")),
-                "presenters": media.HOSTS, "visibility": ["always", "selected"], "media_slots": media.SLOTS}
+        data = {"styles": extensions.styles(),
+                "presenters": media.hosts(), "visibility": ["always", "selected"], "media_slots": media.SLOTS}
     else:
         path = ROOT / "channels" / slug(args.slug) / "channel.json"
         profile = read(path)
@@ -197,7 +214,7 @@ def create(args):
     name = (args.name or key).strip()
     if not name:
         raise ValueError("Expected a display name")
-    directory = ROOT / "styles" / style
+    directory = extensions.style_dir(style)
     manifest = read(directory / "style.json")
     if manifest.get("api") != 1 or not all((directory / f).is_file() for f in ("render.html", "renderer.mjs")):
         raise ValueError("Invalid or incomplete style")

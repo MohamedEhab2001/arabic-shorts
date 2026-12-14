@@ -44,7 +44,10 @@ function serve() {
   // Timelines written before profiles always used the map renderer.
   const style = tl.style ?? "animated-maps";
   if (typeof style !== "string" || !/^[a-z0-9][a-z0-9-]*$/.test(style)) throw Error("Invalid style");
-  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "styles", style, "style.json"), "utf8"));
+  const directory = fs.existsSync(path.join(ROOT, "styles", style)) ? "styles" : "extensions";
+  if (directory === "extensions" && !tl.extensions?.some(e=>e.id===style && e.kind==="style"))
+    throw Error("Unregistered extension style");
+  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, directory, style, "style.json"), "utf8"));
   if (manifest.api !== 1) throw Error("Unsupported style API");
   const srv = await serve();
   const port = srv.address().port;
@@ -68,7 +71,7 @@ function serve() {
           failure = new Error("Missing render asset " + res.url());
         }
       });
-      await page.goto(`http://127.0.0.1:${port}/styles/${style}/render.html`);
+      await page.goto(`http://127.0.0.1:${port}/${directory}/${style}/render.html`);
       await page.evaluate(async ({timeline, fps}) => {
         await window.runtimeReady;
         await window.loadTimeline(timeline, fps);

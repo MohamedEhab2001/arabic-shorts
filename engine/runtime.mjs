@@ -25,6 +25,19 @@ window.loadTimeline = async (timeline, fps = 30) => {
   state?.overlay?.dispose();
   state = { timeline, fps, animations, brand: timeline.brand || {}, theme: timeline.theme || {},
     width: innerWidth, height: innerHeight, stage: document.getElementById("stage") };
+  state.plugins = new Map();
+  for (const {kind,id} of timeline.extensions || []) {
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) throw Error("Invalid extension ID");
+    if (kind === "style") continue;
+    if (kind === "font") {
+      const face = new FontFace("ext-"+id, "url(/extensions/"+id+"/font.ttf)", {weight:"700"});
+      document.fonts.add(await face.load());
+    } else {
+      const mod = await import("/extensions/"+id+"/index.mjs");
+      if (typeof mod.draw !== "function") throw Error("Missing draw export: "+id);
+      state.plugins.set(id,mod.draw);
+    }
+  }
   if (timeline.scenes.some(s => s.elements?.some(el => el.type === "component"))) {
     const {prepareComponents} = await import("/library/components.mjs");
     state.drawComponents = await prepareComponents();

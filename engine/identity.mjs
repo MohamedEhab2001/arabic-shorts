@@ -20,7 +20,7 @@ async function loadArt([id, asset]) {
   return [id, mask];
 }
 
-export async function prepareIdentity({timeline, width, height, brand}) {
+export async function prepareIdentity({timeline, width, height, brand, plugins}) {
   const identity = timeline.identity || {};
   const images = new Map(await Promise.all(Object.entries(timeline.media || {}).map(loadArt)));
   const layer = document.createElement("canvas");
@@ -61,7 +61,15 @@ export async function prepareIdentity({timeline, width, height, brand}) {
         const look = {...identity.character, ...scene.character};
         const index = env ? Math.floor(time*env.rate) : 0;
         const mouth = env && {open:env.open[index], wide:env.wide[index]};
-        if (presenterPose === "explain") {
+        const custom = plugins?.get(identity.presenter);
+        if (custom) {
+          const large = (presenterPose || scene.presenterPose) === "explain";
+          ctx.save();
+          ctx.translate(...(large ? [540,936] : slots.left));
+          ctx.scale(large ? 3.3 : 1.08, large ? 3.3 : 1.08);
+          custom(ctx, {time,seconds,progress,mouth,look,thumbnail,accent:brand.accent,ink:timeline.theme?.ink});
+          ctx.restore();
+        } else if (presenterPose === "explain") {
           explain(ctx, identity.presenter, brand.accent || "#ffd231", time, mouth, progress, look);
         } else {
           ctx.save();
