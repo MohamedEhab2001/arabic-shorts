@@ -14,6 +14,12 @@ ROOT = channels.ROOT
 class OfflineTools(unittest.TestCase):
     def test_editor_export_and_plan(self):
         with tempfile.TemporaryDirectory() as tmp:
+            from unittest.mock import patch
+            from tools import authoring
+            with patch.object(channels, "ROOT", Path(tmp)):
+                for name in ("styles", "assets"):
+                    (Path(tmp)/name).symlink_to(ROOT/name)
+                preview = authoring.preview("test", {"mode":"light","approved":{"discovery":{"name":"قناة"}}}, "local")
             editor = Path(tmp)/"design.html"
             report = Path(tmp)/"report.html"
             editor.write_text(character.editor({"hair":"curls"}, "#ffbb12"))
@@ -27,6 +33,12 @@ const assert=require('node:assert/strict');
   try {
     const page=await browser.newPage({viewport:{width:390,height:840}});
     page.setDefaultTimeout(5000);
+    await page.context().setOffline(true);
+    await page.goto(process.argv[3]);
+    await page.waitForSelector("article canvas");
+    assert.equal(await page.locator("article").count(),3);
+    await page.locator("select").first().selectOption("Cairo");
+    assert.match(await page.locator("pre").first().textContent(),/Cairo/);
     await page.goto(process.argv[1]);
     await page.click('#full');
     await page.click('[value="square"]');
@@ -46,7 +58,7 @@ const assert=require('node:assert/strict');
   } finally {await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});
 """
-            values = json.loads(subprocess.check_output(["node","-e",js,editor.as_uri(),report.as_uri()],cwd=ROOT))
+            values = json.loads(subprocess.check_output(["node","-e",js,editor.as_uri(),report.as_uri(),Path(preview["open"]).as_uri()],cwd=ROOT))
             character.validate(values)
 
 
@@ -65,7 +77,7 @@ class Pilot(unittest.TestCase):
             key = "review"
             folder = ob.path(key).parent / "episodes" / "trial"
             folder.mkdir(parents=True)
-            channels.write_profile(ob.path(key), ob.initial())
+            channels.write_profile(ob.path(key), dict(ob.initial(), mode="light"))
             for step, value in ANSWERS.items():
                 draft = ob.change(key, ob.read(key), "propose", step, value.copy())
                 ob.change(key, ob.read(key), "approve", step, revision=draft["revision"])

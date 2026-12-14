@@ -193,8 +193,8 @@ def run(args):
     if not args.brief and (args.questions or not interactive):
         if args.apply:
             raise ValueError("Use --brief FILE or --brief - to create a channel non-interactively")
-        return {"stage": "discovery", "questions": {**{k: QUESTIONS[k] for k in ("name","idea","audience")},
-                "goal":"عايز المشاهد يخرج بإيه؟"}, "next":"onboard begin SLUG"}
+        from tools import authoring
+        return {**authoring.question(), "next": "onboard begin SLUG"}
     brief = interview() if interactive else json.load(sys.stdin) if args.brief=="-" else channels.read(Path(args.brief))
     if getattr(args, "new_slug", None):
         brief["slug"] = args.new_slug

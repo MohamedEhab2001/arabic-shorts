@@ -1,17 +1,39 @@
 # Start a channel
 
-Run `python3 shorts.py` for discovery questions, then choose a fresh ID.
+Run `python3 shorts.py` for the authoring mode question, then choose a fresh ID.
 An external AI should ask about one stage at a time, show alternatives and
 wait for the owner's explicit choice. A proposal is a draft. The local
 approval command records a decision, without authenticating who typed it.
 
 ```sh
 python3 shorts.py onboard begin studio
+# Ask the owner first. Example for a local workflow
+python3 shorts.py onboard mode studio light
 python3 shorts.py onboard status studio
 python3 shorts.py onboard propose studio discovery discovery.json
 # Only after the owner reviews the proposal and agrees
 python3 shorts.py onboard approve studio discovery REVISION
 ```
+
+Mode is a prerequisite for the eight approvals. Existing managed channels without
+a mode keep their decisions and pause until the owner chooses one. A mode
+change clears a pending draft. Reopen conflicting approvals with revise before
+switching to Light. Profiles without onboarding retain their legacy behavior.
+
+- Light uses existing templates, local assets and user files. After discovery,
+  `python3 shorts.py onboard preview studio` creates a self-contained HTML
+  comparison of three Ink Pop palettes using the installed fonts and drawing
+  functions. Edit swatches and fonts without model calls. The sample is
+  illustrative and does not save or approve any setting.
+- Advanced also accepts `onboard preview studio --source generated`. This
+  returns a brief for an optional external tool. It makes no API calls.
+  Check availability and ask before using that tool. Fall back to local
+  previews when unavailable.
+- Declare generated references with `image_source: "generated"` in the visual
+  proposal and any required generation with `image_generation` in assessment.
+  Light rejects both. The CLI cannot control tools outside the engine or
+  infer the provenance of user files. Mode does not set a token budget or
+  guarantee free TTS.
 
 Use the revision returned by propose or status. Use a JSON file or `-`
 for stdin. Status returns the current question, fields and earlier decisions.

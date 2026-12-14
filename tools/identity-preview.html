@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>معاينة الهوية</title>
+<style>
+@font-face{font-family:Cairo;src:url(data:font/ttf;base64,@Cairo@);font-weight:200 1000}
+@font-face{font-family:Title;src:url(data:font/ttf;base64,@Lalezar@)}
+*{box-sizing:border-box}
+body{background:#f5f3ed;color:#21172e;font:16px Cairo,sans-serif;margin:0;padding:3vw}
+main{max-width:920px;margin:auto}h1{margin:0;font-size:1.6rem}p{margin:.3rem 0 1rem}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:16px}
+article{background:white;border-radius:18px;padding:10px}canvas{width:100%;display:block;border-radius:12px}
+label,header{display:flex;align-items:center;justify-content:space-between;margin:8px}
+input,select{border:1px solid #dad7e1;border-radius:6px;background:white;width:84px;height:32px;cursor:pointer}
+output{font:14px monospace;direction:ltr}summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px monospace}
+</style>
+<main>
+<h1>جرّب ألوان العنوان والخلفية</h1>
+<p>معاينة محلية لستايل Ink Pop. التغييرات هنا للتجربة ومش بتعتمد أي اختيار.</p>
+<section></section>
+</main>
+<template>
+<article>
+<canvas width="600" height="820"></canvas>
+<header><b></b><select aria-label="الخط"><option>Lalezar</option><option>Cairo</option></select></header>
+<label>العنوان <output></output><input type="color"></label>
+<label>الخلفية <output></output><input type="color"></label>
+<details><summary>إعدادات المعاينة</summary><pre dir="ltr"></pre></details>
+</article>
+</template>
+<script type="module">
+/* ART */
+const channelName=/* NAME */;
+await Promise.all([document.fonts.load("70px Title"),document.fonts.load("70px Cairo")]);
+function sample(letter,fg,bg,fontName){
+  const card=document.querySelector("template").content.firstElementChild.cloneNode(true);
+  document.querySelector("section").append(card);
+  card.querySelector("b").textContent=letter;
+  const [a,b]=card.querySelectorAll("input"), font=card.querySelector("select");
+  a.value=fg; b.value=bg; font.value=fontName;
+  function redraw(){
+    const ctx=card.querySelector("canvas").getContext("2d");
+    bind(ctx,font.value);
+    ctx.fillStyle=b.value;ctx.fillRect(0,0,600,820);
+    for(const [x,y,s] of [[66,318,.6],[497,396,.85],[135,661,.5],[440,210,.4]])shine(x,y,s);
+    box(300,120,522,140,40,ink,0);
+    text(channelName,300,130,80,a.value,469);
+    place(300,455,-.15,.93,()=>envelope(.4));
+    place(409,554,.17,.91,()=>coin(.2));
+    box(300,733,438,80,40,paper,7);
+    text("مين بيدفع؟",300,738,47,ink,372);
+    for(const input of [a,b])input.parentElement.querySelector("output").textContent=input.value;
+    card.querySelector("pre").textContent=JSON.stringify({style:"ink-pop",accent:a.value,background:b.value,font:font.value},null,2);
+  }
+  card.addEventListener("input",redraw);redraw();
+}
+sample("A","#ffcf32","#b5a1ff","Lalezar");
+sample("B","#80f9cf","#ffedbf","Cairo");
+sample("C","#fff6db","#5141be","Lalezar");
+</script>
+</html>

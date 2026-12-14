@@ -31,7 +31,35 @@ class Workflow(unittest.TestCase):
         redirect.start()
         self.addCleanup(redirect.stop)
         self.key = "test"
-        ob.run(argparse.Namespace(action="begin", slug=self.key))
+        info = ob.run(argparse.Namespace(action="begin", slug=self.key))
+        self.assertEqual(info["current"], "mode")
+        self.mode("light")
+
+    def mode(self, mode):
+        return ob.run(argparse.Namespace(action="mode", slug=self.key, mode=mode))
+
+    def test_mode_and_migration(self):
+        self.approve("discovery")
+        channels.write_profile(ob.path(self.key), {"approved":{"discovery":ANSWERS["discovery"]}, "proposal":None})
+        with self.assertRaisesRegex(ValueError, "Select a mode"):
+            self.approve("visual")
+        self.assertEqual(self.mode("light")["current"], "visual")
+        generated = dict(ANSWERS["visual"], image_source="generated")
+        with self.assertRaisesRegex(ValueError, "Light disables"):
+            self.change("propose", "visual", value=generated)
+        args = argparse.Namespace(action="preview", slug=self.key, source="generated")
+        with self.assertRaisesRegex(ValueError, "Light disables"):
+            ob.run(args)
+        draft = self.change("propose", "visual", value=ANSWERS["visual"])
+        self.assertEqual(self.mode("light")["revision"], draft["revision"])
+        self.assertIsNone(self.mode("advanced")["proposal"])
+        self.assertEqual(ob.run(args)["source"], "generated")
+        draft = self.change("propose", "visual", value=generated)
+        self.change("approve", "visual", revision=draft["revision"])
+        with self.assertRaisesRegex(ValueError, "Revise visual"):
+            self.mode("light")
+        self.change("revise", "visual")
+        self.assertEqual(self.mode("light")["image_sources"], ["local"])
 
     def change(self, action, step, **kw):
         return ob.change(self.key, ob.read(self.key), action, step, **kw)
