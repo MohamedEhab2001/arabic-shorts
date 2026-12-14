@@ -15,6 +15,7 @@
   "lite": [
     {
       "shot": "alert",
+      "presenter": true,
       "headline": "واتساب كسب إزاي؟",
       "say": "رسالة الخصم دي؟",
       "badge": "خصم"
@@ -27,12 +28,14 @@
     },
     {
       "shot": "cash",
+      "presenter": true,
       "headline": "إزّاي؟",
       "badge": "وواتساب كسب!",
       "say": "وواتساب كسب منها. إزّاي؟"
     },
     {
       "shot": "shop",
+      "presenter": true,
       "headline": "بيتزا الحارة",
       "say": "تخيّل مطعم بيتزا بيستخدم منصّة واتساب للشركات.",
       "badge": "منصّة واتساب للشركات"
@@ -49,6 +52,7 @@
     },
     {
       "shot": "stamp",
+      "presenter": true,
       "headline": "ردّ خدمة العملاء",
       "say": "الردّ ده ببلاش.",
       "badge": "مجانًا"
@@ -73,6 +77,7 @@
     },
     {
       "shot": "bill",
+      "presenter": true,
       "headline": "أول ما توصلك",
       "say": "أوّل ما توصلك، واتساب بيحاسب المطعم عليها.",
       "badge": "على حساب المطعم"
@@ -97,11 +102,14 @@
     },
     {
       "shot": "quiz",
+      "presenter": true,
       "headline": "هيدفع على كام؟",
       "say": "المطعم هيدفع على كام؟"
     },
     {
       "shot": "total",
+      "media": ["logo:whatsapp"],
+      "presenter": true,
       "headline": "اللي وصلهم العرض",
       "say": "على التمن تلاف. حتى لو محدّش طلب بيتزا.",
       "badge": "8,000"

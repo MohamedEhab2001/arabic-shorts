@@ -1,5 +1,6 @@
 """Resolve local profiles. Only presentation settings travel into browser timelines."""
 import json
+from tools import media
 from pathlib import Path
 import re
 
@@ -76,6 +77,7 @@ def resolve(ep, channel=None):
             raise ValueError("Expected ElevenLabs speed between 0.5 and 2")
         if voice["provider"] == "elevenlabs" and not (voice.get("name") or voice.get("id")):
             raise ValueError("Set ElevenLabs voice name or id")
+    media.validate(config.get("identity", {}), key)
     return config
 
 
@@ -105,6 +107,7 @@ def load(folder, channel=None):
             raise ValueError("Invalid variant ID")
     for scene in ep["scenes"]:
         scene.setdefault("elements", [])
+    media.prepare(ep["scenes"], profile)
     from tools.components import compile_scenes
     compile_scenes(ep["scenes"], profile["components"])
     return ep
@@ -121,10 +124,58 @@ def pipeline(ep):
 
 def register(sub):
     cmd = sub.add_parser("channel", help="manage local profiles")
-    create = cmd.add_subparsers(required=True).add_parser("create")
-    create.add_argument("slug")
-    create.add_argument("--name", help="display name (defaults to slug)")
+    actions = cmd.add_subparsers(dest="action", required=True)
+    actions.add_parser("options", help="installed styles and presenters")
+    actions.add_parser("show").add_argument("slug")
+    preview = actions.add_parser("preview", help="offline identity stills from the starter or an episode")
+    preview.add_argument("slug")
+    preview.add_argument("--episode", type=Path)
+    preview.add_argument("--variant", default="egy")
+    preview.add_argument("--at", default="0.5")
+    create = actions.add_parser("create")
     create.add_argument("--style", default="canvas-demo", help="installed style slug")
+    for parser in (create, actions.add_parser("set", help="change identity without replacing voice settings")):
+        parser.add_argument("slug")
+        parser.add_argument("--name")
+        parser.add_argument("--accent", help="#RRGGBB")
+        parser.add_argument("--presenter", choices=media.HOSTS)
+        parser.add_argument("--visibility", choices=("always", "selected"))
+        parser.add_argument("--logo", help="media ID or none")
+        parser.add_argument("--auto-logos", nargs="*", help="logo IDs, omit values to clear")
+
+
+def customize(args, profile):
+    brand = profile["brand"]
+    for field in ("accent", "name"):
+        value = getattr(args, field, None)
+        if value is not None:
+            brand[field] = value.strip()
+    if not brand["name"] or not re.fullmatch("#[a-fA-F0-9]{6}", brand.get("accent", "#ffffff")):
+        raise ValueError("Expected display name and #RRGGBB accent")
+    for field in ("presenter", "visibility", "logo", "auto_logos"):
+        value = getattr(args, field, None)
+        if value is not None:
+            profile.setdefault("identity", {})[field] = None if field == "logo" and value == "none" else value
+    media.validate(profile.get("identity", {}), args.slug)
+
+
+def run(args):
+    if args.action == "create":
+        return create(args)
+    if args.action == "options":
+        data = {"styles": sorted(p.parent.name for p in (ROOT / "styles").glob("*/style.json")),
+                "presenters": media.HOSTS, "visibility": ["always", "selected"], "media_slots": media.SLOTS}
+    else:
+        path = ROOT / "channels" / slug(args.slug) / "channel.json"
+        profile = read(path)
+        if args.action == "set":
+            customize(args, profile)
+            temp = path.with_suffix(".json.tmp")
+            with temp.open("x") as stream:
+                stream.write(json.dumps(profile, ensure_ascii=False, indent=2) + "\n")
+            temp.replace(path)
+        data = {k: profile.get(k, {}) for k in ("style", "brand", "identity")}
+    print(json.dumps(data, ensure_ascii=False, indent=2))
 
 
 def create(args):
@@ -140,6 +191,7 @@ def create(args):
     profile = {"style": style, "brand": {"name": name, "accent": "#47E1C2"},
                "voices": {"egy": {"provider": "gemini"}},
                "variants": {"egy": {"voice": "Orus", "style": "Read in Egyptian Arabic."}}}
+    customize(args, profile)
     files = {"channel.json": profile}
     starter = directory / "starter.json"
     if starter.is_file():

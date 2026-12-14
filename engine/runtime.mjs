@@ -22,6 +22,7 @@ async function loadAnimations(timeline) {
 window.loadTimeline = async (timeline, fps = 30) => {
   if (typeof style.renderFrame !== "function") throw Error("Style must export renderFrame");
   const animations = await loadAnimations(timeline);
+  state?.overlay?.dispose();
   state = { timeline, fps, animations, brand: timeline.brand || {}, theme: timeline.theme || {},
     width: innerWidth, height: innerHeight, stage: document.getElementById("stage") };
   if (timeline.scenes.some(s => s.elements?.some(el => el.type === "component"))) {
@@ -29,6 +30,10 @@ window.loadTimeline = async (timeline, fps = 30) => {
     state.drawComponents = await prepareComponents();
   }
   await style.setup?.(state);
+  if (timeline.identity || timeline.media) {
+    const {prepareIdentity} = await import("./identity.mjs");
+    state.overlay = await prepareIdentity(state);
+  }
   await document.fonts.ready;
 };
 
@@ -38,8 +43,13 @@ window.renderAt = async (time, thumbnail = false) => {
   const seconds = time - scene.start, duration = scene.end - scene.start;
   const progress = Math.min(1, Math.max(0, seconds / duration));
   const render = thumbnail && style.renderThumbnail || style.renderFrame;
-  await render({...state, time, seconds, duration, progress, scene, sceneId: scene.id,
-    frame: Math.floor(time * state.fps), theme: {...state.theme, ...scene.theme}});
+  const identity = state.timeline.identity;
+  const hasPresenter = !!identity?.presenter && identity.presenter !== "none"
+    && (scene.presenter ?? (identity.visibility !== "selected"));
+  const frame = {...state, hasPresenter, time, seconds, duration, progress, scene, sceneId: scene.id,
+    frame: Math.floor(time * state.fps), theme: {...state.theme, ...scene.theme}, thumbnail};
+  await render(frame);
+  state.overlay?.draw(frame);
 };
 
-window.disposeStyle = async () => style.dispose?.(state);
+window.disposeStyle = async () => { state?.overlay?.dispose(); await style.dispose?.(state); };

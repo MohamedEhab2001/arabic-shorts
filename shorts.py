@@ -17,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-from tools import channels, components, covers, elevenlabs, publisher, usage
+from tools import channels, components, media, covers, elevenlabs, publisher, usage
 
 ROOT = Path(__file__).resolve().parent
 SR = 48000
@@ -740,6 +740,7 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
 
     timeline = {"duration": round(cursor, 3), "digits": ep.get("digits", "western"), "paths": ep.get("paths", {}), "cast": ep.get("cast", {}), "scenes": scenes}
     timeline.update(style=profile["style"], brand=profile["brand"], theme=profile.get("theme", {}), fps=fps)
+    media.attach(timeline, profile)
     if animation:
         timeline["animation"] = animation
     for option in ("drift", "showCaptions"):
@@ -929,10 +930,23 @@ def main():
             parser.add_argument("--channel", help="profile directory under channels/")
     components.register(sub)
     channels.register(sub)
+    media.register(sub)
     a = ap.parse_args()
-    if a.cmd in ("channel", "components"):
+    if a.cmd in ("channel", "components", "media"):
         try:
-            return channels.create(a) if a.cmd == "channel" else components.run(a)
+            if a.cmd == "media":
+                return print(json.dumps(media.run(a), ensure_ascii=False, indent=2))
+            if a.cmd == "channel" and a.action == "preview":
+                key = channels.slug(a.slug)
+                path = a.episode or ROOT / "channels" / key / "episodes" / "intro"
+                if not (path / "episode.json").is_file():
+                    raise ValueError("No starter here. Pass --episode <episode folder>.")
+                folder, ep = load_episode(path, key)
+                if a.variant not in ep["variants"]:
+                    raise ValueError("Unknown variant")
+                return build_variant(folder, ep, a.variant, True, DEFAULT_MODEL,
+                                     channels.settings(ep).get("fps", 30), stills=a.at)
+            return channels.run(a) if a.cmd == "channel" else components.run(a)
         except (ValueError, OSError) as exc:
             print(json.dumps({"error": str(exc)}, ensure_ascii=False), file=sys.stderr)
             raise SystemExit(2) from None
