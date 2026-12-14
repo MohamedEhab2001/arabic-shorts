@@ -1,0 +1,37 @@
+name: Verify Gemini configuration
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/verify-gemini-connection]
+    paths: [.github/workflows/gemini-check.yml]
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check key availability and model access without generating audio
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        shell: python
+        run: |
+          import json, os, sys, urllib.request, urllib.error
+          key = os.environ.get("GEMINI_API_KEY", "").strip()
+          if not key:
+              sys.exit("GEMINI_API_KEY is not configured for this run")
+          print("Repository secret available")
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args):
+                  return None
+          try:
+              request = urllib.request.Request(
+                  "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",
+                  headers={"x-goog-api-key": key})
+              with urllib.request.build_opener(NoRedirect()).open(request, timeout=25) as response:
+                  models = json.load(response).get("models", [])
+          except urllib.error.HTTPError as error:
+              sys.exit(f"Model lookup failed with HTTP {error.code}")
+          except Exception:
+              sys.exit("Model lookup failed")
+          print("Gemini authenticated")
+          print("3.8 Flash TTS listed:", any(m.get("name") == "models/gemini-3.8-flash-tts" for m in models))
