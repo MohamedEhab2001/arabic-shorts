@@ -1,0 +1,69 @@
+name: Active noise control Orus narration
+on:
+  push:
+    branches: [codex/gahbaz-anc-1216]
+    paths: [.github/workflows/gahbaz-anc.yml]
+permissions:
+  contents: read
+jobs:
+  voice:
+    if: github.repository == 'MohamedEhab2001/arabic-shorts' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install -q -r requirements.txt
+      - name: Narrate with Orus
+        shell: python
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          import sys,os
+          sys.path.insert(0,os.getcwd())
+          import shorts
+          scripts={"ANC":"سامع الزنّة دي؟ عشان توطّيها، السمّاعة هتطلّع صوت كمان!\n\nأنا جَهْبَذ، وتعالى أقولّك إزّاي السمّاعة بتسكّت الدوشة.\n\nالميكروفون بيلقط صوت الموتور.\n\nبُصّ على الموجة دي. هنا ضغط الهوا بيعلى، وهنا بيوطى.\n\nالسمّاعة بتحسب موجة عكسها، وبتشغّلها.\n\nيعني لما ضغط الهوا يعلى بسبب الزنّة، الموجة التانية بتوطّيه.\n\nولمّا الاتنين يتقابلوا عند ودنك، الزنّة بتِضعَف.\n\nجرّب تسمع الفرق.\n\nعشان كده العزل ده شاطر مع زنّة التكييف المستمرّة، وأقلّ مع كلام الناس.\n\nبَسّ كِدَه، أَشُوفَك بَعْدِيييين!"}
+          style="Speak as a friendly Egyptian storyteller in natural Cairo Egyptian Arabic, curious, conversational and relaxed. Clear unhurried delivery. Brief pauses between paragraphs. Pronounce Gahbaz with a hard Egyptian G. Smile and stretch ba'deen at the end."
+          for name,text in scripts.items():
+              url,body=shorts.speech_request(text,"Orus",style,"gemini-3.8-flash-tts")
+              status,data=shorts._request("POST",url,body)
+              if status!=200:
+                  sys.exit(f"HTTP {status} "+shorts._scrub(str(data.get("error",{}).get("message","")))[:190])
+              samples=shorts.interaction_audio(data)
+              print(len(samples)/shorts.SR)
+              shorts.write_wav(f"{name}.wav",samples)
+      - name: Encrypt narration
+        run: |
+          cat > cert.pem <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIID/zCCAmegAwIBAgIUal8AVAAaZh8Adlmxo8o5eol7ZIAwDQYJKoZIhvcNAQEL
+          BQAwDzENMAsGA1UEAwwET3J1czAeFw0yNjEyMTUyMTE5MDVaFw0yNjEyMjIyMTE5
+          MDVaMA8xDTALBgNVBAMMBE9ydXMwggGiMA0GCSqGSIb3DQEBAQUAA4IBjwAwggGK
+          AoIBgQCsAGDOQcw8QkUr0y75IBe93sd30Yv3dRr9BrGaIrFLIGpA8KRQIyec7lp9
+          BXYdjlHtrvUEMb7KfG2DVX6u66AQ7pdEr+KeEbzBiMf4GIQfHHNaXc6o2sCXwbDa
+          lzYC2zuDRJ/4kUe/4xds3+LDneCvlo58noR0FNSzaR2SzTOhlW/pamISTZMxCaCr
+          FOiCPwlYKnyQUhPJFfsw4YXp4HmsOsbTSGOtX9LLKSXpoHho7re7dxvr82hKnLdI
+          16v3a1DlF/EkWvy9GgTht+3x5MVOUHG7BCqZZ/28VmDDkderNNiEq/Oyf+gvfAvT
+          rvU6DiTtaObxGZlpT6qF05gOXG6ZufduDba0rEyKi3P9quCVOPO4zcW2F7UptIBO
+          69KJ7FY6NcEnGq8M2gHRszuPYB6+oYkim+1RZiUPmkOpi9+EEDGewpsJqrJGfXJc
+          +QhuvikTrHjDmfkh96MiaMhH6gPGyn9QGVneQsSBIHafrJjB+hxMXhDuCLZ/kn6Z
+          YcdFek8CAwEAAaNTMFEwHQYDVR0OBBYEFJ8IwXHVM+KLRWye+O+Hwx8W09OtMB8G
+          A1UdIwQYMBaAFJ8IwXHVM+KLRWye+O+Hwx8W09OtMA8GA1UdEwEB/wQFMAMBAf8w
+          DQYJKoZIhvcNAQELBQADggGBAEheSVev90XR9UfDqBX+n8Ai2qLj+CTAw+Fw1W0C
+          bOST9fUF/nrUiHInI0BXTaAMP1C8nHxYkqfmGBzRbr0YQmExbhig7KNz+9t1D6dZ
+          WaGjmN9zPFL32U3Hu8TdT/tGFUSbgArprXjIt1RJo8djk0bYEn6G9Txi06A1aYwB
+          hzo9NEC4C8aU7pW1yXmzHKSokJckFMpe2d5eh32/w4mq47cdbPPrf33OOr55YcCE
+          ceyRuB2dd1vxwKr4VUzFYK3r/ZNF1nJQLdvHaTP2ccRckz50TuB6zsfvUQrwE5j+
+          zo3rEgP/NG+7KQtnut+1HrO6lrlB24EHRimVsLUgo5ZqNwpNeNxCCvZj7i4idiLq
+          5r/iF7fkH2872zplCMJliBAv3XvIOpfJvrD2HwsQJ24pqikZSvncql9y99iJbg3p
+          AbljjNF3IOPwbnGLW3ea+nWx1fHXTWwAkgyDDLgmJzMETE1p6baVTz+CHkah0lXs
+          Zv+lqqGdboMAN7IfdU0ELn3uSw==
+          -----END CERTIFICATE-----
+          CERT
+          for n in ANC; do openssl cms -encrypt -binary -aes256 -in "$n.wav" -outform DER -out "$n.cms" cert.pem; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gahbaz-voice
+          path: '*.cms'
+          retention-days: 1
