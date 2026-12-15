@@ -100,7 +100,7 @@ def finish(report, folder, output, started):
     print(f"  {output.name} | authoring savings: " + (f"{value}%" if value is not None else pair["status"]))
 
 
-def refresh(path, folder, ep, variant):
+def refresh(path, folder, ep, variant, *, compact=False):
     from tools.episode_animation import source_for
     report = json.loads(path.read_text(encoding="utf-8"))
     current = fingerprint(ep, variant, report["fps"], source_for(folder, ep))
@@ -108,4 +108,4 @@ def refresh(path, folder, ep, variant):
         raise ValueError("Episode changed since render. Rebuild before comparing.")
     attach(report, folder)
     save(path, report)
-    print(json.dumps(report, ensure_ascii=False, indent=2))
+    print(json.dumps(report["authoring"] if compact else report, ensure_ascii=False, indent=None if compact else 2))

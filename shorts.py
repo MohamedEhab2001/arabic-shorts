@@ -17,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-from tools import workspace, product, extensions, channels, character, start, onboarding, components, media, covers, elevenlabs, publisher, usage
+from tools import storytelling, workspace, product, extensions, channels, character, start, onboarding, components, media, covers, elevenlabs, publisher, usage
 
 ROOT = Path(__file__).resolve().parent
 SR = 48000
@@ -443,6 +443,7 @@ def music_bed(n, seed=3):
 def load_episode(ep_dir, channel=None):
     ep_dir = Path(ep_dir)
     ep = channels.load(ep_dir, channel)
+    storytelling.validate(ep)
     return ep_dir, ep
 
 
@@ -812,6 +813,9 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
     if pids:
         idx = json.loads((ROOT / "assets" / "photos" / "index.json").read_text())
         timeline["photos"] = {k: idx[k] for k in pids if k in idx}
+    direction = storytelling.compile_plan(ep, timeline)
+    if direction:
+        report["storytelling"] = direction
     report["duration_seconds"] = timeline["duration"]
     tl_path = work / "timeline.json"; tl_path.write_text(json.dumps(timeline, ensure_ascii=False, indent=1))
     print(f"  [{variant}] duration {cursor:.2f}s")
@@ -1000,7 +1004,14 @@ def main():
     product.register(sub)
     extensions.register(sub)
     onboarding.register(sub)
+    storytelling.register(sub)
     a = ap.parse_args(None if len(sys.argv) > 1 else ["start", "--questions"])
+    if a.cmd in (*storytelling.CATALOG, "suggest", "retention"):
+        try:
+            print(json.dumps(storytelling.query(a), ensure_ascii=False))
+            return
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+            ap.error(str(exc))
     if a.cmd == "start" and not a.brief and not a.interview:
         a.questions = True
     if a.cmd in ("extension","backup","rollback","product"):
@@ -1060,12 +1071,12 @@ def main():
                 raise ValueError("Choose one narrated variant for the pilot")
     except (ValueError, OSError) as exc:
         ap.error(str(exc))
-    if a.cmd == "usage":
+    if a.cmd in ("usage", "savings"):
         if a.variant not in ep["variants"]:
             ap.error("Unknown variant")
         folder, _, stem = render_paths(ep, a.variant, a.placeholder)
         try:
-            return usage.refresh(folder / f"{stem}.usage.json", ep_dir, ep, a.variant)
+            return usage.refresh(folder / f"{stem}.usage.json", ep_dir, ep, a.variant, compact=a.cmd == "savings")
         except (ValueError, OSError, KeyError) as exc:
             ap.error(str(exc))
     if a.cmd == "cover":

@@ -10,15 +10,15 @@ from tools import channels
 
 def files():
     yield from ("shorts.py","package.json","package-lock.json","requirements.txt",
-                "AGENTS.md","library/components.mjs","docs/EXTENSIONS.md","docs/PRODUCT.md")
+                "AGENTS.md","library/components.mjs","docs/EXTENSIONS.md","docs/PRODUCT.md","docs/STORYTELLING.md")
     groups = {
         "tools": """authoring.py channels.py character.html character.py components.py covers.py
         elevenlabs.py episode_animation.py episode_check.py extensions.py identity-preview.html
         library.js media.py onboarding.py originality.py photos.py plan.html product.py publisher.py
-        start.py style_check.py usage.py workspace.py""",
+        start.py storytelling.py style_check.py usage.py workspace.py""",
         "sdk": "character.mjs component.mjs animation.mjs",
         "engine": """capture.js cast.js characters.js city-atlas.js cover.js identity.mjs illus.js
-        motion.js paths.js presenter.mjs runtime.mjs sets.js voice.js""",
+        motion.js paths.js presenter.mjs runtime.mjs storytelling.mjs sets.js voice.js""",
         "assets/geo": "countries110.geojson countries50.geojson egypt10.geojson",
         "assets/flags": "LICENSE bd.svg eg.svg es.svg fr.svg gb.svg il.svg in.svg ru.svg us.svg",
     }
