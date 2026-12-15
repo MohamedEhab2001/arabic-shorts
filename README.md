@@ -263,3 +263,9 @@ review hashes, submitting to one platform and recording browser posts.
 Builds and previews automatically record speech characters, audio cache
 reuse and Gemini token counts. See [paired authoring comparisons](docs/USAGE.md)
 to measure token savings against an independent run.
+
+## Optional storytelling presets
+
+Run `python3 shorts.py suggest --script episodes/ecuador/episode.json` for a small offline
+proposal. See [Storytelling](docs/STORYTELLING.md) for hooks, cuts, thumbnail layouts,
+timing diagnostics and measured authoring savings.

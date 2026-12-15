@@ -22,6 +22,7 @@ async function loadAnimations(timeline) {
 window.loadTimeline = async (timeline, fps = 30) => {
   if (typeof style.renderFrame !== "function") throw Error("Style must export renderFrame");
   const animations = await loadAnimations(timeline);
+  state?.direction?.dispose();
   state?.overlay?.dispose();
   state = { timeline, fps, animations, brand: timeline.brand || {}, theme: timeline.theme || {},
     width: innerWidth, height: innerHeight, stage: document.getElementById("stage") };
@@ -47,10 +48,17 @@ window.loadTimeline = async (timeline, fps = 30) => {
     const {prepareIdentity} = await import("./identity.mjs");
     state.overlay = await prepareIdentity(state);
   }
+  if (timeline.storytelling) {
+    const {prepare} = await import("./storytelling.mjs");
+    state.direction = prepare(state);
+    if (timeline.storytelling.lines) await document.fonts.load("900 94px Cairo");
+  }
   await document.fonts.ready;
 };
 
 window.renderAt = async (time, thumbnail = false) => {
+  const clock = time;
+  if (!thumbnail && state.direction) time = state.direction.sample(clock);
   const {scenes} = state.timeline;
   const scene = scenes.find(s => time < s.end) || scenes.at(-1);
   const seconds = time - scene.start, duration = scene.end - scene.start;
@@ -61,8 +69,10 @@ window.renderAt = async (time, thumbnail = false) => {
     && (scene.presenter ?? (identity.visibility !== "selected"));
   const frame = {...state, hasPresenter, time, seconds, duration, progress, scene, sceneId: scene.id,
     frame: Math.floor(time * state.fps), theme: {...state.theme, ...scene.theme}, thumbnail};
+  if (state.direction) frame.beat = state.timeline.storytelling.beats[scenes.indexOf(scene)];
   await render(frame);
   state.overlay?.draw(frame);
+  state.direction?.draw(frame, clock);
 };
 
-window.disposeStyle = async () => { state?.overlay?.dispose(); await style.dispose?.(state); };
+window.disposeStyle = async () => { state?.direction?.dispose(); state?.overlay?.dispose(); await style.dispose?.(state); };

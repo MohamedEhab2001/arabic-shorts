@@ -1,5 +1,7 @@
 # Short video authoring
 
+- For optional visual pacing run `python3 shorts.py suggest --script PATH/episode.json`. Read only the chosen preset with `hooks describe NAME` or `stories describe NAME`. See docs/STORYTELLING.md. Review the opening muted and check captions before accepting any suggestion.
+
 - For a new capability read docs/EXTENSIONS.md and run `python3 shorts.py extension list`. Keep customer changes in extensions/ or channels/. Back up an existing target with `backup extensions ID` or `backup channels SLUG` before editing. Validate and preview trusted code before proposing it. Never require GitHub, Git or a PR for customer customization.
 
 - Before proposing visuals or calling any image tool, read `python3 shorts.py onboard status SLUG` for managed channels. When current is mode, ask Light or Advanced and wait. Record only the owner's choice with `onboard mode SLUG light|advanced`. In Light, never call image generators, including external ones. Keep prompts short, use installed art, imported user assets and `onboard preview SLUG`. Prefer existing shots and components over writing new renderers. In Advanced, use external image generation only on request and when available. Always offer the local fallback. Voice selection is independent.
