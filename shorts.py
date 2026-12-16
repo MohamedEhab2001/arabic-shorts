@@ -1009,7 +1009,7 @@ def main():
     publisher.register(sub)
     sub.add_parser("voices")
     for name, parser in sub.choices.items():
-        if name != "voices":
+        if name not in ("voices", "studio"):
             parser.add_argument("--channel", help="profile directory under channels/")
     components.register(sub)
     channels.register(sub)

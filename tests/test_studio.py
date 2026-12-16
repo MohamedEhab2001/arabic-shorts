@@ -148,3 +148,20 @@ class Studio(unittest.TestCase):
         result = self.call("inspect",video=out["video"])
         self.assertEqual(result["dimensions"],[1920,1080])
         self.assertFalse(result["blocks"])
+
+    def test_handoff(self):
+        ep = dict(channel="one", variants=["en"], title="Demo", id="optics",
+                  credits=["Studio"], social={"instagram":"Custom"})
+        cover = self.root/"cover.jpg"
+        cover.write_bytes(b"fixture")
+        with patch("tools.publisher.inspect_video", return_value={"sha256":"abc"}), \
+                patch("tools.channels.settings", return_value={"requiresCredits":True}), \
+                patch("tools.channels.pipeline", return_value=None):
+            data = dict(episode=ep, variant="en", video="demo.mp4", cover=str(cover))
+            plan = self.call("handoff", **data)
+            self.assertEqual(plan["versions"]["instagram"]["caption"], "Custom\n\nStudio")
+            self.assertEqual(plan["versions"]["tiktok"]["delivery"], "inbox")
+            self.assertNotIn("account", json.dumps(plan))
+            ep["channel"]="two"
+            with self.assertRaises(ValueError):
+                self.call("handoff", **data)

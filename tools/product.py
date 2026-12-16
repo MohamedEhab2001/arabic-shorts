@@ -23,6 +23,7 @@ def files():
     yield "tools/studio/figure.py"
     yield "tools/studio/learning.py"
     yield "tools/studio/chapters.py"
+    yield "tools/studio/distribution.py"
     groups = {
         "tools": """whisper_words.py authoring.py channels.py cues.py character.html character.py components.py covers.py
         elevenlabs.py episode_animation.py episode_check.py extensions.py identity-preview.html
