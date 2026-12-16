@@ -9,6 +9,7 @@ import subprocess
 from tools import channels
 
 MODULES = (
+    "metrics",
     "strategy",
 )
 

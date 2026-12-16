@@ -35,3 +35,15 @@ class Studio(unittest.TestCase):
         with self.assertRaises(ValueError):
             studio.scope("../one")
         self.assertEqual(self.call("profile")["audience"], "builders")
+
+    def test_snapshots(self):
+        row = dict(platform="video", post="a", published=0, observed=21610,
+                   metrics={"views": 900, "percent": 120, "shares": None})
+        self.assertEqual(self.call("ingest", rows=[row, row])["inserted"], 1)
+        with self.assertRaises(ValueError):
+            self.call("ingest", rows=[dict(row, post="b"), dict(row, metrics={"views": 2})])
+        history = self.call("windows", platform="video")
+        self.assertEqual(list(history), ["a"])
+        self.assertIsNone(history["a"]["1"])
+        self.assertEqual(history["a"]["6"]["metrics"]["views"], 900)
+        self.assertFalse(self.call("windows", platform="other"))
