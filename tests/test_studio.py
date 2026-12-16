@@ -118,3 +118,8 @@ class Studio(unittest.TestCase):
     def test_source(self):
         with self.assertRaises(ValueError):
             self.call("paper", title="a", source=" ", fact="b", date="today", disclosure="illustration")
+
+    def test_lens(self):
+        self.assertEqual(self.call("lens",focus=10,distance=20)["magnification"],-1)
+        self.assertEqual(self.call("lens",focus=10,distance=5)["type"],"virtual")
+        self.assertIsNone(self.call("lens",focus=10,distance=10)["image"])

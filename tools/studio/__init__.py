@@ -9,6 +9,7 @@ import subprocess
 from tools import channels
 
 MODULES = (
+    "figure",
     "paper",
     "quality",
     "motion",

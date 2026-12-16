@@ -1,3 +1,4 @@
+import {figure} from "./figure.mjs";
 import {paper} from "./paper.mjs";
 // Each mode draws into the same canvas. Identity is added once by engine/runtime.
 import * as world from "../cartoon-world-3d/renderer.mjs";
@@ -19,6 +20,7 @@ function label(c,text,y,size,color) {
 }
 
 const modes=new Map([["card",card]]);
+modes.set("figure",figure);
 modes.set("paper",paper);
 export async function setup(state) {
   state.stage.width=state.width;

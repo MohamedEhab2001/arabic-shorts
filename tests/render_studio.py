@@ -29,3 +29,6 @@ class StudioFrames(unittest.TestCase):
     def test_paper(self):
         self.frames([dict(mode="paper",paper=dict(title="رحلة الاسم",fact="من مدينة إلى بلد",source="معاينة")),
                      dict(mode="paper",paper=dict(title="تجربة",fact="المشهد الثاني",source="مثال"))])
+
+    def test_figure(self):
+        self.frames([dict(mode="figure",diagram="lift"),dict(mode="figure",diagram="lens")])
