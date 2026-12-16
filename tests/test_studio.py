@@ -136,3 +136,15 @@ class Studio(unittest.TestCase):
         self.assertEqual(result["medianChange"],40)
         self.assertEqual(result["missing"],[["m","n"]])
         self.assertIsNone(self.call("forecast",platform="a")["x"]["baseline"])
+
+    def test_compose(self):
+        import subprocess
+        path = self.root / "part.mp4"
+        subprocess.run(["ffmpeg","-v","error","-f","lavfi","-i","color=blue:s=180x320:r=30:d=0.3",
+                        "-f","lavfi","-i","sine=frequency=440:duration=0.3",str(path)],check=True)
+        parts = [dict(title=k,video=str(path)) for k in ("I","II")]
+        out = self.call("compose",id="film",aspect="wide",chapters=parts)
+        self.assertGreater(out["chapters"][1]["start"],0)
+        result = self.call("inspect",video=out["video"])
+        self.assertEqual(result["dimensions"],[1920,1080])
+        self.assertFalse(result["blocks"])
