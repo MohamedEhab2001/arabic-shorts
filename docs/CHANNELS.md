@@ -231,3 +231,44 @@ gemini-3.8-flash-lite-tts. These two models send performance directions as
 speech metadata on the Interactions API. Other models retain generateContent.
 Voice and playback speed come from the approved channel. The cache stores
 narration before tempo adjustment. Missing token counts remain unknown.
+
+## Optional map assets
+
+Use `python3 shorts.py maps capabilities` for the installed looks, moves and a
+scene fragment. These are presets on the existing `animated-maps` style. No
+voice, presenter or channel changes are required. Set `mapLook` on a channel,
+in episode `settings` or directly on a map scene (highest priority).
+The original `classic` stays the default. Both `night` and `paper` are offline
+vector palettes. They do not represent satellite imagery.
+
+```json
+{
+  "id": "city",
+  "view": "map",
+  "mapLook": "night",
+  "say": {"egy": "هنا مدينة الرياض"},
+  "mapFocus": {
+    "label": "الرياض", "at": [46.6753, 24.7136], "country": "SAU",
+    "width": 18, "move": "push", "onWord": "الرياض"
+  }
+}
+```
+
+`mapFocus` makes a pin and camera keys. Omit it to keep manual cameras.
+Supply longitude first and latitude second. Width is the tighter view in
+degrees of longitude. Push starts at 1.8 times that width, pull reverses
+the move and hold fixes the framing (set drift to 0 to disable idle motion).
+The optional country adds a highlight and checks containment against the
+bundled 1:50m polygons. Review coastlines, small islands and disputed
+boundaries separately. This check cannot verify a city name or historical
+extent. Omit country for a standalone point.
+
+## Optional shared entrances
+
+Use `onWord` instead of `in` on a shared component or a map pin, label,
+highlight or route. Choose one unique caption token present in each variant.
+Punctuation and Arabic vocalization marks are ignored. The entrance uses
+the existing caption timing, including supplied word times. Placeholders
+and disabled word sync use an even estimate. No transcription is requested.
+For example add `{"type":"component","name":"marker.pulse","props":{},"onWord":"هنا"}`
+to an element list on a component-enabled style. No default entrances change.

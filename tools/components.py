@@ -64,6 +64,7 @@ def definition(name):
     summary, _, props, sample = items[name]
     fields = {"type": {"const": "component"}, "name": {"const": name},
               "x": number(0, 1080, 540), "y": number(0, 1920, 960),
+              "onWord": {"type": "string", "pattern": r"^\S+$"},
               "in": number(0, 1, 0), "out": number(0, 1, 1),
               "enter": {"enum": list(ENTRANCES), "default": "none"},
               "ease": {"enum": EASING, "default": "expo.out" if name == "number.counter" else "linear"},
@@ -92,6 +93,8 @@ def compile_layer(layer):
     if error:
         raise ValueError(f"{error.json_path}: {error.message}")
     fields = spec["properties"]
+    if "onWord" in layer and "in" in layer:
+        raise ValueError("Choose onWord or in")
     result = defaults(layer, fields)
     result["props"] = defaults(layer["props"], fields["props"]["properties"])
     for obj in (result, result["props"]):

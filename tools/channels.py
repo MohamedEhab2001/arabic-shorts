@@ -116,6 +116,23 @@ def load(folder, channel=None):
             raise ValueError("Invalid variant ID")
     for scene in ep["scenes"]:
         scene.setdefault("elements", [])
+    if profile.get("style") == "animated-maps" and profile.get("pipeline"):
+        pipeline(ep).expand_maps(ep, profile)
+    elif any("mapFocus" in s or "mapLook" in s for s in ep["scenes"]):
+        raise ValueError("Map presets require animated-maps")
+    from tools import cues
+    for scene in ep["scenes"]:
+        for layer in scene.get("elements") or []:
+            if not isinstance(layer, dict) or "onWord" not in layer:
+                continue
+            if "in" in layer:
+                raise ValueError("Choose onWord or in")
+            if layer.get("type") != "component" and not (
+                profile["style"] == "animated-maps" and layer.get("type") in ("highlight", "pin", "label", "route")
+            ):
+                raise ValueError("Unsupported onWord layer")
+            for variant in ep["variants"]:
+                cues.index(scene, variant, layer["onWord"])
     media.prepare(ep["scenes"], profile)
     from tools.components import compile_scenes
     compile_scenes(ep["scenes"], profile["components"])

@@ -136,19 +136,19 @@
   }
   const graticule = d3.geoGraticule10();
   const mapCache = { key: null };
-  function drawMap(proj, highlights) {
-    const key = JSON.stringify([proj.scale(), proj.center(), proj.translate(), highlights]);
+  function drawMap(proj, highlights, palette) {
+    const key = JSON.stringify([proj.scale(), proj.center(), proj.translate(), highlights, palette]);
     if (mapCache.key === key) return;
     mapCache.key = key;
     const path = d3.geoPath(proj, ctx);
     const coarse = proj.scale() < W / (45 * Math.PI / 180);
     const world0 = world; world = visibleFC(coarse ? world110 : world50, proj); const detail0 = detail; detail = visibleFC(detail0, proj);
-    try { drawMapInner(proj, highlights, path); } finally { world = world0; detail = detail0; }
+    try { drawMapInner(proj, highlights, path, palette); } finally { world = world0; detail = detail0; }
   }
-  function drawMapInner(proj, highlights, path) {
+  function drawMapInner(proj, highlights, path, palette) {
     // ocean
     const og = ctx.createRadialGradient(W / 2, MAP_CY - 200, 100, W / 2, MAP_CY, 1300);
-    og.addColorStop(0, "#1f6fa8"); og.addColorStop(1, "#0a2d52");
+    og.addColorStop(0, palette?.water[0] ?? "#1f6fa8"); og.addColorStop(1, palette?.water[1] ?? "#0a2d52");
     ctx.fillStyle = og; ctx.fillRect(0, 0, W, H);
     // graticule
     ctx.beginPath(); path(graticule);
@@ -156,7 +156,7 @@
     // land with shadow
     const useDetail = proj.scale() > W / (32 * Math.PI / 180);
     const land = ctx.createLinearGradient(0, 0, W, H);
-    land.addColorStop(0, "#fff1ce"); land.addColorStop(1, "#d8b486");
+    land.addColorStop(0, palette?.land[0] ?? "#fff1ce"); land.addColorStop(1, palette?.land[1] ?? "#d8b486");
     ctx.beginPath(); path(world);
     ctx.save(); ctx.shadowColor = "rgba(0,12,35,.38)"; ctx.shadowOffsetY = 8;
     ctx.fillStyle = land; ctx.fill(); ctx.restore();
@@ -180,7 +180,7 @@
       for (const f of world.features) if (!detailIsos.has(f.properties.iso)) path(f);
       path(detail);
     } else path(world);
-    ctx.strokeStyle = "rgba(110,80,45,0.55)"; ctx.lineWidth = 2; ctx.lineJoin = "round"; ctx.stroke();
+    ctx.strokeStyle = palette?.border ?? "rgba(110,80,45,0.55)"; ctx.lineWidth = 2; ctx.lineJoin = "round"; ctx.stroke();
     // vignette
     const vg = ctx.createRadialGradient(W / 2, H / 2, 500, W / 2, H / 2, 1250);
     vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,0.5)");
@@ -449,7 +449,7 @@
     }
     const opaqueIllus = illusLayers.some(({ el, tm }) =>
       tm.a >= 0.999 && (el.type === "illus" || sc.view === "custom"));
-    if (!opaqueIllus) drawMap(proj, highlights);
+    if (!opaqueIllus) drawMap(proj, highlights, sc.mapPalette);
 
     // illustrations sit above map + overlay, below UI
     let illusAlpha = 0;

@@ -269,3 +269,5 @@ to measure token savings against an independent run.
 Run `python3 shorts.py suggest --script episodes/ecuador/episode.json` for a small offline
 proposal. See [Storytelling](docs/STORYTELLING.md) for hooks, cuts, thumbnail layouts,
 timing diagnostics and measured authoring savings.
+
+- For optional map looks, camera moves and word-triggered entrances, run `python3 shorts.py maps capabilities`. See [channel authoring](docs/CHANNELS.md#optional-map-assets).

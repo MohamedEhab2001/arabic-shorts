@@ -45,3 +45,7 @@ Create channels/studio/episodes/intro/episode.json with an explicit channel. For
 Use check, then stills with --placeholder --at 0.5,2.5 for silent previews. Use build EPISODE --pilot --variant egy for the narrated trial after seven approvals. For a finished recording append --narration voice.wav --scene-starts 0 1.5 with your actual start time for each scene. Review the MP4 before approving the pilot. Publishing always requires separate permission. Never infer measured savings without paired logs.
 
 See docs/EXTENSIONS.md for customer changes and recovery. The distribution includes no channels, episodes, customer extensions or credentials. Source files are editable. This archive does not bundle external API accounts or dependencies. Review relevant licenses before redistribution. Font notices accompany the fonts, flag notices accompany the flags and map data uses Natural Earth. Check usage rights for individual third-party marks.
+
+For animated-maps, run `python3 shorts.py maps capabilities`. Use the returned scene
+fragment with the matching caption or remove onWord. A component can also use
+onWord instead of in for a unique caption word. Placeholder timing is estimated.

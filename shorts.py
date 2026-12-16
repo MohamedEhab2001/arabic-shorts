@@ -733,6 +733,7 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
     suffix = ".stills" if stills is not None else ""
     output = out_dir / f"{stem}{suffix}.usage.json"
     started = time.perf_counter()
+    from tools import cues
     with usage.collect(ep, variant, fps, mode, source) as report:
         report["episode_sha256"] = usage.fingerprint(ep, variant, fps, animation)
         if use_elevenlabs and not voice and profile["channel"] == channels.DEFAULT:
@@ -793,6 +794,13 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
                 caps.append({"start": round(tt, 3), "end": round(tt + cd, 3), "text": c, "html": caption_html(c, ep.get("digits", "western"))})
                 srt.append((tt, tt + cd, c)); tt += cd
         s = {k: v for k, v in sc.items() if k not in ("say", "caption", "word_times")}
+        if any("onWord" in layer for layer in sc.get("elements", [])):
+            if word_sync and not placeholder:
+                starts = [a - cursor for a, _ in wt]
+            else:
+                count = len(cap_text.split())
+                starts = [v0 - cursor + d * j / count for j in range(count)]
+            s["elements"] = cues.apply(sc, variant, starts, end - cursor)
         s.update({"start": round(cursor, 3), "end": round(end, 3), "captions": caps})
         scenes.append(s); cursor = end
 
@@ -1004,8 +1012,13 @@ def main():
     product.register(sub)
     extensions.register(sub)
     onboarding.register(sub)
+    sub.add_parser("maps", help="Inspect animated-maps presets").add_argument("action", choices=["capabilities"])
     storytelling.register(sub)
     a = ap.parse_args(None if len(sys.argv) > 1 else ["start", "--questions"])
+    if a.cmd == "maps":
+        from importlib import import_module
+        print(json.dumps(import_module("styles.animated-maps.pipeline").capabilities(), ensure_ascii=False))
+        return
     if a.cmd in (*storytelling.CATALOG, "suggest", "retention"):
         try:
             print(json.dumps(storytelling.query(a), ensure_ascii=False))
