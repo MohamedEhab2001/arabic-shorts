@@ -1,0 +1,69 @@
+name: Bahrain divers Orus narration
+on:
+  push:
+    branches: [codex/bahrain-divers-1217]
+    paths: [.github/workflows/bahrain-divers.yml]
+permissions:
+  contents: read
+jobs:
+  voice:
+    if: github.repository == 'MohamedEhab2001/arabic-shorts' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install -q -r requirements.txt
+      - name: Narrate with Orus
+        shell: python
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          import sys,os
+          sys.path.insert(0,os.getcwd())
+          import shorts
+          scripts={"Divers":"ميّة الشُّرب خِلصت، وإنت في نُصّ البحر. هتجيب ميّة منين؟\n\nفي البحرين، بعض غوّاصين اللؤلؤ كانوا بينزلوا يجيبوها من قاع البحر نفسه!\n\nسنة ألف وتسعمية وتمانية، اتنشَر وصف للطريقة دي.\n\nالغوّاص كان بياخد معاه قِربة جِلد، وينزل لمكان معيّن، يملّاها ويطلع.\n\nطب إزّاي الميّة طلعت عَذبة؟\n\nتحت قاع الخليج، فيه ميّة جوفيّة بتتحرّك جوّه طبقات الصخر. وفي أماكن، كانت بتطلع من القاع على شكل عيون ميّة عذبة.\n\nوالغوّاص كان بيملّا القِربة من فُمّ العين، قبل ما الميّة تختلط بميّة البحر!"}
+          style="Natural Egyptian Arabic, an Egyptian documentary storyteller in his thirties, warm and conversational, intrigued, vivid, clean diction. Start right away with a brisk question. Build anticipation, connect phrases fluidly and leave a short beat for the reveal. Say qirba as erba in Egyptian. No music or sound effects."
+          for name,text in scripts.items():
+              url,body=shorts.speech_request(text,"Orus",style,"gemini-3.8-flash-tts")
+              status,data=shorts._request("POST",url,body)
+              if status!=200:
+                  sys.exit(f"HTTP {status} "+shorts._scrub(str(data.get("error",{}).get("message","")))[:190])
+              samples=shorts.interaction_audio(data)
+              print(len(samples)/shorts.SR)
+              shorts.write_wav(f"{name}.wav",samples)
+      - name: Encrypt narration
+        run: |
+          cat > cert.pem <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIEGzCCAoOgAwIBAgIUOPRG0E0BJWs9LrM6XkwkgdEAFHowDQYJKoZIhvcNAQEL
+          BQAwHTEbMBkGA1UEAwwSQmFocmFpbkRpdmluZ0F1ZGlvMB4XDTI2MTIxNjIyNDk0
+          M1oXDTI2MTIyMzIyNDk0M1owHTEbMBkGA1UEAwwSQmFocmFpbkRpdmluZ0F1ZGlv
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAsDgJy83CgLaKQM94djMv
+          8jbdb93grwovywEbN0Y7pp8Q8gxscx5ouaXcGrlagof42i6vu3Gh7opz9t5bci9U
+          K5O3EG4J0iB35ivdcppEYY/h8YcFsuLqpU62xcT4fkhhAi4NacDc9BLiygtVxx2b
+          lPOexAfgE9VoNoWOL+Y7lB/QElF+p/3iHjErYCJlpTyI4tCtbNifq5cg+FO66u8h
+          Zat+OUD7Y/WPNM+NfQ8iUsXaJhNbwBNfTjGMMPv/yDMUe8sie2oe1b01svRwAjOl
+          zjQ+RuIiVWFF//0UCIzj0pGgRypwOyndbYeNDTx7FTPiE2eCw1gldbXY+NKmE+KU
+          +OYeBi4sZNXzdFHx8pUkSdwUxF6jyFvkSzckY1HtMUFPObCE2xv116fcy19Cm39T
+          ZZZYSHHTAO6Unc00S/z48Ids1oT0Uzy5Voyvd7Pek51CYOH1CZvm+WfB1HiMd/Gb
+          mwm+e7TYXgapvozTyKJ1kR4Cq2v57wWdIKHPUd2pDsV/AgMBAAGjUzBRMB0GA1Ud
+          DgQWBBSNPWBPdDgBgFc+AX/R4LF2F6kQVjAfBgNVHSMEGDAWgBSNPWBPdDgBgFc+
+          AX/R4LF2F6kQVjAPBgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBgQCI
+          LBJwkHijJ0uGmTE5vFsLIIp9DUqW64JsxuNJGBwNmJqAVEKLitwwo9huNkrDAGo2
+          b719MTTPiG2xeQsW8spWcRXItqFh3tNPf4LfXzpGsKoK0BkIU+VYBk9GRX9bpJNY
+          GZ4BWSUxwg+LyCm8oZZaP5DP/z7qHhQogpB4CFusa3pvP5as2t5NG7KKuftR+4hL
+          NMyulQ1unfphezN/Hry8pXMFNmuXeVrxop7n+vg3/rclE3cZifGQ9iliBL14DCZV
+          1/GOzoURHLgRPpvu2YvF+WX+XZg+9J4ld5y0zKqxwTvCgm2ZV4IHm/f++zKL3LBz
+          wG/2JzcylmkJPlaRYK7YXLqZ03ncoGYFanqiNhZuzBTXIfmXurh0gJBFOR9oK8Uz
+          bI5xk2pKkGyKC9WlAMPK9cbozTgpFD2JviNFr3iVeVnl/wBskdAsHxyPdoYJc012
+          U+8RdBvW1LCffRDlJ6md/L5aurtKNu4N21Vzk0gnOOe23WHWjzFHVVVuXOhXzhY=
+          -----END CERTIFICATE-----
+          CERT
+          for n in Divers; do openssl cms -encrypt -binary -aes256 -in "$n.wav" -outform DER -out "$n.cms" cert.pem; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: divers-voice
+          path: '*.cms'
+          retention-days: 1
