@@ -74,3 +74,24 @@ class Studio(unittest.TestCase):
         brief["beats"].reverse()
         with self.assertRaises(ValueError):
             self.call("direct", **brief)
+
+    def test_assets(self):
+        source = self.root / "source.json"
+        source.write_text("{}")
+        entry = self.call("assets", id="cup", kind="prop", file=str(source),
+                          license="own", source="drawn", anchors={"rim":[0.5,0]})[0]
+        self.assertEqual(entry["anchors"]["rim"], [0.5,0])
+        Path(entry["path"]).write_bytes(b"changed")
+        with self.assertRaises(ValueError):
+            self.call("assets")
+
+    def test_ik(self):
+        import subprocess
+        subprocess.run(["node", "--input-type=module", "-e", """
+        import {elbow, sample} from './sdk/motion.mjs';
+        import assert from 'node:assert/strict';
+        const p=elbow([0,0],[6,0],5,5);
+        assert.deepEqual(p,[3,4]);
+        assert.equal(sample([[0,0],[2,4]],1),2);
+        assert.throws(()=>elbow([0,0],[20,0],5,5));
+        """],check=True)

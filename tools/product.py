@@ -16,12 +16,13 @@ def files():
     yield "tools/studio/metrics.py"
     yield "tools/studio/research.py"
     yield "tools/studio/director.py"
+    yield "tools/studio/assets.py"
     groups = {
         "tools": """whisper_words.py authoring.py channels.py cues.py character.html character.py components.py covers.py
         elevenlabs.py episode_animation.py episode_check.py extensions.py identity-preview.html
         library.js media.py onboarding.py originality.py photos.py plan.html product.py publisher.py
         start.py storytelling.py style_check.py usage.py workspace.py""",
-        "sdk": "character.mjs component.mjs animation.mjs",
+        "sdk": "motion.mjs character.mjs component.mjs animation.mjs",
         "engine": """capture.js cast.js characters.js city-atlas.js cover.js identity.mjs illus.js
         motion.js paths.js presenter.mjs runtime.mjs storytelling.mjs sets.js voice.js""",
         "assets/geo": "countries110.geojson countries50.geojson egypt10.geojson",
