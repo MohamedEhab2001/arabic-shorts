@@ -123,3 +123,16 @@ class Studio(unittest.TestCase):
         self.assertEqual(self.call("lens",focus=10,distance=20)["magnification"],-1)
         self.assertEqual(self.call("lens",focus=10,distance=5)["type"],"virtual")
         self.assertIsNone(self.call("lens",focus=10,distance=10)["image"])
+
+    def test_learning(self):
+        scene = dict(start=0,end=4,id="open",captions=[dict(start=1,end=2,text="note")])
+        curve = [dict(second=0,percent=99),dict(second=1,percent=62)]
+        self.assertEqual(self.call("drops",timeline={"scenes":[scene]},curve=curve)[0]["caption"],"note")
+        rows = [dict(platform="a",post=p,published=1,observed=21601,metrics={"views":v})
+                for p,v in (("x",80),("y",120))]
+        self.call("ingest",rows=rows)
+        result = self.call("compare",platform="a",metric="views",pairs=[["x","y"],["m","n"]],
+                           hours=6,hypothesis="variant")
+        self.assertEqual(result["medianChange"],40)
+        self.assertEqual(result["missing"],[["m","n"]])
+        self.assertIsNone(self.call("forecast",platform="a")["x"]["baseline"])
