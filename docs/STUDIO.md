@@ -65,3 +65,72 @@ The following beat fields compile directly to visuals. Select one per beat.
 - simulation specifies gravity (pixels/s², positive down), restitution (0–1), vectors and 1–12 bodies with x, y, r, optional vx, vy in pixels/s, mass and color. Bounds are x=80..1000, y=490..1390. At most 60 s per simulation. Use moderate speeds and separated initial bodies. This solver uses 240 Hz steps and frictionless circle impulses. It is intended for illustrations. It does not solve rotational dynamics, deformable bodies or general 3D collisions.
 
 Direct invokes Node preflight for stage poses and physics before returning a plan. Review the final synchronized render separately. Author-controlled timing can change after narration. For an example, use docs/collision.json with a strategy containing the motion pillar. The example uses no real archive material.
+
+## Optional production features
+
+Use trusted assets and requests on a local workstation. A channel's .studio folder owns
+its assets, frames and bakes. Never copy those folders into the product archive. This
+separates channel workflows within one operator account. It does not sandbox untrusted users.
+
+### Simulation previews
+
+    echo '{"kind":"masonry","frames":48,"level":"light","speed":9}' > shot.json
+    python shorts.py studio demo bake-plan shot.json
+    python shorts.py studio demo bake shot.json
+
+Use kind liquid for the tank. The plan is dependency-free beyond the base engine.
+Baking needs Blender (tested with 4.3.2), FFmpeg and one optional solver.
+Install scipy in the engine Python environment for water. For masonry install
+@dimforge/rapier3d-compat@0.21.0 with npm install --no-save --package-lock=false.
+The small integration test runs with SHORTS_BAKE_TEST=1 npm test.
+Both use CPU Cycles, four samples and a generated backdrop. Auto picks advanced
+at eight visible cores and 16 GiB, otherwise light. GPU detection checks nvidia-smi
+availability only. Set light, advanced or cinematic for 480x270, 768x432 or
+1280x720 at 24 fps for 2–240 frames. Inspect tracks.json alongside the silent
+preview. Repeated requests reuse a verified MP4. Remove a corrupt bake directory
+before retrying. The 900 second timeout applies per subprocess.
+
+These are dedicated offline shots. The masonry scene is a dry stack of 100 blocks,
+with speed in metres per second. The tank uses particle density relaxation and
+a fixed box collider. No bonded fracture, two-way fluid coupling, high-precision
+engineering validation or automatic portrait insertion is provided.
+
+### Revisions, motion, directing and sound
+
+- The assets action accepts tags and filters by id, kind, tags and revision. Supply
+  previous equal to the last revision to append a new one. Pin the integer revision
+  for repeatable work. The latest filter selects the last matching revision per id.
+- A mixed-scene custom layer can include motion such as
+  {"entrance":"pop","duration":0.4,"anchor":[540,960],"x":[[0,0],[2,130]]}.
+  Tracks use scene seconds, pixels and radians. Other tracks are y, rotation, scale
+  and opacity. The rise preset slides in vertically.
+- In direct, supply options on a beat instead of a fixed visual. Each option
+  has image, rating (0–5), an optional camera and a normal visual payload.
+  Set modes to the permitted list. A fresh composition wins before author rating.
+  autoCamera selects shot sizes and drives default stage dollies. Other cameras
+  are planning metadata. maxHold and loop add review hints.
+- Register a licensed WAV or MP3 as a sound asset. Add the following to an episode
+  to layer a cue 0.5 seconds into a voiced render. Beat zero is the start.
+  Use at for seconds instead of beat. Pan ranges from -1 to 1. Duck reduces the
+  track when speech is active. The existing final normalization still applies.
+
+      "audioLayers":{"bpm":120,"tracks":[{"id":"chime","revision":1,"beat":1,"db":-6,"pan":0.3,"duck":true}]}
+
+### Inspection and incremental renders
+
+    {"video":"render.mp4","safe":[0.05,0.08,0.9,0.87],"layers":[{"rect":[0.1,0.3,0.7,0.1],"start":0,"end":1,"fontHeight":0.04}],"captions":[{"start":0,"end":1,"text":"Hello"}]}
+
+Use inspect to measure decoded video and audio. A silent track blocks review.
+Supply timed rectangles and caption text for layout checks. Safe bounds are
+left, top, right and bottom. Rectangles are x, y, width, height in unit fractions.
+Mark intentional overlaps with overlay true. Layout checks use supplied geometry,
+not OCR. Use the returned blocks as the release checklist.
+
+Set renderCache true on plain simulation episodes. The low-level equivalent is
+--cache-dir with an operator-owned directory unique to that channel. Each captured
+JPEG has a checksum. Changed global inputs invalidate all frames. A local edit
+leaves other scenes reusable if their times and global inputs stay fixed. Replays
+still launch Chromium and encode a new MP4. The default limit is 512 MiB per
+channel. Stills, thumbnails, other styles, identity/media overlays, extensions,
+custom elements and storytelling bypass this path. Keep caches local and clear them
+after system font or graphics driver changes. The cache is disposable.

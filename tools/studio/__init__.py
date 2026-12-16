@@ -9,6 +9,8 @@ import subprocess
 from tools import channels
 
 MODULES = (
+    "mixer",
+    "bake",
     "budget",
     "distribution",
     "chapters",

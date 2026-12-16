@@ -48,8 +48,59 @@ def inspect(home, data):
             count += 1
     if process.returncode or not count:
         raise ValueError("Video decoding failed")
-    return dict(frames=count, fps=fps, blocks=blocks, review=warnings,
+    layout(data, count / fps, blocks, warnings)
+    if any(t >= count / fps for t in planned):
+        blocks.append("cut outside video")
+    sound = measure(source, blocks, warnings) if audio else None
+    return dict(audio=sound, layoutChecked="layers" in data, frames=count, fps=fps, blocks=blocks, review=warnings,
                 dimensions=[video["width"],video["height"]])
 
 
 ACTIONS = {"inspect": inspect}
+
+
+def layout(data, duration, blocks, warnings):
+    """Validate supplied normalized screen rectangles over half-open intervals."""
+    left, top, right, bottom = [number(x, 0, 1) for x in data.get("safe", [0, 0, 1, 1])]
+    if left >= right or top >= bottom:
+        raise ValueError("Empty safe area")
+    active = []
+    for item in sorted(data.get("layers", []), key=lambda layer: number(layer["start"])):
+        start, end = number(item["start"]), number(item["end"])
+        if start >= end or end > duration + .001:
+            blocks.append("layer timing")
+        x, y, w, h = [number(v, -10, 10) for v in item["rect"]]
+        if w <= 0 or h <= 0 or x < left or y < top or x+w > right or y+h > bottom:
+            blocks.append("outside safe area")
+        if "fontHeight" in item and number(item["fontHeight"]) < .02:
+            warnings.append("small mobile text")
+        active = [entry for entry in active if entry[0] > start]
+        if not item.get("overlay"):
+            if any(x < r and y < b and x+w > l and y+h > t for _, l, t, r, b in active):
+                blocks.append("layer overlap")
+            active.append((end, x, y, x+w, y+h))
+    last = 0
+    for cue in data.get("captions", []):
+        start, end = number(cue["start"]), number(cue["end"])
+        if start < last or end <= start or end > duration + .001 or not cue["text"].strip():
+            blocks.append("caption timing or text")
+        elif len(cue["text"]) / (end-start) > 22:
+            warnings.append("fast caption")
+        last = end
+
+
+def measure(source, blocks, warnings):
+    process = subprocess.run([
+        "ffmpeg", "-nostdin", "-hide_banner", "-nostats", "-i", str(source), "-map", "0:a:0",
+        "-af", "silencedetect=n=-48dB:d=0.8,loudnorm=print_format=json", "-f", "null", "-"
+    ], capture_output=True, text=True, check=True)
+    log = process.stderr
+    stats = json.loads(log[log.rindex("{"):log.rindex("}")+1])
+    silent = log.count("silence_start:")
+    if silent:
+        warnings.append("silence over 800 ms")
+    if stats["input_tp"] == "-inf":
+        blocks.append("silent audio")
+    elif float(stats["input_tp"]) > -1:
+        warnings.append("true peak over -1 dBTP")
+    return dict(lufs=stats["input_i"], truePeak=stats["input_tp"], silences=silent)

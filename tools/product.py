@@ -12,29 +12,19 @@ def files():
     yield from ("shorts.py","package.json","package-lock.json","requirements.txt",
                 "AGENTS.md","library/components.mjs","docs/EXTENSIONS.md","docs/PRODUCT.md","docs/STORYTELLING.md")
     yield "docs/STUDIO.md"
+    yield "docs/SIMULATION.md"
     yield "docs/collision.json"
-    yield "tools/studio/__init__.py"
-    yield "tools/studio/strategy.py"
-    yield "tools/studio/metrics.py"
-    yield "tools/studio/research.py"
-    yield "tools/studio/director.py"
+    from tools.studio import MODULES
+    for module in ("__init__", *MODULES):
+        yield f"tools/studio/{module}.py"
     yield "tools/studio/preflight.mjs"
-    yield "tools/studio/assets.py"
-    yield "tools/studio/motion.py"
-    yield "tools/studio/quality.py"
-    yield "tools/studio/paper.py"
-    yield "tools/studio/figure.py"
-    yield "tools/studio/learning.py"
-    yield "tools/studio/chapters.py"
-    yield "tools/studio/distribution.py"
-    yield "tools/studio/budget.py"
     groups = {
-        "tools": """whisper_words.py authoring.py channels.py cues.py character.html character.py components.py covers.py
+        "tools": """rubble.mjs liquid.py water.py sound.py copywriting.py whisper_words.py authoring.py channels.py cues.py character.html character.py components.py covers.py
         elevenlabs.py episode_animation.py episode_check.py extensions.py identity-preview.html
         library.js media.py onboarding.py originality.py photos.py plan.html product.py publisher.py
         start.py storytelling.py style_check.py usage.py workspace.py""",
         "sdk": "physics.mjs motion.mjs character.mjs component.mjs animation.mjs",
-        "engine": """capture.js cast.js characters.js city-atlas.js cover.js identity.mjs illus.js
+        "engine": """frame-cache.js capture.js cast.js characters.js city-atlas.js cover.js identity.mjs illus.js
         motion.js paths.js presenter.mjs runtime.mjs storytelling.mjs sets.js voice.js""",
         "assets/geo": "countries110.geojson countries50.geojson egypt10.geojson",
         "assets/flags": "LICENSE bd.svg eg.svg es.svg fr.svg gb.svg il.svg in.svg ru.svg us.svg",
@@ -45,7 +35,8 @@ def files():
     for family in ("Alexandria","Cairo","Lalezar","ReemKufi"):
         for suffix in (".ttf","-OFL.txt"):
             yield f"assets/fonts/{family}{suffix}"
-    for style, extra in {"mixed-scene":["physics.mjs","stage.mjs","figure.mjs","paper.mjs","starter.json"],"animated-maps":["pipeline.py","looks.json","raster.mjs","fetch_map.py"],"clean-illustration":[],
+    for style, extra in {"simulation":["art.mjs","math.mjs","contract.mjs","flight.mjs","planet.mjs","flood.mjs","starter.json"],
+                         "mixed-scene":["physics.mjs","stage.mjs","figure.mjs","paper.mjs","starter.json"],"animated-maps":["pipeline.py","looks.json","raster.mjs","fetch_map.py"],"clean-illustration":[],
                          "cartoon-world-3d":["space.mjs","kitchen.mjs","props.mjs","starter.json"],
                          "canvas-demo":["starter.json"],"ink-pop":["lite.py","art.mjs","starter.json"]}.items():
         for name in ["style.json","render.html","renderer.mjs",*extra]:

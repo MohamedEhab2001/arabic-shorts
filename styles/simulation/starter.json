@@ -1,0 +1,1 @@
+{"id":"first","title":"Changing gravity","variants":{"en":{}},"scenes":[{"id":"toss","headline":"Same launch speed","simulation":{"kind":"flight","speed":5,"cases":[{"gravity":9.81,"label":"1 g"},{"gravity":4.905,"label":"0.5 g"}]},"say":{"en":"What changes when gravity is halved?"},"elements":[]}]}

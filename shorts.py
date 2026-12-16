@@ -17,10 +17,13 @@ from pathlib import Path
 
 import numpy as np
 
+from tools.copywriting import description
+from tools.sound import SR, whoosh, pop_sfx, tick_sfx, ding_sfx, element_sfx, music_bed
+
 from tools import storytelling, workspace, product, extensions, channels, character, start, onboarding, components, media, covers, elevenlabs, publisher, usage
 
 ROOT = Path(__file__).resolve().parent
-SR = 48000
+
 API = "https://generativelanguage.googleapis.com/v1beta"
 DEFAULT_MODEL = os.environ.get("GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-tts")
 
@@ -351,98 +354,6 @@ def caption_html(chunk, digits, times=None):
 def srt_time(t):
     ms = int(round(t * 1000)); h, ms = divmod(ms, 3600000); m, ms = divmod(ms, 60000); s, ms = divmod(ms, 1000)
     return f"{h:02}:{m:02}:{s:02},{ms:03}"
-
-
-# ---------------------------------------------------------------- sound effects and music
-def whoosh(rng, length=0.55):
-    L = int(length * SR); tt = np.arange(L) / SR
-    nz = rng.standard_normal(L).astype(np.float32)
-    # moving one-pole lowpass for a sweep
-    y = np.zeros(L, np.float32); acc = 0.0
-    cut = 0.02 + 0.25 * np.sin(np.pi * tt / length)
-    for i in range(L):
-        acc += cut[i] * (nz[i] - acc); y[i] = acc
-    env = np.sin(np.pi * tt / length) ** 2
-    return 0.35 * y * env
-
-
-def pop_sfx(length=0.09):
-    """A short, soft 'pop' for a card or label appearing: a falling sine blip."""
-    L = int(length * SR); tt = np.arange(L) / SR
-    f = 900 * np.exp(-tt * 18) + 380
-    ph = 2 * np.pi * np.cumsum(f) / SR
-    return (0.32 * np.sin(ph) * np.exp(-tt * 38)).astype(np.float32)
-
-
-def tick_sfx(freq=2100, length=0.018):
-    L = int(length * SR); tt = np.arange(L) / SR
-    return (0.16 * np.sin(2 * np.pi * freq * tt) * np.exp(-tt * 260)).astype(np.float32)
-
-
-def ding_sfx(length=0.6):
-    L = int(length * SR); tt = np.arange(L) / SR
-    return (0.12 * (np.sin(2 * np.pi * 1320 * tt) + 0.45 * np.sin(2 * np.pi * 2640 * tt)) * np.exp(-tt * 7)).astype(np.float32)
-
-
-def element_sfx(scenes, n):
-    """Pops when cards appear, ticks while a counter runs (same easing as the engine), a soft ding when it lands."""
-    out = np.zeros(n, np.float32)
-    def add(t, w, g=1.0):
-        s0 = int(t * SR)
-        if 0 <= s0 < n:
-            m = min(len(w), n - s0); out[s0:s0 + m] += g * w[:m]
-    for s in scenes:
-        dur = s["end"] - s["start"]
-        for event in s.get("sounds", []):
-            effects = {"pop": pop_sfx, "tick": tick_sfx, "ding": ding_sfx}
-            offset, gain = float(event["at"]), float(event.get("gain", 1))
-            if not (0 <= offset < dur and 0 <= gain <= 2 and event["kind"] in effects):
-                raise ValueError(f"Invalid sound in {s.get('id')}")
-            add(s["start"] + offset, effects[event["kind"]](), gain)
-        for el in s.get("elements", []):
-            t0 = s["start"] + (el.get("in") or 0) * dur
-            ty = el.get("type")
-            if ty in ("tag", "stat", "title", "flags", "year", "follow", "label", "pin"):
-                add(t0, pop_sfx(), 0.55 if ty in ("label", "pin") else 1.0)
-            elif ty == "counter":
-                span = max(0.3, (el.get("dur") or 0) * dur or 1.3)
-                N = 18
-                for k in range(1, N):  # expo.out: u = 1 - 2^(-10x)  ->  x = -log2(1-u)/10
-                    x = -np.log2(1 - k / N) / 10
-                    add(t0 + span * x, tick_sfx(1900 + 25 * k))
-                add(t0 + span, ding_sfx())
-    return out
-
-
-def music_bed(n, seed=3):
-    """A quiet procedural pad (minor chords, soft saw-like tones, slow swell) with a gentle pulse.
-    Written in code: no samples, nothing to license."""
-    rng = np.random.default_rng(seed)
-    hz = lambda m: 440.0 * 2 ** ((m - 69) / 12)
-    prog = [[57, 60, 64, 45], [53, 57, 60, 41], [48, 55, 64, 36], [55, 59, 62, 43]]  # Am F C G (with bass)
-    seg = 4.0; L = int(seg * SR); xf = int(0.8 * SR)
-    out = np.zeros(n + L, np.float32); tt = np.arange(L + xf) / SR
-    env = np.minimum(1, np.minimum(tt / 0.8, (seg + 0.8 - tt) / 0.8)).astype(np.float32)
-    k = 0
-    for start in range(0, n, L):
-        chord = prog[k % len(prog)]; k += 1
-        y = np.zeros(len(tt), np.float32)
-        for m in chord:
-            for det in (-0.0018, 0.0018):
-                f0 = hz(m) * (1 + det); ph = rng.uniform(0, 2 * np.pi)
-                for h in range(1, 7):
-                    y += (np.sin(2 * np.pi * f0 * h * tt + ph * h) / h ** 1.7).astype(np.float32)
-        y *= env * (0.85 + 0.15 * np.sin(2 * np.pi * 0.25 * tt))
-        e = min(len(out), start + len(y)); out[start:e] += y[: e - start]
-    out = out[:n]
-    beat = 60 / 84; pulse = np.zeros(n, np.float32); pl = int(0.25 * SR); pt = np.arange(pl) / SR
-    thump = (np.sin(2 * np.pi * 55 * pt) * np.exp(-pt * 16)).astype(np.float32)
-    for i in range(int(n / SR / beat)):
-        s0 = int(i * beat * SR); m = min(pl, n - s0)
-        if m > 0: pulse[s0:s0 + m] += thump[:m] * (1.0 if i % 2 == 0 else 0.55)
-    y = out / max(1e-6, np.abs(out).max()) * 0.8 + 0.35 * pulse
-    fade = np.minimum(1, np.minimum(np.arange(n) / (1.2 * SR), (n - np.arange(n)) / (2.5 * SR)))
-    return (y * fade).astype(np.float32)
 
 
 # ---------------------------------------------------------------- build
@@ -858,12 +769,19 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
             w = whoosh(rng); s0 = max(0, int((s["start"] - 0.25) * SR)); sfx[s0:s0 + len(w)] += w[: n - s0]
         sfx = sfx * 0.5 + element_sfx(scenes, n) * 0.6
     mix = voice + (sfx if sfx_on else 0)
+    if ep.get("audioLayers") and not placeholder:
+        from tools.studio import scope
+        from tools.studio.mixer import layers
+        mix = layers(scope(profile["channel"]), mix, voice, ep["audioLayers"])
     mix_path = work / "mix.wav"; write_wav(mix_path, mix / max(1.0, np.abs(mix).max() * 1.05))
     music_path = None
     if music and ep.get("music", True) and not placeholder:
         music_path = work / "music.wav"; write_wav(music_path, music_bed(n) * 0.5)
 
     video = work / "video.mp4"
+    if ep.get("renderCache") is True and timeline["style"] == "simulation":
+        from tools.studio import scope
+        lip.extend(["--cache-dir", str(scope(profile["channel"]) / "frames")])
     subprocess.run(["node", str(ROOT / "engine/capture.js"), str(tl_path), str(video), "--fps", str(fps), "--motion-blur", str(motion_blur), "--workers", str(workers)] + lip, check=True)
     final = out_dir / f"{stem}.mp4"
     if music_path:  # music ducks under the voice (sidechain), then the whole mix is loudness-normalised
@@ -885,37 +803,6 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
     if pilot:
         onboarding.record(ep, variant, final, revision)
     print(f"  wrote {final} (+ .srt, .description.txt)")
-
-
-def description(ep):
-    """Keep style credits and photo attribution with the episode copy."""
-    adapter = channels.pipeline(ep)
-    yt = ep.get("youtube") or {}
-    parts = [yt.get("description") or ep.get("description") or ep.get("title", "")]
-    labels = channels.settings(ep).get("series", {})
-    series = ep.get("series") or {}
-    if series.get("number"):
-        parts[0] = f"{labels.get('number', '#')} {series['number']} · " + parts[0]
-    if series.get("next"):
-        parts.append(f"{labels.get('next', 'Next')}: {series['next']}")
-    if ep.get("sources"):
-        urls = list(dict.fromkeys(s["url"] for s in ep["sources"] if s.get("url")))
-        parts.append("Sources:\n" + "\n".join(urls))
-    credits = adapter.credits(ep) if adapter else []
-    credits.extend(ep.get("credits", []))
-    pids = [e["id"] for sc in ep.get("scenes", []) for e in sc.get("elements", []) if e.get("type") == "photo"]
-    if pids:  # real photos: author, licence and source for each, as their licences require
-        idx = json.loads((ROOT / "assets" / "photos" / "index.json").read_text())
-        for pid in dict.fromkeys(pids):
-            p = idx[pid]
-            credits.append(f"Photo: \"{p['title']}\" by {p['author']}, {p['licence']} ({p['licence_url']}), via Wikimedia Commons: {p['source']}")
-    if adapter:
-        credits.extend(adapter.trailing_credits(ep))
-    if credits:
-        parts.append("Credits:\n" + "\n".join(credits))
-    if yt.get("tags"):
-        parts.append(" ".join("#" + t.replace(" ", "_") for t in yt["tags"]))
-    return "\n\n".join(p for p in parts if p) + "\n"
 
 
 def publish_files(ep_dir, ep, variant, placeholder=False):

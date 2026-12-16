@@ -5,6 +5,10 @@ import {simulation} from "../../sdk/physics.mjs";
 const scenes = JSON.parse(readFileSync(0,"utf8"));
 for(const {scene,seconds} of scenes){
   try {
+    if(scene.mode==="simulation"){
+      const {validate}=await import("../../styles/simulation/contract.mjs");
+      validate(scene,seconds);
+    }
     if(scene.mode==="stage"){
       const model=rig(scene.stage);
       // Test the planned camera and all poses at preview cadence, including the final pose.

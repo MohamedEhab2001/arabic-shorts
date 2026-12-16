@@ -100,6 +100,8 @@ function serve() {
       return;
     }
 
+    const cache = args.includes("--thumbnail") ? null : require("./frame-cache").openCache(
+      opt("cache-dir", null), tl, {fps, blurN, browser:browser.version()});
     const total = Math.ceil(tl.duration * fps);
     const t0 = Date.now();
     async function* frames() {
@@ -109,7 +111,8 @@ function serve() {
         const batch = capture.slice(0, total * blurN - start).map((draw, offset) => {
           const n = start + offset;
           const dt = ((n % blurN + .5) / blurN - .5) * .5;
-          return draw(Math.max(0, (Math.floor(n / blurN) + dt) / fps));
+          const time = Math.max(0, (Math.floor(n / blurN) + dt) / fps);
+          return cache ? cache.frame(time, draw) : draw(time);
         });
         yield* await Promise.all(batch);
         if (start % (150 * blurN) < workers) {
@@ -128,6 +131,7 @@ function serve() {
         }),
         pipeline(frames(), ff.stdin),
       ]);
+      if (cache) console.log("cache", JSON.stringify(cache.stats));
       console.log("wrote", outPath);
     } catch (err) {
       ff.kill();
