@@ -1,0 +1,169 @@
+{
+  "id": "collision",
+  "variant": "egy",
+  "title": "تصادم مرن",
+  "pillar": "motion",
+  "hookSeconds": 2.5,
+  "hooks": [
+    {
+      "line": "مين هيتحرك؟",
+      "image": "file",
+      "document": {
+        "title": "مين هيتحرك؟",
+        "fact": "تصادم مرن",
+        "date": "تجربة ٠١",
+        "source": "محاكاة رقمية",
+        "layout": "file",
+        "disclosure": "رسم توضيحي",
+        "events": null
+      },
+      "rating": 5
+    },
+    {
+      "line": "السر في الكتلة",
+      "image": "ball",
+      "rating": 2
+    },
+    {
+      "line": "بص على الكرتين",
+      "image": "pair",
+      "rating": 3
+    }
+  ],
+  "beats": [
+    {
+      "id": "model",
+      "role": "setup",
+      "line": "كرتين بنفس الكتلة",
+      "image": "model",
+      "objects": [
+        {
+          "id": "ring",
+          "shape": "ring",
+          "size": [
+            351,
+            351,
+            351
+          ],
+          "metal": true,
+          "rotation": [
+            [
+              [
+                0,
+                0.32
+              ],
+              [
+                2.5,
+                1.1
+              ]
+            ],
+            [
+              [
+                0,
+                -0.58
+              ],
+              [
+                2.5,
+                0.6
+              ]
+            ],
+            0
+          ]
+        },
+        {
+          "id": "left",
+          "shape": "ball",
+          "color": "#ee862d",
+          "size": [
+            140,
+            140,
+            140
+          ],
+          "position": [
+            -195,
+            0,
+            0
+          ],
+          "parent": "ring"
+        },
+        {
+          "id": "right",
+          "shape": "ball",
+          "color": "#008c97",
+          "size": [
+            140,
+            140,
+            140
+          ],
+          "position": [
+            195,
+            0,
+            0
+          ],
+          "parent": "ring"
+        }
+      ],
+      "seconds": 2.5
+    },
+    {
+      "id": "proof",
+      "role": "proof",
+      "line": "راقب انتقال الحركة",
+      "image": "impact",
+      "seconds": 3,
+      "source": "محاكاة رقمية",
+      "simulation": {
+        "gravity": 0,
+        "restitution": 1,
+        "vectors": true,
+        "bodies": [
+          {
+            "x": 193,
+            "y": 915,
+            "r": 81,
+            "vx": 176,
+            "color": "#ff8423"
+          },
+          {
+            "x": 685,
+            "y": 915,
+            "r": 81,
+            "color": "#00c4b0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "end",
+      "role": "payoff",
+      "line": "السرعة اتنقلت",
+      "seconds": 4,
+      "image": "events",
+      "document": {
+        "title": "السرعة اتنقلت",
+        "fact": "كتلتان متساويتان",
+        "date": "تجربة ٠١",
+        "source": "محاكاة رقمية",
+        "layout": "timeline",
+        "disclosure": "رسم توضيحي",
+        "events": [
+          {
+            "date": "قبل التصادم",
+            "fact": "البرتقالية بتتحرك",
+            "source": "محاكاة رقمية"
+          },
+          {
+            "date": "لحظة التصادم",
+            "fact": "الكرتين بيتلامسوا",
+            "source": "محاكاة رقمية"
+          },
+          {
+            "date": "بعد التصادم",
+            "fact": "الخضرا بتتحرك",
+            "source": "محاكاة رقمية"
+          }
+        ]
+      }
+    }
+  ]
+}

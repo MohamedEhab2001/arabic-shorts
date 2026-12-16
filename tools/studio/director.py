@@ -1,42 +1,135 @@
-"""Compile an editorial brief to a normal episode and an AI-independent shot list."""
+"""Plan explicit evidence, visual beats and narration against an editorial budget."""
+from copy import deepcopy
+import json
+from pathlib import Path
+import subprocess
 from tools.channels import slug
 from . import number, text
 from .strategy import current
+from .paper import document
+
+
+def opening(data):
+    choices = {}
+    for candidate in data["hooks"]:
+        line = text(candidate["line"])
+        if line in choices:
+            raise ValueError("Duplicate hook")
+        choices[line] = candidate
+    if len(choices) < 3:
+        raise ValueError("Compare three distinct openings")
+    selected = data.get("selected")
+    if selected is None:
+        # Author ratings, stable input order for ties. No fabricated performance scores.
+        selected = max(choices, key=lambda k: number(choices[k]["rating"], 0, 5))
+    if selected not in choices:
+        raise ValueError("Select a supplied opening")
+    return dict(choices[selected], id="hook", line=selected, role="hook",
+                camera="close", seconds=data["hookSeconds"])
+
+
+def visuals(home, beat, duration):
+    if sum(key in beat for key in ("objects", "document", "simulation")) > 1:
+        raise ValueError("Choose one visual per beat")
+    scene = deepcopy(beat.get("scene", {}))
+    if not isinstance(scene, dict):
+        raise ValueError("Invalid scene")
+    if "document" in beat:
+        scene.update(document(home, beat["document"]))
+    elif "simulation" in beat:
+        scene.update(mode="physics", physics=beat["simulation"])
+    elif "objects" in beat:
+        scene.update(mode="stage", stage={"objects": beat["objects"],
+                                         "camera": beat.get("track", {})})
+    elif "world" in scene:
+        scene.setdefault("mode", "world")
+    elif "diagram" in scene:
+        scene.setdefault("mode", "figure")
+    elif not scene.get("elements") and not scene.get("mode"):
+        scene.update(mode="card")
+    scene.setdefault("headline", text(beat["line"]))
+    scene.setdefault("elements", [])
+    if beat.get("sound"):
+        event = beat["sound"]
+        if isinstance(event, str):
+            event = {"kind": event, "at": 0}
+        scene.setdefault("sounds", []).append(event)
+    for cue in scene.get("sounds", []):
+        if cue["kind"] not in ("pop", "tick", "ding") or number(cue["at"]) >= duration:
+            raise ValueError("Invalid scene cue")
+        number(cue.get("gain", 1), 0, 2)
+    return scene
+
+
+def preflight(scenes, shots):
+    tasks = [dict(scene=scene, seconds=shot["end"] - shot["start"])
+             for scene, shot in zip(scenes, shots) if scene.get("mode") in ("stage", "physics")]
+    if not tasks:
+        return
+    if sum(task["seconds"] for task in tasks) > 600:
+        raise ValueError("Split simulations and assemblies into shorter chapters")
+    script = Path(__file__).with_name("preflight.mjs")
+    try:
+        proc = subprocess.run(["node", str(script)], input=json.dumps(tasks, allow_nan=False),
+                              capture_output=True, text=True, timeout=30)
+    except subprocess.TimeoutExpired as exc:
+        raise ValueError("Scene validation timed out") from exc
+    if proc.returncode:
+        raise ValueError(proc.stderr.strip()[:400])
 
 
 def direct(home, data):
     profile = current(home)
-    if data["pillar"] not in profile["pillars"]:
-        raise ValueError("Unknown pillar")
+    if data["pillar"] not in profile["pillars"] or set(data.get("tags", [])) & set(profile["exclusions"]):
+        raise ValueError("Outside editorial scope")
     variant = slug(data["variant"])
-    hooks = {text(h["line"]): text(h["image"]) for h in data["hooks"]}
-    if len(hooks) < 3:
-        raise ValueError("Compare three distinct openings")
-    chosen = text(data["selected"])
-    first = dict(id="hook", line=chosen, image=hooks[chosen], role="hook",
-                 camera="close", seconds=data["hookSeconds"])
-    shots, scenes, ids = [], [], set()
+    first = opening(data)
+    pace = number(data.get("wordsPerSecond", 3), .1, 15)
+    shots, scenes, issues, sources = [], [], [], {}
     cursor = 0
+    paid = False
     for beat in [first, *data["beats"]]:
-        key = slug(beat["id"])
-        if key in ids:
+        key, line = slug(beat["id"]), text(beat["line"])
+        if any(s["id"] == key for s in shots):
             raise ValueError("Duplicate beat")
-        ids.add(key)
-        end = cursor + number(beat["seconds"], 0.1)
-        shot = {k: text(beat[k]) for k in ("image", "camera", "role")}
-        if shot["role"] == "proof":
-            shot["source"] = text(beat["source"])
-        shots.append(dict(shot, id=key, start=cursor, end=end, sound=beat.get("sound")))
-        scene = dict(beat.get("scene", {}))
-        scene.setdefault("elements", [])
-        scenes.append(dict(scene, id=key, say={variant: text(beat["line"])}))
-        cursor = end
-    roles = [s["role"] for s in shots]
-    if roles.index("proof") >= roles.index("payoff"):
-        raise ValueError("Evidence must precede payoff")
+        estimate = len(line.split()) / pace
+        duration = number(beat.get("seconds", max(1, estimate)), .1)
+        if estimate > duration * 1.15:
+            issues.append(dict(id=key, reason="narration", suggestedSeconds=round(estimate, 2)))
+        role = text(beat["role"])
+        scene = visuals(home, beat, duration)
+        default_camera = "wide" if shots and shots[-1]["camera"] == "close" else "close"
+        camera = text(beat.get("camera", default_camera))
+        if scene.get("mode") == "stage" and camera in ("wide", "close"):
+            track = scene["stage"].setdefault("camera", {})
+            track.setdefault("dolly", [[0, 0], [duration, 180 if camera == "close" else -120]])
+        shot = dict(id=key, start=cursor, end=cursor+duration, role=role, camera=camera,
+                    image=text(beat["image"]), mode=scene.get("mode"), cues=scene.get("sounds", []))
+        if role == "proof":
+            source = text(beat.get("source", scene.get("paper", {}).get("source", "")))
+            if scene.get("paper", {}).get("source", source) != source:
+                raise ValueError("Document source mismatch")
+            sources[key] = shot["source"] = source
+        if role == "payoff":
+            refs = beat.get("proofIds", list(sources))
+            if not isinstance(refs, list) or not refs or any(ref not in sources for ref in refs):
+                raise ValueError("Payoff requires earlier evidence")
+            shot["proofIds"] = refs
+            paid = True
+        if shots and shots[-1]["image"] == shot["image"]:
+            issues.append(dict(id=key, reason="repeated visual"))
+        shots.append(shot)
+        scenes.append(dict(scene, id=key, say={variant: line}))
+        cursor += duration
+    if not paid:
+        raise ValueError("Missing payoff")
+    if "maxSeconds" in data and cursor > number(data["maxSeconds"], .1):
+        raise ValueError("Over duration budget")
+    preflight(scenes, shots)
     episode = dict(id=slug(data["id"]), title=text(data["title"]), channel=home.parent.name,
                    variants={variant: {}}, scenes=scenes)
-    return dict(episode=episode, shots=shots, estimatedSeconds=cursor,
+    return dict(episode=episode, shots=shots, estimatedSeconds=cursor, review=issues,
+                selected=first["line"], sources=sources, storyRules=profile["storyRules"],
                 audience=profile["audience"], promise=profile["promise"], revision=profile["revision"])
 
 

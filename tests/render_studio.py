@@ -32,3 +32,15 @@ class StudioFrames(unittest.TestCase):
 
     def test_figure(self):
         self.frames([dict(mode="figure",diagram="lift"),dict(mode="figure",diagram="lens")])
+
+    def test_assemblies_and_impacts(self):
+        ball=dict(x=200,y=700,r=60,vx=440)
+        ring=dict(id="wheel",shape="ring",rotation=[0,[[0,0],[1,2]]])
+        self.frames([dict(mode="stage", stage=dict(objects=[ring])),
+                     dict(mode="physics", physics=dict(bodies=[ball]))])
+
+    def test_document_layouts(self):
+        info=dict(date="2001",source="notebook",fact="trial")
+        doc=dict(info,disclosure="mock",title="demo")
+        self.frames([dict(mode="paper",paper=dict(doc,layout="file")),
+                     dict(mode="paper",paper=dict(doc,layout="timeline",events=[info,dict(info,date="2002")]))])

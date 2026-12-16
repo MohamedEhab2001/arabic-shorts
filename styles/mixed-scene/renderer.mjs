@@ -1,3 +1,5 @@
+import {physics,preparePhysics} from "./physics.mjs";
+import {prepareStages} from "./stage.mjs";
 import {figure} from "./figure.mjs";
 import {paper} from "./paper.mjs";
 // Each mode draws into the same canvas. Identity is added once by engine/runtime.
@@ -20,9 +22,13 @@ function label(c,text,y,size,color) {
 }
 
 const modes=new Map([["card",card]]);
+modes.set("physics",physics);
+modes.set("stage",(c,f)=>{f.drawStage(c,f);label(c,f.scene.headline,380,72,"#17364e");});
 modes.set("figure",figure);
 modes.set("paper",paper);
 export async function setup(state) {
+  preparePhysics(state);
+  prepareStages(state);
   state.stage.width=state.width;
   state.stage.height=state.height;
   await document.fonts.load("800 72px Cairo");

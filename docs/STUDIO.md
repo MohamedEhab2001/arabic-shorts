@@ -53,3 +53,15 @@ Inspect checks frame changes and stream timing. Review hints manually. Compose a
 - handoff takes episode (full object with channel), variant, video and cover paths. Review all four copies, cover and rights independently. Use normal publishing approvals.
 - estimate takes {"currency":"USD","price":10,"budget":4,"items":[{"name":"render","units":3,"rate":0.1}]}. Supply real rates for all expenses. No billing occurs.
 - python shorts.py product export builds a clean archive. Verify its SHA-256 and review asset redistribution rights before commercial use.
+
+## Scene planning and preflight
+
+Use a channel configured for mixed-scene. Existing styles retain their own scene contracts. Keep selected to pin an opening, or give every hook a rating from 0 to 5. Ties retain input order. The director uses supplied editorial judgements. It does not verify claims or generate research. Proof beats need source text. A payoff may name earlier proofIds. Inspect review for repeated visuals and estimated reading speed. wordsPerSecond defaults to 3 and maxSeconds caps the draft, before actual voice alignment. A beat may supply a sound name or an object with kind, at and optional gain.
+
+The following beat fields compile directly to visuals. Select one per beat.
+
+- document accepts the paper request. layout can be press, file or timeline. For timeline supply events in display order with date, fact and source for each of 2–4 entries. Date labels and sources are author supplied. Verify them and check readability at phone size. Label illustrative reconstructions in disclosure.
+- objects is an array of up to 32 opaque ball, ring, box, cone or cylinder primitives. Each has a unique id and shape. Optional parent names an earlier pivot. size is three positive half-extents in local units for the base geometry. color uses #RRGGBB. Set metal to true for the stylized reflective shader. position and rotation (radians) are arrays of X, Y, Z values. Each value may be a scalar or a sequence of [seconds, value] keyframes. track accepts pan, height and dolly. The assembly uses the existing CPU surface. Shadows are projected approximations. A parent moves and rotates its children without scaling them.
+- simulation specifies gravity (pixels/s², positive down), restitution (0–1), vectors and 1–12 bodies with x, y, r, optional vx, vy in pixels/s, mass and color. Bounds are x=80..1000, y=490..1390. At most 60 s per simulation. Use moderate speeds and separated initial bodies. This solver uses 240 Hz steps and frictionless circle impulses. It is intended for illustrations. It does not solve rotational dynamics, deformable bodies or general 3D collisions.
+
+Direct invokes Node preflight for stage poses and physics before returning a plan. Review the final synchronized render separately. Author-controlled timing can change after narration. For an example, use docs/collision.json with a strategy containing the motion pillar. The example uses no real archive material.

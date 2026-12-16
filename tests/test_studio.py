@@ -183,3 +183,49 @@ class Studio(unittest.TestCase):
         for module in studio.MODULES:
             self.assertIn(f"tools/studio/{module}.py", entries)
         self.assertFalse(any(".studio/" in p for p in entries))
+
+    def test_director_compiles_visuals(self):
+        self.call("configure", **self.profile)
+        doc = dict(title="test", source="log", disclosure="mock", date="now", fact="a")
+        proof = dict(role="proof", id="p", image="notes", line="a", document=doc, sound="pop")
+        answer = dict(role="payoff", id="end", image="rays", line="b", scene={"diagram":"lens"})
+        brief = dict(id="demo", variant="en", title="lab", pillar="optics", hookSeconds=1,
+                     hooks=[dict(line=str(i), image="cup", rating=i) for i in range(3)],
+                     beats=[proof,answer])
+        plan = self.call("direct", **brief)
+        self.assertEqual(plan["selected"],"2")
+        scenes=plan["episode"]["scenes"]
+        self.assertEqual([s["mode"] for s in scenes],["card","paper","figure"])
+        self.assertEqual(scenes[1]["sounds"][0]["kind"],"pop")
+        with self.assertRaises(ValueError):
+            self.call("direct", **brief, maxSeconds=2)
+        answer["proofIds"]=["missing"]
+        with self.assertRaises(ValueError):
+            self.call("direct", **brief)
+
+    def test_stage(self):
+        import subprocess
+        subprocess.run(["node","tests/stage.mjs"],check=True)
+
+    def test_physics(self):
+        import subprocess
+        subprocess.run(["node","tests/physics.mjs"],check=True)
+
+    def test_timeline_requires_attribution(self):
+        info=dict(date="2000",source="archive",fact="one")
+        data=dict(info,layout="timeline",title="demo",disclosure="mock",events=[info,dict(info,date="2001")])
+        self.assertEqual(len(self.call("paper", **data)["paper"]["events"]),2)
+        data["events"][1]["source"]=" "
+        with self.assertRaises(ValueError):
+            self.call("paper",**data)
+
+    def test_native_scene_preflight(self):
+        from tools.studio.director import preflight
+        shot = dict(start=0,end=1)
+        def validate(scene):
+            preflight([dict(scene,id="test")],[shot])
+        validate(dict(mode="physics",physics=dict(bodies=[dict(x=500,y=800,r=40)])))
+        with self.assertRaisesRegex(ValueError,"test:"):
+            validate(dict(mode="physics",physics=dict(bodies=[])))
+        with self.assertRaisesRegex(ValueError,"test:"):
+            validate(dict(mode="stage",stage=dict(objects=[dict(id="a",shape="bad")])))
