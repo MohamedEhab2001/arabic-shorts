@@ -1,0 +1,8 @@
+{
+  "api": 1,
+  "components": true,
+  "defaults": {
+    "fps": 30,
+    "theme": {"background": "#FFF5E4", "ink": "#102A43", "font": "Alexandria"}
+  }
+}

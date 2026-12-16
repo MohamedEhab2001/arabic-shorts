@@ -29,6 +29,7 @@ def files():
         for suffix in (".ttf","-OFL.txt"):
             yield f"assets/fonts/{family}{suffix}"
     for style, extra in {"animated-maps":["pipeline.py","looks.json","raster.mjs","fetch_map.py"],"clean-illustration":[],
+                         "cartoon-world-3d":["space.mjs","kitchen.mjs","props.mjs","starter.json"],
                          "canvas-demo":["starter.json"],"ink-pop":["lite.py","art.mjs","starter.json"]}.items():
         for name in ["style.json","render.html","renderer.mjs",*extra]:
             yield f"styles/{style}/{name}"
