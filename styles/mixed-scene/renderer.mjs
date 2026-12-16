@@ -1,3 +1,4 @@
+import {transform} from "../../sdk/motion.mjs";
 import {physics,preparePhysics} from "./physics.mjs";
 import {prepareStages} from "./stage.mjs";
 import {figure} from "./figure.mjs";
@@ -27,6 +28,13 @@ modes.set("stage",(c,f)=>{f.drawStage(c,f);label(c,f.scene.headline,380,72,"#173
 modes.set("figure",figure);
 modes.set("paper",paper);
 export async function setup(state) {
+  const scenes=state.timeline.scenes.filter(s=>s.mode==="simulation");
+  if(scenes.length){
+    const module=await import("../simulation/renderer.mjs");
+    const isolated={...state,timeline:{...state.timeline,scenes}};
+    await module.setup(isolated);
+    state.drawSimulation=frame=>module.renderFrame({...frame,simulations:isolated.simulations});
+  }
   preparePhysics(state);
   prepareStages(state);
   state.stage.width=state.width;
@@ -34,12 +42,13 @@ export async function setup(state) {
   await document.fonts.load("800 72px Cairo");
   await document.fonts.load("900 92px Alexandria");
   for(const scene of state.timeline.scenes) {
-    if(scene.mode && scene.mode!=="world" && !modes.has(scene.mode)) throw Error("Invalid mode "+scene.mode);
+    if(scene.mode && scene.mode!=="simulation" && scene.mode!=="world" && !modes.has(scene.mode)) throw Error("Invalid mode "+scene.mode);
   }
   if(state.timeline.scenes.some(s=>s.mode==="world")) await world.setup(state);
 }
 
 export async function renderFrame(f) {
+  if(f.scene.mode==="simulation") return f.drawSimulation(f);
   if(f.scene.mode==="world") return world.renderFrame(f);
   const c=f.stage.getContext("2d");
   c.save();
@@ -50,7 +59,9 @@ export async function renderFrame(f) {
       if(el.type==="component") continue;
       if(el.type!=="custom") throw Error("Use component or custom layers");
       c.save();
-      try { await f.animations[el.name]({...f,ctx:c,props:el.props||{}}); }
+      try {
+        if (el.motion) transform(c, el.motion, f.seconds);
+        await f.animations[el.name]({...f,ctx:c,props:el.props||{}}); }
       finally { c.restore(); }
     }
     f.drawComponents?.(c,f);

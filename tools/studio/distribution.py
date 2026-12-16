@@ -5,7 +5,7 @@ from . import text
 
 
 def handoff(home, data):
-    from shorts import description
+    from tools.copywriting import description
     ep = data["episode"]
     if ep["channel"] != home.parent.name or data["variant"] not in ep["variants"]:
         raise ValueError("Channel or variant mismatch")

@@ -37,7 +37,10 @@ def visuals(home, beat, duration):
     if "document" in beat:
         scene.update(document(home, beat["document"]))
     elif "simulation" in beat:
-        scene.update(mode="physics", physics=beat["simulation"])
+        if beat["simulation"].get("kind") in ("flight", "orbit", "flood"):
+            scene.update(mode="simulation", simulation=beat["simulation"])
+        else:
+            scene.update(mode="physics", physics=beat["simulation"])
     elif "objects" in beat:
         scene.update(mode="stage", stage={"objects": beat["objects"],
                                          "camera": beat.get("track", {})})
@@ -63,7 +66,7 @@ def visuals(home, beat, duration):
 
 def preflight(scenes, shots):
     tasks = [dict(scene=scene, seconds=shot["end"] - shot["start"])
-             for scene, shot in zip(scenes, shots) if scene.get("mode") in ("stage", "physics")]
+             for scene, shot in zip(scenes, shots) if scene.get("mode") in ("stage", "physics", "simulation")]
     if not tasks:
         return
     if sum(task["seconds"] for task in tasks) > 600:
@@ -78,8 +81,40 @@ def preflight(scenes, shots):
         raise ValueError(proc.stderr.strip()[:400])
 
 
+def choose_visual(beat, previous, allowed):
+    """Prefer a new composition, then the strongest author rating. Never change evidence."""
+    if "options" not in beat:
+        return beat
+    if any(key in beat for key in ("objects", "document", "simulation", "scene")):
+        raise ValueError("Ambiguous visual selection")
+    choices = []
+    for option in beat["options"]:
+        if set(option) - {"image", "objects", "track", "document", "simulation", "scene", "rating", "camera"}:
+            raise ValueError("Options can only change visuals")
+        image = text(option["image"])
+        candidate = {**beat, **option}
+        if "objects" in option:
+            mode = "stage"
+        elif "document" in option:
+            mode = "paper"
+        elif "simulation" in option:
+            kind = option["simulation"].get("kind")
+            mode = "simulation" if kind in ("flight", "orbit", "flood") else "physics"
+        else:
+            scene = option.get("scene", {})
+            default = "world" if "world" in scene else "figure" if "diagram" in scene else "card"
+            mode = scene.get("mode", default)
+        if allowed is None or mode in allowed:
+            choices.append(((image != previous, number(option.get("rating", 0), 0, 5)), candidate))
+    if not choices:
+        raise ValueError("No compatible visuals")
+    return max(choices, key=lambda pair: pair[0])[1]
+
+
 def direct(home, data):
     profile = current(home)
+    if "modes" in data and not isinstance(data["modes"], list):
+        raise ValueError("Expected mode list")
     if data["pillar"] not in profile["pillars"] or set(data.get("tags", [])) & set(profile["exclusions"]):
         raise ValueError("Outside editorial scope")
     variant = slug(data["variant"])
@@ -89,6 +124,7 @@ def direct(home, data):
     cursor = 0
     paid = False
     for beat in [first, *data["beats"]]:
+        beat = choose_visual(beat, shots[-1]["image"] if shots else None, data.get("modes"))
         key, line = slug(beat["id"]), text(beat["line"])
         if any(s["id"] == key for s in shots):
             raise ValueError("Duplicate beat")
@@ -98,7 +134,14 @@ def direct(home, data):
             issues.append(dict(id=key, reason="narration", suggestedSeconds=round(estimate, 2)))
         role = text(beat["role"])
         scene = visuals(home, beat, duration)
+        if "modes" in data and scene.get("mode", "card") not in data["modes"]:
+            raise ValueError("Mode outside production brief")
         default_camera = "wide" if shots and shots[-1]["camera"] == "close" else "close"
+        if data.get("autoCamera"):
+            if role in ("proof", "payoff") or scene.get("mode") == "paper":
+                default_camera = "close"
+            elif scene.get("mode") in ("simulation", "physics", "stage", "world"):
+                default_camera = "wide"
         camera = text(beat.get("camera", default_camera))
         if scene.get("mode") == "stage" and camera in ("wide", "close"):
             track = scene["stage"].setdefault("camera", {})
@@ -116,6 +159,8 @@ def direct(home, data):
                 raise ValueError("Payoff requires earlier evidence")
             shot["proofIds"] = refs
             paid = True
+        if duration > number(data.get("maxHold", 6), .1):
+            issues.append(dict(id=key, reason="long hold", suggestedCuts=round(duration / data.get("maxHold", 6))))
         if shots and shots[-1]["image"] == shot["image"]:
             issues.append(dict(id=key, reason="repeated visual"))
         shots.append(shot)
@@ -125,6 +170,8 @@ def direct(home, data):
         raise ValueError("Missing payoff")
     if "maxSeconds" in data and cursor > number(data["maxSeconds"], .1):
         raise ValueError("Over duration budget")
+    if data.get("loop") and shots[-1]["image"] != shots[0]["image"]:
+        issues.append(dict(id=shots[-1]["id"], reason="loop mismatch", target=shots[0]["image"]))
     preflight(scenes, shots)
     episode = dict(id=slug(data["id"]), title=text(data["title"]), channel=home.parent.name,
                    variants={variant: {}}, scenes=scenes)
