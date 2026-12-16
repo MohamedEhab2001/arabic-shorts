@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -16,7 +17,7 @@ class StudioFrames(unittest.TestCase):
             def render(order):
                 subprocess.run(["node", "engine/capture.js", str(path), str(base/"v.mp4"),
                                 "--stills", ",".join(order)],check=True)
-                return [(base/f"still_{stamp}.png").read_bytes() for stamp in times]
+                return [hashlib.sha256((base/f"still_{stamp}.png").read_bytes()).hexdigest() for stamp in times]
             frames = render(times)
             self.assertEqual(len(set(frames)), len(times))
             self.assertEqual(frames,render(reversed(times)))
@@ -24,3 +25,7 @@ class StudioFrames(unittest.TestCase):
     def test_mix(self):
         self.frames([dict(mode="world",world=dict(shot="compare",camera=dict(dolly=[[0,0],[1,130]]))),
                      dict(mode="card",headline="ضوء")])
+
+    def test_paper(self):
+        self.frames([dict(mode="paper",paper=dict(title="رحلة الاسم",fact="من مدينة إلى بلد",source="معاينة")),
+                     dict(mode="paper",paper=dict(title="تجربة",fact="المشهد الثاني",source="مثال"))])

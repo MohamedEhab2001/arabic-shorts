@@ -19,6 +19,7 @@ def files():
     yield "tools/studio/assets.py"
     yield "tools/studio/motion.py"
     yield "tools/studio/quality.py"
+    yield "tools/studio/paper.py"
     groups = {
         "tools": """whisper_words.py authoring.py channels.py cues.py character.html character.py components.py covers.py
         elevenlabs.py episode_animation.py episode_check.py extensions.py identity-preview.html
@@ -36,7 +37,7 @@ def files():
     for family in ("Alexandria","Cairo","Lalezar","ReemKufi"):
         for suffix in (".ttf","-OFL.txt"):
             yield f"assets/fonts/{family}{suffix}"
-    for style, extra in {"studio":["starter.json"],"animated-maps":["pipeline.py","looks.json","raster.mjs","fetch_map.py"],"clean-illustration":[],
+    for style, extra in {"studio":["paper.mjs","starter.json"],"animated-maps":["pipeline.py","looks.json","raster.mjs","fetch_map.py"],"clean-illustration":[],
                          "cartoon-world-3d":["space.mjs","kitchen.mjs","props.mjs","starter.json"],
                          "canvas-demo":["starter.json"],"ink-pop":["lite.py","art.mjs","starter.json"]}.items():
         for name in ["style.json","render.html","renderer.mjs",*extra]:

@@ -114,3 +114,7 @@ class Studio(unittest.TestCase):
         track = shorts.element_sfx([dict(start=0,end=1,sounds=[dict(at=.4,kind="ding")])],shorts.SR)
         self.assertFalse(track[:int(.39*shorts.SR)].any())
         self.assertTrue(track.any())
+
+    def test_source(self):
+        with self.assertRaises(ValueError):
+            self.call("paper", title="a", source=" ", fact="b", date="today", disclosure="illustration")

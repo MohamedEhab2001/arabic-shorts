@@ -1,3 +1,4 @@
+import {paper} from "./paper.mjs";
 // Each mode draws into the same canvas. Identity is added once by engine/runtime.
 import * as world from "../cartoon-world-3d/renderer.mjs";
 
@@ -18,10 +19,12 @@ function label(c,text,y,size,color) {
 }
 
 const modes=new Map([["card",card]]);
+modes.set("paper",paper);
 export async function setup(state) {
   state.stage.width=state.width;
   state.stage.height=state.height;
   await document.fonts.load("800 72px Cairo");
+  await document.fonts.load("900 92px Alexandria");
   for(const scene of state.timeline.scenes) {
     if(scene.mode && scene.mode!=="world" && !modes.has(scene.mode)) throw Error("Invalid mode "+scene.mode);
   }
