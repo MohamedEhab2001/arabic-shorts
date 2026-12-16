@@ -60,3 +60,17 @@ class Studio(unittest.TestCase):
         self.assertEqual(results[0]["evidence"][0]["multiple"], 5)
         self.assertFalse(results[1]["editorialReview"])
         self.assertEqual(results[0]["score"], 100)
+
+    def test_director(self):
+        self.call("configure", **self.profile)
+        beat = dict(line="see", camera="wide", seconds=2, image="cup")
+        brief = dict(id="shot", title="why", variant="en", pillar="optics", hookSeconds=1,
+                     hooks=[dict(line=k, image=k) for k in "abc"], selected="a",
+                     beats=[dict(beat, id="demo", role="proof", source="experiment"),
+                            dict(beat, id="answer", role="payoff")])
+        result = self.call("direct", **brief)
+        self.assertEqual(result["shots"][-1]["start"], 3)
+        self.assertEqual(result["episode"]["channel"], "one")
+        brief["beats"].reverse()
+        with self.assertRaises(ValueError):
+            self.call("direct", **brief)

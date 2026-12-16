@@ -15,6 +15,7 @@ def files():
     yield "tools/studio/strategy.py"
     yield "tools/studio/metrics.py"
     yield "tools/studio/research.py"
+    yield "tools/studio/director.py"
     groups = {
         "tools": """whisper_words.py authoring.py channels.py cues.py character.html character.py components.py covers.py
         elevenlabs.py episode_animation.py episode_check.py extensions.py identity-preview.html
