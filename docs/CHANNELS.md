@@ -272,3 +272,26 @@ the existing caption timing, including supplied word times. Placeholders
 and disabled word sync use an even estimate. No transcription is requested.
 For example add `{"type":"component","name":"marker.pulse","props":{},"onWord":"هنا"}`
 to an element list on a component-enabled style. No default entrances change.
+
+## Cartoon World 3D
+
+Run npm ci after updating the engine. Select cartoon-world-3d in a new channel or use an episode override. Keep existing channel settings unchanged.
+
+```json
+{
+  "settings": {"style": "cartoon-world-3d", "fps": 30},
+  "scenes": [
+    {"id":"turn", "headline":"بص من الجنب", "say":{"egy":"بص على المعلقة من الجنب."},
+     "world":{"shot":"profile","sub":"مقعّرة"}, "elements":[]}
+  ]
+}
+```
+
+The first set is a kitchen with painted parallax, depth-tested Three.js props and a 2D host. The local software renderer needs no WebGL device. Reflections are directed illustrations. It does not trace optical rays. Caption lines use the normal scene timing. Built-in shots:
+
+- set draws the environment and dressing. Add existing components, presenters or custom layers.
+- compare shows two spoons, optionally with the selected character. Use label and labelIn (fraction of the scene) for a timed tag.
+- profile turns one spoon sideways.
+- hold requires an installed character extension. The character should suppress its screen-right hand while look.held is true. The shot draws a replacement glove and aligns the handle to the wrist. Allow roughly four seconds for the lift and turn. Other shots keep the existing character API.
+
+Use a custom animation layer on set for independent props. The layer receives world.THREE, world.camera and world.renderObjects(group). Supply one group of opaque indexed meshes in the camera frustum with normals and a numeric mesh.tint (0xRRGGBB). One call shares depth within the group. Additional calls composite in order. Author transforms as a function of time, including for out-of-order thumbnail seeks.

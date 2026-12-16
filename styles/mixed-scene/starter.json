@@ -1,0 +1,4 @@
+{"id":"first","title":"Two views","variants":{"en":{}},"scenes":[
+ {"id":"open","mode":"card","headline":"Which side?","say":{"en":"Look at both sides."},"elements":[]},
+ {"id":"turn","mode":"world","world":{"shot":"profile","camera":{"dolly":[[0,0],[1,150]]}},"say":{"en":"Now look from the side."},"elements":[]}
+]}

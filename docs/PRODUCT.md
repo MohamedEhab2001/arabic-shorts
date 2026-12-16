@@ -49,3 +49,5 @@ See docs/EXTENSIONS.md for customer changes and recovery. The distribution inclu
 For animated-maps, run `python3 shorts.py maps capabilities`. Use the returned scene
 fragment with the matching caption or remove onWord. A component can also use
 onWord instead of in for a unique caption word. Placeholder timing is estimated.
+
+Optional per-channel strategy, rendering, metrics and review commands are documented in `docs/STUDIO.md`.

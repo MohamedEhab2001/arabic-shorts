@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import {simulation} from "../sdk/physics.mjs";
+const a={x:200,y:800,r:40,vx:500}, b={x:500,y:800,r:40};
+const pair=simulation({bodies:[a,b],gravity:0,restitution:1},3);
+assert.deepEqual(pair(.6).map(o=>o.vx),[0,500]);
+const old=pair(.5);
+pair(2);
+assert.deepEqual(old,pair(.5));
+assert.equal(pair(0)[0].x,200);
+const free=simulation({bodies:[b],gravity:1000},2);
+assert.ok(Math.abs(free(.5)[0].y-925)<1e-6);
+assert.ok(free(1.1)[0].vy<0);
+const heavy=simulation({bodies:[a,{...b,mass:3}],gravity:0,restitution:1},2);
+assert.deepEqual(heavy(.6).map(o=>o.vx),[-250,250]);
+assert.throws(()=>simulation({bodies:[a,a]},1));
+assert.throws(()=>simulation({bodies:[b],restitution:2},1));

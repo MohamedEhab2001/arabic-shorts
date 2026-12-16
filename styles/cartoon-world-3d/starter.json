@@ -1,0 +1,9 @@
+{
+  "id": "kitchen",
+  "title": "المعلقة من الجنب",
+  "variants": {"egy": {}},
+  "scenes": [
+    {"id":"two-sides", "headline":"بُصّ على المعلقة", "say":{"egy":"بص على وش المعلقة وضهرها."}, "world":{"shot":"compare"}, "elements":[]},
+    {"id":"turn", "headline":"بص من الجنب", "say":{"egy":"لما نلفها، هنشوف السطح منحني."}, "world":{"shot":"profile","sub":"سطح منحني"}, "elements":[]}
+  ]
+}

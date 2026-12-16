@@ -393,6 +393,12 @@ def element_sfx(scenes, n):
             m = min(len(w), n - s0); out[s0:s0 + m] += g * w[:m]
     for s in scenes:
         dur = s["end"] - s["start"]
+        for event in s.get("sounds", []):
+            effects = {"pop": pop_sfx, "tick": tick_sfx, "ding": ding_sfx}
+            offset, gain = float(event["at"]), float(event.get("gain", 1))
+            if not (0 <= offset < dur and 0 <= gain <= 2 and event["kind"] in effects):
+                raise ValueError(f"Invalid sound in {s.get('id')}")
+            add(s["start"] + offset, effects[event["kind"]](), gain)
         for el in s.get("elements", []):
             t0 = s["start"] + (el.get("in") or 0) * dur
             ty = el.get("type")
@@ -998,10 +1004,12 @@ def main():
     stats.add_argument("episode")
     stats.add_argument("--variant", default="egy")
     stats.add_argument("--placeholder", action="store_true")
+    from tools import studio
+    studio.register(sub)
     publisher.register(sub)
     sub.add_parser("voices")
     for name, parser in sub.choices.items():
-        if name != "voices":
+        if name not in ("voices", "studio"):
             parser.add_argument("--channel", help="profile directory under channels/")
     components.register(sub)
     channels.register(sub)
@@ -1015,6 +1023,8 @@ def main():
     sub.add_parser("maps", help="Inspect animated-maps presets").add_argument("action", choices=["capabilities"])
     storytelling.register(sub)
     a = ap.parse_args(None if len(sys.argv) > 1 else ["start", "--questions"])
+    if a.cmd == "studio":
+        return studio.run(ap, a)
     if a.cmd == "maps":
         from importlib import import_module
         print(json.dumps(import_module("styles.animated-maps.pipeline").capabilities(), ensure_ascii=False))
