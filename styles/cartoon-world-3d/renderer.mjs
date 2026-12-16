@@ -1,3 +1,4 @@
+import {sample} from '../../sdk/motion.mjs'
 import * as THREE from 'three'
 import {kitchen,shadow} from './kitchen.mjs'
 import {smooth,surface} from './space.mjs'
@@ -71,7 +72,9 @@ export function createWorld(make){
       c.restore()
     }
     const turn=sin(t*1.24),push=smooth(s/1.6)
-    camera.position.set(150*turn,48+32*cos(t),2940-145*push+28*cos(t))
+    const track=(tracks,key,base)=>tracks?.[key] ? sample(tracks[key],s) : base
+    camera.position.set(track(spec.camera,'pan',150*turn),track(spec.camera,'height',48+32*cos(t)),
+      2940-track(spec.camera,'dolly',145*push-28*cos(t)))
     camera.lookAt(0,0,0);camera.updateMatrixWorld()
     c.save()
     c.scale(stage.width/1080,stage.height/1920)
@@ -88,13 +91,15 @@ export function createWorld(make){
       const lift=smooth((s-.18)/.68),tilt=smooth((s-1.28)/.78)-smooth((s-2.8)/.74)
       const settle=Math.sin(12*Math.max(0,s-.85))*Math.exp(-5*Math.max(0,s-.85))
       const hx=358+20*tilt+14*sin(t*2),hy=967+16*cos(3*t)-24*lift
-      const wx=hx+246+34*lift,wy=hy+203-127*lift+14*settle+29*tilt
+      const wx=track(spec.hand,'x',hx+246+34*lift)
+      const wy=track(spec.hand,'y',hy+203-127*lift+14*settle+29*tilt)
       shadow(c,hx+75,1312,311,68,.38,-.05);shadow(c,hx,1308,197,36,.4)
       shadow(c,wx+97,1307,130,27,.35)
       const obj=pair[0];pair[1].visible=false;obj.visible=true
       obj.scale.setScalar(.67)
-      obj.rotation.set(.08*cos(t*3),.16+PI*tilt,-.64+.32*lift-.06*settle+.055*sin(3*t),'ZYX')
+      obj.rotation.set(.08*cos(t*3),track(spec.hand,'rotation',.16+PI*tilt),-.64+.32*lift-.06*settle+.055*sin(3*t),'ZYX')
       const [gx,gy]=grasp(obj,camera,wx,wy)
+      if(!(Math.hypot(gx-wx,gy-wy)<1)) throw Error('Hand contact lost')
       c.lineCap='round';c.beginPath();c.moveTo(hx+160,hy+81);c.quadraticCurveTo(hx+223,hy+175,gx,gy)
       c.lineWidth=37;c.strokeStyle=ink;c.stroke()
       character(hx,hy,3.34,.024*sin(t*3)+.085*tilt,tilt>.5?'surprised':'curious',true)

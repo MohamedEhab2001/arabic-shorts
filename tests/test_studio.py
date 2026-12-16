@@ -95,3 +95,7 @@ class Studio(unittest.TestCase):
         assert.equal(sample([[0,0],[2,4]],1),2);
         assert.throws(()=>elbow([0,0],[20,0],5,5));
         """],check=True)
+
+    def test_contact(self):
+        data = [dict(frame=i, hand=[0, 0], target=[i,0]) for i in range(5)]
+        self.assertEqual(self.call("contacts", samples=data)["misses"], [{"frame":4,"distance":4}])
