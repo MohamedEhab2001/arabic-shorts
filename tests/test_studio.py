@@ -165,3 +165,21 @@ class Studio(unittest.TestCase):
             ep["channel"]="two"
             with self.assertRaises(ValueError):
                 self.call("handoff", **data)
+
+    def test_estimate(self):
+        data = dict(currency="USD", items=[dict(name="render", units=3, rate=.1)],
+                    price=1, budget=.3)
+        result = self.call("estimate", **data)
+        self.assertTrue(result["withinBudget"])
+        self.assertEqual(result["contribution"], "0.70")
+        data["items"] *= 2
+        with self.assertRaises(ValueError):
+            self.call("estimate", **data)
+
+    def test_export_coverage(self):
+        from tools import product
+        entries = set(product.files())
+        self.assertIn("docs/STUDIO.md", entries)
+        for module in studio.MODULES:
+            self.assertIn(f"tools/studio/{module}.py", entries)
+        self.assertFalse(any(".studio/" in p for p in entries))

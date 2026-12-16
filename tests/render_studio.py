@@ -12,7 +12,7 @@ class StudioFrames(unittest.TestCase):
             base = Path(tmp)
             path = base / "timeline.json"
             data = [dict(s, id=str(i), start=i, end=i+1, captions=[]) for i,s in enumerate(scenes)]
-            path.write_text(json.dumps(dict(style="studio", scenes=data, duration=len(data))))
+            path.write_text(json.dumps(dict(style="mixed-scene", scenes=data, duration=len(data))))
             times = [f"{i+.35:.2f}" for i in range(len(scenes))]
             def render(order):
                 subprocess.run(["node", "engine/capture.js", str(path), str(base/"v.mp4"),
