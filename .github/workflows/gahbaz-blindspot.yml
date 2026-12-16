@@ -1,0 +1,69 @@
+name: Blind spot Orus narration
+on:
+  push:
+    branches: [codex/gahbaz-blindspot-1217]
+    paths: [.github/workflows/gahbaz-blindspot.yml]
+permissions:
+  contents: read
+jobs:
+  voice:
+    if: github.repository == 'MohamedEhab2001/arabic-shorts' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install -q -r requirements.txt
+      - name: Narrate with Orus
+        shell: python
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          import sys,os
+          sys.path.insert(0,os.getcwd())
+          import shorts
+          scripts={"BlindSpot":"النقطة دي ممكن تختفي، من غير ما أشيلها!\n\nأنا جَهْبَذ، والنهارده هنجرّب النقطة العمياء.\n\nغطّي عينك الشمال. وباليمين، ركّز على علامة الزايد.\n\nقرّب الموبايل بالراحة، وخليك باصص على الزايد.\n\nاختفت؟ بعّده تاني.\n\nبُصّ جوّه عينك. العصب البصري بيخرج من هنا. والمكان ده في الشبكية، مفيهوش خلايا بتستقبل الضوء.\n\nفلو صورة النقطة وقعت هنا، مخّك بيكمّل الخلفية مكانها.\n\nبس كده، أشوفك بعدين!"}
+          style="Speak as a friendly Egyptian storyteller in natural Cairo Egyptian Arabic, curious, conversational and relaxed. Clear unhurried delivery. Leave a two second pause before the question اختفت to let viewers try it. Pause between paragraphs. Pronounce Gahbaz with a hard Egyptian G. Smile and stretch ba'deen at the end."
+          for name,text in scripts.items():
+              url,body=shorts.speech_request(text,"Orus",style,"gemini-3.8-flash-tts")
+              status,data=shorts._request("POST",url,body)
+              if status!=200:
+                  sys.exit(f"HTTP {status} "+shorts._scrub(str(data.get("error",{}).get("message","")))[:190])
+              samples=shorts.interaction_audio(data)
+              print(len(samples)/shorts.SR)
+              shorts.write_wav(f"{name}.wav",samples)
+      - name: Encrypt narration
+        run: |
+          cat > cert.pem <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIEDzCCAnegAwIBAgIUIIFSblisIci8Q2UUxrriE9zhcCUwDQYJKoZIhvcNAQEL
+          BQAwFzEVMBMGA1UEAwwMRXBpc29kZUF1ZGlvMB4XDTI2MTIxNjIyMzkzNloXDTI2
+          MTIyMzIyMzkzNlowFzEVMBMGA1UEAwwMRXBpc29kZUF1ZGlvMIIBojANBgkqhkiG
+          9w0BAQEFAAOCAY8AMIIBigKCAYEAtQp3ux/nTroqRG3pU5Y3vUm+iLcmNSbz3tTH
+          AhRQvAxHH+EAX3sEmzXlb3Wn4pjg4N7HEKYvURlYl446Hq7rnGJw2mgxOWwCZ+GD
+          CprnLkky4TMv82TSarCt5fXNy/PEcww0Ieg8O9AHSJ25aJz/hTTReVpt9oDr1mIZ
+          HO5zkfhAzkq82zsovVnoK8a3HWHES/2EUjKztfWxt+KsJLRKTWX20xfAXUBZPuty
+          xwtsGR1DTgCCOKVsHRBqd4lwHcifEtgKmlEOpwrmYizcDIBm2nv1+y1ag2CQSpZ/
+          MEjzITtT1pLJ7mBiJXRWcd6YczruaOwBOar1YtrLIfLPJB4QA7H6PmsJFiSS2P7k
+          VCKiyNGcHvREjUQe3wtgEWgt4zUwIvLqdb6+QYa7Ynej6j6iUOAXE2lCaH2b0fQZ
+          4ixx+55+Q+Tpy2oFIEUFoJYpwevMtTTgBpdTcjRTYTJP/K7Hv5rClOA+TU6dXVrE
+          MorR/2Wce/q9aW84INy0Lw3JDwXpAgMBAAGjUzBRMB0GA1UdDgQWBBRZ8roc0ZNm
+          H6eXrHR6sPzSyT722zAfBgNVHSMEGDAWgBRZ8roc0ZNmH6eXrHR6sPzSyT722zAP
+          BgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBgQBJlRuZWtE+6E9jcFm0
+          WoYtMYK8RzCHkuWCrydv0wsWI4yqHmGRggyQltmTHIEWouHlpUNDbTqmQVVA8Eh+
+          FEu/I1dV81oGnc/6AyhS0pBGWgrq8yeaZxVpmLqtcRMn8KGEJoNbQPD4SQ1Lpyu1
+          iP8ejQFjtwEP1XKj+qu9SUEAXWJEUcS7Rh/EZzpMIQKYNSDT9FnV868xOHsXLvna
+          9EM3SO2QvMXjiWeYy+B3P1ZMqjjgDDV3Vm6FnV8TiwNFc4BwPeBk0numBKVKTTk6
+          zVsZcSsrwFV5YHrx1oNUDFBgJKlv3U1sg0zqrm00iF/H/k6P1QyG+HA3HMEjR0al
+          KNsTsGjF8+U+fkXISovzq3bsjubS+DMIXMh9HOvczHWhZ9R2YRRreOo3v5PPL/zK
+          wfhHI0ifQ3xOJ6gu/5Q0rdJnvpuQOSrcwEL29beExx52U4YjYZMDYTY4V90bFVgP
+          EHZ5CTqycCf8YwewexNSqNux0sOVENf+b+k7JPaMh1HMv5o=
+          -----END CERTIFICATE-----
+          CERT
+          for n in BlindSpot; do openssl cms -encrypt -binary -aes256 -in "$n.wav" -outform DER -out "$n.cms" cert.pem; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gahbaz-voice
+          path: '*.cms'
+          retention-days: 1
