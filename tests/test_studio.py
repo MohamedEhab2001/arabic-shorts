@@ -47,3 +47,16 @@ class Studio(unittest.TestCase):
         self.assertIsNone(history["a"]["1"])
         self.assertEqual(history["a"]["6"]["metrics"]["views"], 900)
         self.assertFalse(self.call("windows", platform="other"))
+
+    def test_rank(self):
+        self.call("configure", **self.profile)
+        metrics = dict(channel="a", language="ar", format="short", ageHours=6, views=40, published=1)
+        example = dict(metrics, published=2, views=200, url="https://example.org",
+                       previous=[metrics, dict(metrics, ageHours=72, views=999)])
+        from tools.studio.research import WEIGHTS
+        idea = dict(title="light", pillar="optics", references=["book"],
+                    ratings=dict.fromkeys(WEIGHTS, 5), examples=[example])
+        results = self.call("research", ideas=[dict(idea, tags=["gossip"]), idea])["ideas"]
+        self.assertEqual(results[0]["evidence"][0]["multiple"], 5)
+        self.assertFalse(results[1]["editorialReview"])
+        self.assertEqual(results[0]["score"], 100)
