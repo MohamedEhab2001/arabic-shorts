@@ -393,6 +393,12 @@ def element_sfx(scenes, n):
             m = min(len(w), n - s0); out[s0:s0 + m] += g * w[:m]
     for s in scenes:
         dur = s["end"] - s["start"]
+        for event in s.get("sounds", []):
+            effects = {"pop": pop_sfx, "tick": tick_sfx, "ding": ding_sfx}
+            offset, gain = float(event["at"]), float(event.get("gain", 1))
+            if not (0 <= offset < dur and 0 <= gain <= 2 and event["kind"] in effects):
+                raise ValueError(f"Invalid sound in {s.get('id')}")
+            add(s["start"] + offset, effects[event["kind"]](), gain)
         for el in s.get("elements", []):
             t0 = s["start"] + (el.get("in") or 0) * dur
             ty = el.get("type")

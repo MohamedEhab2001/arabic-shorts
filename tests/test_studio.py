@@ -99,3 +99,18 @@ class Studio(unittest.TestCase):
     def test_contact(self):
         data = [dict(frame=i, hand=[0, 0], target=[i,0]) for i in range(5)]
         self.assertEqual(self.call("contacts", samples=data)["misses"], [{"frame":4,"distance":4}])
+
+    def test_movie(self):
+        import subprocess
+        video = str(self.root/"clip.mp4")
+        subprocess.run(["ffmpeg","-v","error","-f","lavfi","-i","color=black:s=90x160:r=10:d=1",video],check=True)
+        report = self.call("inspect", video=video)
+        self.assertEqual(report["frames"], 10)
+        self.assertIn("missing audio", report["blocks"])
+        self.assertTrue(any(x["type"]=="hold" for x in report["review"]))
+
+    def test_sound(self):
+        import shorts
+        track = shorts.element_sfx([dict(start=0,end=1,sounds=[dict(at=.4,kind="ding")])],shorts.SR)
+        self.assertFalse(track[:int(.39*shorts.SR)].any())
+        self.assertTrue(track.any())
