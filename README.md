@@ -271,3 +271,13 @@ proposal. See [Storytelling](docs/STORYTELLING.md) for hooks, cuts, thumbnail la
 timing diagnostics and measured authoring savings.
 
 - For optional map looks, camera moves and word-triggered entrances, run `python3 shorts.py maps capabilities`. See [channel authoring](docs/CHANNELS.md#optional-map-assets).
+
+### Offline satellite and terrain layers
+
+Run `python3 styles/animated-maps/fetch_map.py morocco -2600000 1800000 1000000 6600000` once with network access. Paste the printed fields into a map scene. For example, use a camera centred on [-7.4,32.1] with width 16 and transition 0. The NASA GIBS Blue Marble mosaic includes shaded relief and bathymetry. It is not current imagery. Keep the credit with the video.
+
+For terrain, set `mapLook` to `terrain` and supply your own shaded relief raster. Both modes require `mapRaster` with file (a local jpg, png or webp basename under assets/geo), bbox ([west,south,east,north] in EPSG:3857 metres) and credit. Images are automatically positioned in Mercator space. Include room for the full portrait viewport, camera transitions and drift. Rendering rejects uncovered frames. Local rasters must travel separately from the clean product archive.
+
+### Optional Whisper timing
+
+With openai-whisper installed, run `python3 -m tools.whisper_words episode.json SCENE_ID egy trimmed.wav` on one trimmed scene before speed changes. The first run may download model weights. Review the printed word_times and merge the variant into that scene. A caption mismatch stops export. Existing caption timing and onWord logic then consume the measured pairs.

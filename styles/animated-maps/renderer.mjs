@@ -1,3 +1,4 @@
+import { drawRaster, preloadMaps } from "./raster.mjs";
 /* Animated-maps renderer. Deterministic: renderAt(t) draws the frame at time t (seconds). */
 
   const W = 1080, H = 1920, MAP_CY = 900;
@@ -146,23 +147,27 @@
     try { drawMapInner(proj, highlights, path, palette); } finally { world = world0; detail = detail0; }
   }
   function drawMapInner(proj, highlights, path, palette) {
-    // ocean
-    const og = ctx.createRadialGradient(W / 2, MAP_CY - 200, 100, W / 2, MAP_CY, 1300);
-    og.addColorStop(0, palette?.water[0] ?? "#1f6fa8"); og.addColorStop(1, palette?.water[1] ?? "#0a2d52");
-    ctx.fillStyle = og; ctx.fillRect(0, 0, W, H);
-    // graticule
-    ctx.beginPath(); path(graticule);
-    ctx.strokeStyle = "rgba(255,255,255,0.07)"; ctx.lineWidth = 2; ctx.stroke();
-    // land with shadow
     const useDetail = proj.scale() > W / (32 * Math.PI / 180);
-    const land = ctx.createLinearGradient(0, 0, W, H);
-    land.addColorStop(0, palette?.land[0] ?? "#fff1ce"); land.addColorStop(1, palette?.land[1] ?? "#d8b486");
-    ctx.beginPath(); path(world);
-    ctx.save(); ctx.shadowColor = "rgba(0,12,35,.38)"; ctx.shadowOffsetY = 8;
-    ctx.fillStyle = land; ctx.fill(); ctx.restore();
-    if (useDetail) {
-      // replace coarse geometry near Egypt with 10m detail
-      ctx.beginPath(); path(detail); ctx.fillStyle = land; ctx.fill();
+    if (palette?.raster) {
+      drawRaster(ctx, proj, palette.raster);
+    } else {
+      // ocean
+      const og = ctx.createRadialGradient(W / 2, MAP_CY - 200, 100, W / 2, MAP_CY, 1300);
+      og.addColorStop(0, palette?.water[0] ?? "#1f6fa8"); og.addColorStop(1, palette?.water[1] ?? "#0a2d52");
+      ctx.fillStyle = og; ctx.fillRect(0, 0, W, H);
+      // graticule
+      ctx.beginPath(); path(graticule);
+      ctx.strokeStyle = "rgba(255,255,255,0.07)"; ctx.lineWidth = 2; ctx.stroke();
+      // land with shadow
+      const land = ctx.createLinearGradient(0, 0, W, H);
+      land.addColorStop(0, palette?.land[0] ?? "#fff1ce"); land.addColorStop(1, palette?.land[1] ?? "#d8b486");
+      ctx.beginPath(); path(world);
+      ctx.save(); ctx.shadowColor = "rgba(0,12,35,.38)"; ctx.shadowOffsetY = 8;
+      ctx.fillStyle = land; ctx.fill(); ctx.restore();
+      if (useDetail) {
+        // replace coarse geometry near Egypt with 10m detail
+        ctx.beginPath(); path(detail); ctx.fillStyle = land; ctx.fill();
+      }
     }
     // highlights
     for (const h of highlights) {
@@ -171,7 +176,14 @@
         .concat(world.features.filter((f) => h.iso.includes(f.properties.iso) && !(useDetail && detailIsos.has(f.properties.iso))));
       ctx.save(); ctx.globalAlpha = h.a;
       ctx.beginPath(); for (const f of feats) path(f);
-      ctx.fillStyle = h.color; ctx.fill();
+      ctx.fillStyle = h.color;
+      if (palette?.raster) {
+        ctx.strokeStyle = h.color;
+        ctx.lineWidth = 5;
+        ctx.stroke();
+        ctx.globalAlpha *= .18;
+      }
+      ctx.fill();
       ctx.restore();
     }
     // borders
@@ -511,6 +523,7 @@
     ui.replaceChildren();
     mapCache.key = null;
     TL = tl;
+    await preloadMaps(tl.scenes);
     digitsMode = tl.digits || "western";
     window.VOICE = tl.voice_env && window.VOICE_ENV ? window.VOICE_ENV.track(tl.voice_env) : null; // lip sync source
     PATHS = Object.assign({}, window.GEO_PATHS, tl.paths || {});

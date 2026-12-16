@@ -1,5 +1,6 @@
 """Map-only preparation and editorial checks. Loaded only for this style."""
 import json
+import re
 from pathlib import Path
 import sys
 
@@ -20,7 +21,9 @@ def prepare(ep, profile, timeline):
 
 
 def credits(ep):
-    return ["Map data: Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com."]
+    sources = dict.fromkeys(sc.get("mapPalette", {}).get("raster", {}).get("credit")
+                            for sc in ep.get("scenes", []))
+    return [s for s in sources if s] + ["Map data: Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com."]
 
 
 def trailing_credits(ep):
@@ -87,6 +90,23 @@ def expand_maps(ep, profile):
         if look not in ("classic", *catalog):
             raise ValueError(f"Unknown mapLook {look!r}")
         palette = catalog.get(look, {})
+        if look in ("satellite", "terrain"):
+            tile = scene.get("mapRaster", ep.get("mapRaster", profile.get("mapRaster")))
+            if not isinstance(tile, dict):
+                raise ValueError("mapRaster requires file, EPSG:3857 bbox and credit")
+            bounds = tile.get("bbox")
+            if not (isinstance(bounds, list) and len(bounds) == 4
+                    and all(type(v) in (int, float) and abs(v) <= 20037508.35 for v in bounds)
+                    and bounds[0] < bounds[2] and bounds[1] < bounds[3]):
+                raise ValueError("Invalid mapRaster bbox in Web Mercator metres")
+            name = tile.get("file")
+            if not isinstance(name, str) or not re.fullmatch(r"[a-zA-Z0-9_-]+\.(jpg|png|webp)", name):
+                raise ValueError("Invalid raster filename under assets/geo")
+            if not (ROOT / "assets/geo" / name).is_file():
+                raise ValueError(f"Missing map raster assets/geo/{name}")
+            if not isinstance(tile.get("credit"), str) or not tile["credit"].strip():
+                raise ValueError("Missing raster credit")
+            palette = {**palette, "raster": tile}
         if palette:
             scene["mapPalette"] = palette
         if "mapFocus" not in scene:

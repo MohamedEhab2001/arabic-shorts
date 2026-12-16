@@ -1,10 +1,38 @@
 {
   "night": {
-    "water": ["#123c5c", "#041126"], "land": ["#326471", "#173243"],
-    "border": "#8cafba", "focus": "#20b9a4", "marker": "#ffcc60"
+    "water": [
+      "#123c5c",
+      "#041126"
+    ],
+    "land": [
+      "#326471",
+      "#173243"
+    ],
+    "border": "#8cafba",
+    "focus": "#20b9a4",
+    "marker": "#ffcc60"
   },
   "paper": {
-    "water": ["#a6d4d5", "#569ba7"], "land": ["#fff3ce", "#ddb97e"],
-    "border": "#92704c", "focus": "#e9844d", "marker": "#23344b"
+    "water": [
+      "#a6d4d5",
+      "#569ba7"
+    ],
+    "land": [
+      "#fff3ce",
+      "#ddb97e"
+    ],
+    "border": "#92704c",
+    "focus": "#e9844d",
+    "marker": "#23344b"
+  },
+  "satellite": {
+    "border": "rgba(255,255,255,.62)",
+    "focus": "#ffce48",
+    "marker": "#ec3744"
+  },
+  "terrain": {
+    "border": "rgba(255,255,255,.62)",
+    "focus": "#ffce48",
+    "marker": "#ec3744"
   }
 }

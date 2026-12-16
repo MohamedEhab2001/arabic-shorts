@@ -12,7 +12,7 @@ def files():
     yield from ("shorts.py","package.json","package-lock.json","requirements.txt",
                 "AGENTS.md","library/components.mjs","docs/EXTENSIONS.md","docs/PRODUCT.md","docs/STORYTELLING.md")
     groups = {
-        "tools": """authoring.py channels.py cues.py character.html character.py components.py covers.py
+        "tools": """whisper_words.py authoring.py channels.py cues.py character.html character.py components.py covers.py
         elevenlabs.py episode_animation.py episode_check.py extensions.py identity-preview.html
         library.js media.py onboarding.py originality.py photos.py plan.html product.py publisher.py
         start.py storytelling.py style_check.py usage.py workspace.py""",
@@ -28,7 +28,7 @@ def files():
     for family in ("Alexandria","Cairo","Lalezar","ReemKufi"):
         for suffix in (".ttf","-OFL.txt"):
             yield f"assets/fonts/{family}{suffix}"
-    for style, extra in {"animated-maps":["pipeline.py","looks.json"],"clean-illustration":[],
+    for style, extra in {"animated-maps":["pipeline.py","looks.json","raster.mjs","fetch_map.py"],"clean-illustration":[],
                          "canvas-demo":["starter.json"],"ink-pop":["lite.py","art.mjs","starter.json"]}.items():
         for name in ["style.json","render.html","renderer.mjs",*extra]:
             yield f"styles/{style}/{name}"
