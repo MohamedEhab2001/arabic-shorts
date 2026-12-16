@@ -11,6 +11,8 @@ from tools import channels
 def files():
     yield from ("shorts.py","package.json","package-lock.json","requirements.txt",
                 "AGENTS.md","library/components.mjs","docs/EXTENSIONS.md","docs/PRODUCT.md","docs/STORYTELLING.md")
+    yield "tools/studio/__init__.py"
+    yield "tools/studio/strategy.py"
     groups = {
         "tools": """whisper_words.py authoring.py channels.py cues.py character.html character.py components.py covers.py
         elevenlabs.py episode_animation.py episode_check.py extensions.py identity-preview.html

@@ -998,6 +998,8 @@ def main():
     stats.add_argument("episode")
     stats.add_argument("--variant", default="egy")
     stats.add_argument("--placeholder", action="store_true")
+    from tools import studio
+    studio.register(sub)
     publisher.register(sub)
     sub.add_parser("voices")
     for name, parser in sub.choices.items():
@@ -1015,6 +1017,8 @@ def main():
     sub.add_parser("maps", help="Inspect animated-maps presets").add_argument("action", choices=["capabilities"])
     storytelling.register(sub)
     a = ap.parse_args(None if len(sys.argv) > 1 else ["start", "--questions"])
+    if a.cmd == "studio":
+        return studio.run(ap, a)
     if a.cmd == "maps":
         from importlib import import_module
         print(json.dumps(import_module("styles.animated-maps.pipeline").capabilities(), ensure_ascii=False))
