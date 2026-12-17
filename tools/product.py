@@ -15,6 +15,7 @@ def files():
     yield "docs/ACTORS.md"
     yield "docs/PROJECTS.md"
     yield "docs/PERFORMANCE.md"
+    yield "docs/DYNAMICS.md"
     yield "docs/SIMULATION.md"
     yield "docs/collision.json"
     from tools.studio import MODULES
@@ -26,7 +27,7 @@ def files():
         elevenlabs.py episode_animation.py episode_check.py extensions.py identity-preview.html
         library.js media.py onboarding.py originality.py photos.py plan.html product.py publisher.py
         start.py storytelling.py style_check.py usage.py workspace.py""",
-        "sdk": "performance.mjs speech.mjs actor-lab.json device.mjs actor-check.mjs pose.mjs grip.mjs physics.mjs motion.mjs character.mjs component.mjs animation.mjs",
+        "sdk": "dynamics.mjs performance.mjs speech.mjs actor-lab.json device.mjs actor-check.mjs pose.mjs grip.mjs physics.mjs motion.mjs character.mjs component.mjs animation.mjs",
         "engine": """encoder.js project.js frame-cache.js capture.js cast.js characters.js city-atlas.js cover.js identity.mjs illus.js
         motion.js paths.js presenter.mjs runtime.mjs storytelling.mjs sets.js voice.js""",
         "assets/geo": "countries110.geojson countries50.geojson egypt10.geojson",
