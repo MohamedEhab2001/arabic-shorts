@@ -64,3 +64,14 @@ This generates transparent numbered PNGs. The adapter converts Y-up to Z-up.
 It preserves triangles, base colors and roughness. It does not export skinned
 actors, texture maps, cameras or the whole scene. Tested with Blender 4.3.2.
 Blender is optional. No automatic calibration or uploading is performed.
+
+## Digit controls
+
+Import handPoseNames, handPose, shapeHand and contactFinger from /sdk/hand.mjs.
+The 30 entries are blendable normalized controls, not raster images. Bind each
+control to local rotations and silhouette corrections for the selected character.
+The thumb and index can be retargeted independently. In finger-local coordinates
+pass contactFinger a three-segment binding, a target point, the angle of the
+distal segment in radians and a bend side (+1 or -1). Check miss before drawing
+the returned points. Move the wrist if a target is unreachable. This is a
+contact constraint for authored anchors, not automatic mesh collision detection.

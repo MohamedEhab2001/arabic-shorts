@@ -151,3 +151,22 @@ test('reject clipped presentation, malformed socket and non-list tiers',()=>{
   assert.throws(()=>extract({...options,socket:[0,-120]}));
   assert.throws(()=>filmPlan([],'non-ultra'));
 });
+import {handPoseNames,contactFinger} from '../../sdk/hand.mjs';
+test('30 unique hand poses with independent controls',()=>{
+  const poses=handPoseNames.map(name=>handPose(name));
+  assert.equal(new Set(poses.map(p=>JSON.stringify(p))).size,30);
+  for(const pose of poses) {
+    assert.equal(Object.keys(pose).length,5);
+    assert.ok(Object.values(pose).every(n=>n>=0&&n<=1));
+  }
+});
+test('contact respects pad angle, reach and segment lengths',()=>{
+  for(const side of [1,-1]){
+    const spec={origin:[0,0],lengths:[8,7,5]};
+    const {points,miss}=contactFinger(spec,[12,5],Math.PI/2,side);
+    close(miss,0);
+    close(points[3][0],12);close(points[3][1],5);
+    points.slice(1).forEach(([x,y],i)=>close(Math.hypot(x-points[i][0],y-points[i][1]),spec.lengths[i]));
+    assert.ok(contactFinger(spec,[40,4],0,side).miss>10);
+  }
+});
