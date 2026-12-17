@@ -14,6 +14,7 @@ def files():
     yield "docs/STUDIO.md"
     yield "docs/ACTORS.md"
     yield "docs/PROJECTS.md"
+    yield "docs/PERFORMANCE.md"
     yield "docs/SIMULATION.md"
     yield "docs/collision.json"
     from tools.studio import MODULES
@@ -21,12 +22,12 @@ def files():
         yield f"tools/studio/{module}.py"
     yield "tools/studio/preflight.mjs"
     groups = {
-        "tools": """project.py voice_policy.py voice_compare.py actor_lab.py rubble.mjs liquid.py water.py sound.py copywriting.py whisper_words.py authoring.py channels.py cues.py character.html character.py components.py covers.py
+        "tools": """calibrate.py project.py voice_policy.py voice_compare.py actor_lab.py rubble.mjs liquid.py water.py sound.py copywriting.py whisper_words.py authoring.py channels.py cues.py character.html character.py components.py covers.py
         elevenlabs.py episode_animation.py episode_check.py extensions.py identity-preview.html
         library.js media.py onboarding.py originality.py photos.py plan.html product.py publisher.py
         start.py storytelling.py style_check.py usage.py workspace.py""",
-        "sdk": "speech.mjs actor-lab.json device.mjs actor-check.mjs pose.mjs grip.mjs physics.mjs motion.mjs character.mjs component.mjs animation.mjs",
-        "engine": """project.js frame-cache.js capture.js cast.js characters.js city-atlas.js cover.js identity.mjs illus.js
+        "sdk": "performance.mjs speech.mjs actor-lab.json device.mjs actor-check.mjs pose.mjs grip.mjs physics.mjs motion.mjs character.mjs component.mjs animation.mjs",
+        "engine": """encoder.js project.js frame-cache.js capture.js cast.js characters.js city-atlas.js cover.js identity.mjs illus.js
         motion.js paths.js presenter.mjs runtime.mjs storytelling.mjs sets.js voice.js""",
         "assets/geo": "countries110.geojson countries50.geojson egypt10.geojson",
         "assets/flags": "LICENSE bd.svg eg.svg es.svg fr.svg gb.svg il.svg in.svg ru.svg us.svg",

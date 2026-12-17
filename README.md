@@ -8,6 +8,8 @@ Captions light up word by word with the voice (`--no-word-sync` for plain lines)
 
 ## External projects
 
+[Optional performance calibration](docs/PERFORMANCE.md) is available for compatible extensions.
+
 See [project setup](docs/PROJECTS.md) for separate channel workspaces and
 [actor authoring](docs/ACTORS.md) for character rigs and diagnostics.
 

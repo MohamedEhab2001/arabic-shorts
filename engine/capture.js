@@ -34,6 +34,21 @@ function serve(resource) {
 
 (async () => {
   const tl = JSON.parse(fs.readFileSync(tlPath, "utf8"));
+  const tier = opt("performance", null);
+  const report = opt("report", null);
+  const probe = Number(opt("probe", 0));
+  const times = [];
+  const started = performance.now();
+  const encoder = require("./encoder").choose(opt("encoder","cpu"));
+  const renderMs = [], captureMs = [];
+  let deviceInfo;
+  if (tier) {
+    if (tl.performanceApi !== 1) throw Error("This timeline has not opted into performance tiers");
+    const {performanceProfile} = await import("../sdk/performance.mjs");
+    tl.performance = performanceProfile(tier);
+  }
+  if (!Number.isInteger(probe) || probe < 0 || probe > 120 || (probe && (!report || !tier || stills)))
+    throw Error("Invalid probe");
   const measure=opt("actor-benchmark",null);
   const requireGpu=args.includes("--require-gpu") || process.env.SHORTS_REQUIRE_GPU==="1";
   const actorWorld=tl.scenes.some(s=>s.mode==="actor"&&s.world3d);
@@ -84,6 +99,11 @@ function serve(resource) {
         await window.loadTimeline(timeline, fps);
       }, {timeline: tl, fps});
       pages.push(page);
+      if (tier) {
+        deviceInfo = await page.evaluate(() => window.actorDevice?.());
+        if (!deviceInfo || deviceInfo.tier !== tier) throw Error("Style did not apply requested tier");
+        if (requireGpu && deviceInfo.kind !== "hardware") throw Error("Hardware renderer required");
+      }
       if(actorWorld){
         const device=await page.evaluate(()=>window.actorDevice());
         console.log("actor device",JSON.stringify(device));
@@ -113,17 +133,43 @@ function serve(resource) {
       }
       const session = await page.context().newCDPSession(page);
       return async (time) => {
+        const start = performance.now();
         if (failure) throw failure;
         await page.evaluate(([t, thumb]) => window.renderAt(t, thumb), [time, args.includes("--thumbnail")]);
+        const drawn = performance.now();
         // One fixed viewport. Avoid repeating Playwright's layout and font checks per frame.
         const options = stills ? { format: "png" } : { format: "jpeg", quality: 93 };
         const { data } = await session.send("Page.captureScreenshot", options);
         if (failure) throw failure;
+        if (report) {
+          const end = performance.now();
+          renderMs.push(drawn-start);
+          captureMs.push(end-drawn);
+          times.push(end-start);
+        }
         return Buffer.from(data, "base64");
       };
     };
     const capture = await Promise.all(Array.from({ length: workers }, startPage));
     if(measure)return;
+    const setupMs = performance.now()-started;
+    function saveReport(encoder) {
+      if (!report) return;
+      const sorted = [...times].sort((a,b)=>a-b);
+      fs.writeFileSync(report, JSON.stringify({tier,workers,encoder,device:deviceInfo,setupMs,
+        elapsedMs:performance.now()-started, sampleMs:times,renderMs,captureMs,
+        p95:sorted[Math.ceil(sorted.length*.95)-1]}, null, 2));
+    }
+    if (probe) {
+      await Promise.all(capture.map(draw=>draw(0)));
+      renderMs.length=captureMs.length=times.length=0;
+      for(let i=0;i<probe;i+=workers) {
+        const batch= capture.slice(0,probe-i);
+        await Promise.all(batch.map((draw,j)=>draw((i+j)*tl.duration/probe)));
+      }
+      saveReport("probe");
+      return;
+    }
     if (stills) {
       fs.mkdirSync(stillsDir, { recursive: true });
       for (const s of stills.split(",").map(Number)) {
@@ -158,7 +204,7 @@ function serve(resource) {
     // Average each group of shutter samples, then retain one image per frame.
     const blur = blurN > 1 ? ["-vf", `tmix=frames=${blurN},select=eq(mod(n\\,${blurN})\\,${blurN - 1}),setpts=N/(${fps}*TB)`] : [];
     const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(fps * blurN), "-c:v", "mjpeg", "-i", "-",
-      ...blur, "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-r", String(fps), outPath], { stdio: ["pipe", "inherit", "inherit"] });
+      ...blur, ...encoder.args, "-pix_fmt", "yuv420p", "-r", String(fps), outPath], { stdio: ["pipe", "inherit", "inherit"] });
     try {
       await Promise.all([
         once(ff, "close").then(([code, signal]) => {
@@ -167,6 +213,7 @@ function serve(resource) {
         pipeline(frames(), ff.stdin),
       ]);
       if (cache) console.log("cache", JSON.stringify(cache.stats));
+      saveReport(encoder.name);
       console.log("wrote", outPath);
     } catch (err) {
       ff.kill();
