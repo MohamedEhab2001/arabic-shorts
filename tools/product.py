@@ -12,6 +12,8 @@ def files():
     yield from ("shorts.py","package.json","package-lock.json","requirements.txt",
                 "AGENTS.md","library/components.mjs","docs/EXTENSIONS.md","docs/PRODUCT.md","docs/STORYTELLING.md")
     yield "docs/STUDIO.md"
+    yield "docs/ACTORS.md"
+    yield "docs/PROJECTS.md"
     yield "docs/SIMULATION.md"
     yield "docs/collision.json"
     from tools.studio import MODULES
@@ -19,12 +21,12 @@ def files():
         yield f"tools/studio/{module}.py"
     yield "tools/studio/preflight.mjs"
     groups = {
-        "tools": """rubble.mjs liquid.py water.py sound.py copywriting.py whisper_words.py authoring.py channels.py cues.py character.html character.py components.py covers.py
+        "tools": """project.py voice_policy.py voice_compare.py actor_lab.py rubble.mjs liquid.py water.py sound.py copywriting.py whisper_words.py authoring.py channels.py cues.py character.html character.py components.py covers.py
         elevenlabs.py episode_animation.py episode_check.py extensions.py identity-preview.html
         library.js media.py onboarding.py originality.py photos.py plan.html product.py publisher.py
         start.py storytelling.py style_check.py usage.py workspace.py""",
-        "sdk": "physics.mjs motion.mjs character.mjs component.mjs animation.mjs",
-        "engine": """frame-cache.js capture.js cast.js characters.js city-atlas.js cover.js identity.mjs illus.js
+        "sdk": "speech.mjs actor-lab.json device.mjs actor-check.mjs pose.mjs grip.mjs physics.mjs motion.mjs character.mjs component.mjs animation.mjs",
+        "engine": """project.js frame-cache.js capture.js cast.js characters.js city-atlas.js cover.js identity.mjs illus.js
         motion.js paths.js presenter.mjs runtime.mjs storytelling.mjs sets.js voice.js""",
         "assets/geo": "countries110.geojson countries50.geojson egypt10.geojson",
         "assets/flags": "LICENSE bd.svg eg.svg es.svg fr.svg gb.svg il.svg in.svg ru.svg us.svg",
@@ -36,7 +38,7 @@ def files():
         for suffix in (".ttf","-OFL.txt"):
             yield f"assets/fonts/{family}{suffix}"
     for style, extra in {"simulation":["art.mjs","math.mjs","contract.mjs","flight.mjs","planet.mjs","flood.mjs","starter.json"],
-                         "mixed-scene":["physics.mjs","stage.mjs","figure.mjs","paper.mjs","starter.json"],"animated-maps":["pipeline.py","looks.json","raster.mjs","fetch_map.py"],"clean-illustration":[],
+                         "mixed-scene":["stage3d.mjs","actor.mjs","physics.mjs","stage.mjs","figure.mjs","paper.mjs","starter.json"],"animated-maps":["pipeline.py","looks.json","raster.mjs","fetch_map.py"],"clean-illustration":[],
                          "cartoon-world-3d":["space.mjs","kitchen.mjs","props.mjs","starter.json"],
                          "canvas-demo":["starter.json"],"ink-pop":["lite.py","art.mjs","starter.json"]}.items():
         for name in ["style.json","render.html","renderer.mjs",*extra]:

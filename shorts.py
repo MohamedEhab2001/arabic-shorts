@@ -20,7 +20,9 @@ import numpy as np
 from tools.copywriting import description
 from tools.sound import SR, whoosh, pop_sfx, tick_sfx, ding_sfx, element_sfx, music_bed
 
-from tools import storytelling, workspace, product, extensions, channels, character, start, onboarding, components, media, covers, elevenlabs, publisher, usage
+from tools import voice_policy, storytelling, workspace, product, extensions, channels, character, start, onboarding, components, media, covers, elevenlabs, publisher, usage
+
+from tools import project
 
 ROOT = Path(__file__).resolve().parent
 
@@ -539,7 +541,7 @@ def scene_audio(ep, ep_dir, variant, placeholder, model, words_per_sec=2.5, batc
     clips = None
     if batch:  # the whole script in one request (the free tier allows few requests a day), cut at the pauses
         style = v["style"] + " The text has several paragraphs: pause for about one second between paragraphs."
-        p = tts("\n\n".join(texts), v["voice"], style, m, ROOT / "cache" / "tts")
+        p = tts("\n\n".join(texts), v["voice"], style, m, voice_policy.cache(project.data_root(ROOT), ep, "tts"))
         a, sr = read_wav(p)
         a = trim_silence(resample(a, sr), SR)
         caps = [(sc.get("caption") or {}).get(variant, t) for sc, t in zip(ep["scenes"], texts)]
@@ -563,13 +565,13 @@ def scene_audio(ep, ep_dir, variant, placeholder, model, words_per_sec=2.5, batc
             redo = {j for i in range(1, len(ok or [])) if not ok[i] for j in (i - 1, i)}
             for i in sorted(redo):
                 print(f"  [{variant}] scene {ep['scenes'][i]['id']}: voicing it on its own")
-                q = tts(texts[i], v["voice"], v["style"], m, ROOT / "cache" / "tts")
+                q = tts(texts[i], v["voice"], v["style"], m, voice_policy.cache(project.data_root(ROOT), ep, "tts"))
                 b, sr2 = read_wav(q)
                 clips[i] = trim_silence(resample(b, sr2), SR)
     if clips is None:
         clips = []
         for t in texts:
-            p = tts(t, v["voice"], v["style"], m, ROOT / "cache" / "tts")
+            p = tts(t, v["voice"], v["style"], m, voice_policy.cache(project.data_root(ROOT), ep, "tts"))
             a, sr = read_wav(p)
             clips.append(trim_silence(resample(a, sr), SR))
     for sc, c in zip(ep["scenes"], clips):
@@ -583,7 +585,7 @@ def local_voice(ep, variant, model_path):
         from piper_tts import PiperVoice, SynthesisConfig
     except ImportError as exc:
         raise SystemExit("For --piper-model install piper-tts==1.9.1") from exc
-    cache = ROOT / "cache" / "piper"
+    cache = voice_policy.cache(project.data_root(ROOT), ep, "piper")
     cache.mkdir(parents=True, exist_ok=True)
     digest = hashlib.sha256()
     for source in (model_path, Path(str(model_path) + ".json")):
@@ -616,7 +618,9 @@ def local_voice(ep, variant, model_path):
 
 def render_paths(ep, variant, placeholder):
     key = ep.get("channel", channels.DEFAULT)
-    base = ROOT / "out" if key == channels.DEFAULT else ROOT / "out" / "_channels" / channels.slug(key)
+    base = project.data_root(ROOT) / "out"
+    if key != channels.DEFAULT or project.data_root(ROOT) != ROOT:
+        base = base / "_channels" / channels.slug(key)
     folder = base / ep["id"]
     label = variant + ("_placeholder" if placeholder else "")
     return folder, folder / f"work_{label}", f"{ep['id']}_{label}"
@@ -631,7 +635,7 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
             raise ValueError("A pilot requires a narrated video")
         if onboarding.path(ep.get("channel", channels.DEFAULT)).exists():
             approved = channels.settings(ep)["voices"][variant]["provider"]
-            if piper_model or provider and provider != approved:
+            if (("piper" if piper_model else provider) or approved) != approved:
                 raise ValueError("Use the approved provider or import finished narration")
     out_dir, work, stem = render_paths(ep, variant, placeholder)
     if stills is not None:
@@ -640,9 +644,13 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
     batch = ep.get("tts") == "batch" if batch_tts is None else batch_tts
     from tools.episode_animation import source_for
     animation = source_for(ep_dir, ep)
+    from tools.studio.actors import compile_skins
+    actor_skins = compile_skins(channels.settings(ep), ep["scenes"])
     profile = channels.settings(ep)
     voice = profile.get("voices", {}).get(variant, {})
     provider = provider or voice.get("provider", "gemini")
+    if not (placeholder or narration):
+        piper_model = voice_policy.select(provider, piper_model, profile["channel"])
     use_elevenlabs = not (placeholder or piper_model or narration) and provider == "elevenlabs"
     source = ("imported" if narration else "placeholder" if placeholder else
               "piper" if piper_model else provider)
@@ -660,7 +668,8 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
             clips = elevenlabs.split_track(narration, scene_starts, len(ep["scenes"]), SR)
         elif use_elevenlabs:
             texts = [s["say"][variant] for s in ep["scenes"]]
-            clips = [trim_silence(c, SR) for c in elevenlabs.generate(texts, ROOT / "cache/elevenlabs", SR, voice)]
+            report["voice_input_chars"] = voice_policy.estimate(texts, voice)
+            clips = [trim_silence(c, SR) for c in elevenlabs.generate(texts, voice_policy.cache(project.data_root(ROOT), ep, "elevenlabs"), SR, voice)]
         elif piper_model:
             clips = local_voice(ep, variant, piper_model)
         else:
@@ -675,7 +684,7 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
     target = ep.get("target_seconds", 54)
     if use_elevenlabs:
         clips = [atempo(c, voice.get("speed", 1.0), work / f"tempo{i}") for i, c in enumerate(clips)]
-    elif "playback_speed" in voice and not placeholder and not narration and not piper_model:
+    elif "playback_speed" in voice and not placeholder and not narration and (not piper_model or provider == "piper"):
         clips = [atempo(c, voice["playback_speed"], work / f"tempo{i}") for i, c in enumerate(clips)]
     elif raw > target + 1.5 and not placeholder and not narration:
         factor = min(1.18, (raw - padding) / max(.01, target - padding))
@@ -722,7 +731,10 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
         scenes.append(s); cursor = end
 
     timeline = {"duration": round(cursor, 3), "digits": ep.get("digits", "western"), "paths": ep.get("paths", {}), "cast": ep.get("cast", {}), "scenes": scenes}
-    timeline.update(style=profile["style"], brand=profile["brand"], theme=profile.get("theme", {}), fps=fps)
+    timeline.update(channel=profile["channel"], style=profile["style"], brand=profile["brand"], theme=profile.get("theme", {}), fps=fps)
+    if actor_skins:
+        timeline["actorSkins"] = actor_skins
+        report["actor_revisions"] = sorted(actor_skins)
     if profile.get("extensions"):
         timeline["extensions"] = profile["extensions"]
     media.attach(timeline, profile)
@@ -736,7 +748,7 @@ def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx
         adapter.prepare(ep, profile, timeline)
     pids = {e["id"] for sc in ep["scenes"] for e in sc.get("elements", []) if e.get("type") == "photo"}
     if pids:
-        idx = json.loads((ROOT / "assets" / "photos" / "index.json").read_text())
+        idx = json.loads((project.data_root(ROOT) / "assets" / "photos" / "index.json").read_text())
         timeline["photos"] = {k: idx[k] for k in pids if k in idx}
     direction = storytelling.compile_plan(ep, timeline)
     if direction:
@@ -857,7 +869,7 @@ def main():
         voice = b.add_mutually_exclusive_group()
         voice.add_argument("--piper-model", type=Path, help="local Piper .onnx file, one recording per scene")
         voice.add_argument("--placeholder", action="store_true", help="no TTS calls; silent voice with estimated timing")
-        voice.add_argument("--provider", choices=("gemini", "elevenlabs"))
+        voice.add_argument("--provider", choices=("gemini", "elevenlabs", "piper"))
         voice.add_argument("--narration", type=Path, help="finished audio at final speed")
         b.add_argument("--scene-starts", type=float, nargs="+", help="scene starts in finished audio, in seconds")
         b.add_argument("--model", help="explicit Gemini model")
@@ -956,7 +968,7 @@ def main():
                 return print(json.dumps(media.run(a), ensure_ascii=False, indent=2))
             if a.cmd == "channel" and a.action == "preview":
                 key = channels.slug(a.slug)
-                path = a.episode or ROOT / "channels" / key / "episodes" / "intro"
+                path = a.episode or project.data_root(ROOT) / "channels" / key / "episodes" / "intro"
                 if not (path / "episode.json").is_file():
                     raise ValueError("No starter here. Pass --episode <episode folder>.")
                 folder, ep = load_episode(path, key)
@@ -1000,7 +1012,7 @@ def main():
         return
     if a.cmd == "distribute":
         try:
-            return publisher.run(a, ep, render_paths(ep, a.variant, False), description(ep), ROOT)
+            return publisher.run(a, ep, render_paths(ep, a.variant, False), description(ep), project.data_root(ROOT))
         except (ValueError, OSError, subprocess.CalledProcessError) as exc:
             ap.error(str(exc))
     if a.cmd == "publish":
@@ -1017,11 +1029,12 @@ def main():
     if bool(a.narration) != bool(a.scene_starts):
         ap.error("supply --narration and --scene-starts together unless the episode has matching timing")
     if a.model or a.batch_tts is not None:
-        if a.provider == "elevenlabs" or a.narration or a.piper_model:
+        if a.provider in ("elevenlabs", "piper") or a.narration or a.piper_model:
             ap.error("--model, --batch-tts and --per-scene-tts select Gemini")
         a.provider = "gemini"
-    if onboarding.path(ep.get("channel", channels.DEFAULT)).exists() and (a.piper_model or a.provider and
-            a.provider != channels.settings(ep)["voices"]["egy"]["provider"]):
+    selected = "piper" if a.piper_model else a.provider
+    if onboarding.path(ep.get("channel", channels.DEFAULT)).exists() and selected and (
+            selected != channels.settings(ep)["voices"]["egy"]["provider"]):
         ap.error("Choose the approved provider or import finished narration")
     if a.cmd == "make" and a.batch_tts is None:
         a.batch_tts = True
@@ -1042,4 +1055,6 @@ def main():
 
 
 if __name__ == "__main__":
+    if "SHORTS_PROJECT" in os.environ:
+        os.chdir(project.data_root(ROOT))
     main()

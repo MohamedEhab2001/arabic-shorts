@@ -20,12 +20,11 @@ const voicePath = opt("voice", null);
 const blurN = Math.max(1, Math.round(+opt("motion-blur", 1)));
 
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".geojson": "application/json", ".ttf": "font/ttf", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".mjs": "text/javascript" };
-function serve() {
+function serve(resource) {
   return new Promise((res) => {
     const srv = http.createServer((req, rsp) => {
-      const p = path.normalize(decodeURIComponent(req.url.split("?")[0])).replace(/^(\.\.[/\\])+/, "");
-      const fp = path.join(ROOT, p);
-      if (!fp.startsWith(ROOT) || !fs.existsSync(fp) || fs.statSync(fp).isDirectory()) { rsp.writeHead(404); return rsp.end(); }
+      const fp = resource(req.url);
+      if (!fp) { rsp.writeHead(404); return rsp.end(); }
       rsp.writeHead(200, { "Content-Type": MIME[path.extname(fp)] || "application/octet-stream" });
       fs.createReadStream(fp).pipe(rsp);
     });
@@ -35,6 +34,11 @@ function serve() {
 
 (async () => {
   const tl = JSON.parse(fs.readFileSync(tlPath, "utf8"));
+  const measure=opt("actor-benchmark",null);
+  const requireGpu=args.includes("--require-gpu") || process.env.SHORTS_REQUIRE_GPU==="1";
+  const actorWorld=tl.scenes.some(s=>s.mode==="actor"&&s.world3d);
+  if(measure&&!actorWorld)throw Error("Actor benchmark requires world3d");
+  if(actorWorld)tl.actorTier=opt("tier",process.env.SHORTS_ACTOR_TIER||tl.actorTier||"auto");
   const fps = Number(fpsOption ?? tl.fps ?? 30);
   if (voicePath && fs.existsSync(voicePath)) {
     const VE = require("./voice.js"); const w = VE.readWav(fs.readFileSync(voicePath));
@@ -47,14 +51,17 @@ function serve() {
   const directory = fs.existsSync(path.join(ROOT, "styles", style)) ? "styles" : "extensions";
   if (directory === "extensions" && !tl.extensions?.some(e=>e.id===style && e.kind==="style"))
     throw Error("Unregistered extension style");
-  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, directory, style, "style.json"), "utf8"));
+  const resource = require("./project.js").resources(ROOT, tl);
+  const config = resource(`/${directory}/${style}/style.json`);
+  if (!config) throw Error("Missing or invalid style manifest");
+  const manifest = JSON.parse(fs.readFileSync(config, "utf8"));
   if (manifest.api !== 1) throw Error("Unsupported style API");
-  const srv = await serve();
-  const port = srv.address().port;
   const workers = stills ? 1 : Number(opt("workers", 1));
   if (!Number.isInteger(workers) || workers < 1 || workers > 4 || !Number.isInteger(fps) || fps < 1 || !Number.isFinite(blurN)) {
     throw new Error("Expected 1–4 workers, a positive integer frame rate and a finite motion blur sample count");
   }
+  const srv = await serve(resource);
+  const port = srv.address().port;
   let browser;
   const pages = [];
   try {
@@ -77,6 +84,33 @@ function serve() {
         await window.loadTimeline(timeline, fps);
       }, {timeline: tl, fps});
       pages.push(page);
+      if(actorWorld){
+        const device=await page.evaluate(()=>window.actorDevice());
+        console.log("actor device",JSON.stringify(device));
+        if(requireGpu && device?.kind!=="hardware")throw Error("Hardware WebGL renderer required");
+        if(measure){
+          const count=Number(opt("samples",60));
+          if(!Number.isInteger(count)||count<2||count>1800||workers!==1)throw Error("Use one worker and 2-1800 samples");
+          const samples=await page.evaluate(async ({n,duration})=>{
+            const ctx=document.querySelector("#stage").getContext("2d",{willReadFrequently:true});
+            const times=[];
+            for(let i=-3;i<n;i++){
+              const start=performance.now();
+              await window.renderAt(Math.max(0,i)*duration/n);
+              ctx.getImageData(0,0,1,1);
+              if(i>=0)times.push(performance.now()-start);
+            }
+            return times;
+          },{n:count,duration:tl.duration});
+          const sorted=[...samples].sort((a,b)=>a-b);
+          const wall=samples.reduce((a,b)=>a+b,0);
+          fs.writeFileSync(measure,JSON.stringify({device,count,browser:browser.version(),
+            scope:"warm draw + one pixel readback, no encoding or TTS",wallMs:wall,
+            fps:wall?1000*count/wall:null,p50ms:sorted[Math.ceil(count*.5)-1],
+            p95ms:sorted[Math.ceil(count*.95)-1],samples},null,2));
+          return;
+        }
+      }
       const session = await page.context().newCDPSession(page);
       return async (time) => {
         if (failure) throw failure;
@@ -89,6 +123,7 @@ function serve() {
       };
     };
     const capture = await Promise.all(Array.from({ length: workers }, startPage));
+    if(measure)return;
     if (stills) {
       fs.mkdirSync(stillsDir, { recursive: true });
       for (const s of stills.split(",").map(Number)) {

@@ -31,7 +31,12 @@ Each episode declares its editorial choices:
 import difflib, json, re, subprocess, sys, unicodedata, urllib.parse
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+if __package__:
+    from . import project
+else:
+    import project
+
+ROOT = project.data_root(Path(__file__).resolve().parent.parent)
 RECENT = 6                  # compare with this many most recent other episodes
 HOOKS = {"question", "number", "scene", "mystery", "contrast", "myth"}
 ARCS = {"mystery_reveal", "timeline", "comparison", "myth_bust", "countdown", "journey", "what_if"}

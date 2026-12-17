@@ -14,8 +14,13 @@ are often rate-limited (HTTP 429) for shared connections, those two are not. The
 import json, re, sys, urllib.parse
 from pathlib import Path
 
+if __package__:
+    from . import project
+else:
+    import project
+
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "assets" / "photos"
+OUT = project.data_root(ROOT) / "assets" / "photos"
 INDEX = OUT / "index.json"
 REST = "https://commons.wikimedia.org/w/rest.php/v1"
 UA = "Mozilla/5.0 (compatible; shorts-pipeline/1.0)"
@@ -124,7 +129,7 @@ def fetch(title, pid, width=2000):
     idx[pid] = {"file": dst.name, "title": title[5:], "author": author_of(src), "licence": lic[0], "licence_url": lic[1],
                 "source": "https://commons.wikimedia.org/wiki/" + urllib.parse.quote(title.replace(" ", "_")), "size": list(im.size)}
     INDEX.write_text(json.dumps(idx, ensure_ascii=False, indent=1))
-    print(f"{pid}: {dst.relative_to(ROOT)} {im.size[0]}x{im.size[1]} | {lic[0]} | {idx[pid]['author']}")
+    print(f"{pid}: {dst.relative_to(project.data_root(ROOT))} {im.size[0]}x{im.size[1]} | {lic[0]} | {idx[pid]['author']}")
 
 
 def credit_line(pid):

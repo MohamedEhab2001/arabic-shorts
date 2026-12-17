@@ -55,7 +55,7 @@ def run(args):
         return dict(options=OPTIONS, colors=COLORS, defaults=DEFAULTS)
     key = channels.slug(args.slug) if args.slug else None
     if key:
-        path = channels.ROOT / "channels" / key / "channel.json"
+        path = channels.data_root() / "channels" / key / "channel.json"
         from tools import onboarding
         if args.action == "edit" and onboarding.path(key).exists():
             data = onboarding.read(key)
@@ -71,7 +71,7 @@ def run(args):
     identity = profile.setdefault("identity", {})
     values = identity.get("character", {})
     if args.action == "edit":
-        dest = channels.ROOT / "out" / "characters" / f"{key or 'guide'}.html"
+        dest = channels.data_root() / "out" / "characters" / f"{key or 'guide'}.html"
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(editor(values, profile.get("brand", {}).get("accent", "#ffd231")), encoding="utf-8")
         if key and onboarding.path(key).exists():

@@ -22,7 +22,7 @@ EXTRA = {"visual": {"logo", "auto_logos", "image_source", "ink"}, "character": {
 
 
 def path(key):
-    return channels.ROOT / "channels" / channels.slug(key) / "onboarding.json"
+    return channels.data_root() / "channels" / channels.slug(key) / "onboarding.json"
 
 
 def initial():
@@ -74,7 +74,7 @@ def status(key, data):
         if step == "character":
             result.update(presenters=media.hosts(), guide="character edit, then supply character and visibility")
         if step == "voice":
-            result.update(providers=["gemini", "elevenlabs"], speed="0.5–2")
+            result.update(providers=["gemini", "elevenlabs", "piper"], speed="0.5–2")
         if step == "pilot":
             result["render"] = "build EPISODE --pilot --variant egy"
         if data["proposal"]:
@@ -158,8 +158,8 @@ def validate(key, approved, step, value, mode):
         if value["presenter"] == "none" and "visibility" in value:
             raise ValueError("No visibility needed without a presenter")
     elif step == "voice":
-        if value["provider"] not in ("gemini", "elevenlabs") or type(value["speed"]) not in (int, float) or not .5 <= value["speed"] <= 2:
-            raise ValueError("Choose gemini or elevenlabs and speed 0.5–2")
+        if value["provider"] not in ("gemini", "elevenlabs", "piper") or type(value["speed"]) not in (int, float) or not .5 <= value["speed"] <= 2:
+            raise ValueError("Choose gemini, elevenlabs or piper and speed 0.5–2")
     elif step == "assessment":
         report = start.plan(brief(key, {**approved, step: value}))
         if "image_generation" in value["requirements"]:
@@ -168,7 +168,7 @@ def validate(key, approved, step, value, mode):
 
 
 def pilot_file(key, proposal):
-    folder = channels.ROOT / "out" / "_channels" / key / proposal["episode"]
+    folder = channels.data_root() / "out" / "_channels" / key / proposal["episode"]
     return folder / (proposal["episode"] + "_" + proposal["variant"] + ".mp4")
 
 
@@ -229,7 +229,7 @@ def digest(file):
 
 def guard(ep, pilot=False):
     key = ep.get("channel", channels.DEFAULT)
-    if not path(key).exists() and key in LEGACY:
+    if not path(key).exists() and key in LEGACY and channels.data_root() == channels.ROOT:
         if pilot:
             raise ValueError("No pilot pending")
         return

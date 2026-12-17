@@ -9,6 +9,9 @@ import subprocess
 from tools import channels
 
 MODULES = (
+    "actors",
+    "rig_import",
+    "local_ai",
     "mixer",
     "bake",
     "budget",
@@ -45,7 +48,7 @@ def register(sub):
 
 
 def scope(key):
-    channel = channels.ROOT / "channels" / channels.slug(key)
+    channel = channels.data_root() / "channels" / channels.slug(key)
     root = channel / ".studio"
     if root.resolve() != root.absolute():
         raise ValueError("Linked channel or studio")

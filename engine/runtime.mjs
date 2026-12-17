@@ -24,6 +24,7 @@ window.loadTimeline = async (timeline, fps = 30) => {
   const animations = await loadAnimations(timeline);
   state?.direction?.dispose();
   state?.overlay?.dispose();
+  if(state)await style.dispose?.(state);
   state = { timeline, fps, animations, brand: timeline.brand || {}, theme: timeline.theme || {},
     width: innerWidth, height: innerHeight, stage: document.getElementById("stage") };
   state.plugins = new Map();
@@ -75,4 +76,5 @@ window.renderAt = async (time, thumbnail = false) => {
   state.direction?.draw(frame, clock);
 };
 
+window.actorDevice = () => state?.actorStage?.device ?? null;
 window.disposeStyle = async () => { state?.direction?.dispose(); state?.overlay?.dispose(); await style.dispose?.(state); };
