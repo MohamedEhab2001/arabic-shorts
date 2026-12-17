@@ -1,0 +1,69 @@
+name: Fuel Orus narration
+on:
+  push:
+    branches: [codex/gahbaz-fuel-1217]
+    paths: [.github/workflows/gahbaz-fuel.yml]
+permissions:
+  contents: read
+jobs:
+  voice:
+    if: github.repository == 'MohamedEhab2001/arabic-shorts' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install -q -r requirements.txt
+      - name: Narrate with Orus
+        shell: python
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          import sys,os
+          sys.path.insert(0,os.getcwd())
+          import shorts
+          scripts={"Fuel":"تَكّ! مِين اللي وقّف البنزين؟ المسدّس ده، عِرِف منين إنّ التانك اتملى؟\n\nأنا جَهْبَذ، وتعالى أقولّك، إزّاي مُسَدَّس البنزين بِيِفْصِل لوحده.\n\nبُصّ على طَرَفُه. شايف الفتحة الصُّغَيَّرَة دي؟ دي بْتِشْفَط هَوا!\n\nطب إيه اللي بيشفطه؟ البنزين نَفْسُه!\n\nوهوّ مَاشي جُوَّه المسدّس، بِيْعَدّي من حِتّة ضَيّقة، فِسِرْعِتُه بِتْزِيد، والضَّغْط هِنا بِيْقِلّ.\n\nفَيِسْحَب هَوا من الفتحة، عن طريق أُنبوبة رُفَيَّعة.\n\nأوّل ما البنزين يِغطّي الفتحة، الهوا مِش بِيِدْخُل.\n\nفَالضَّغْط بِيْقِلّ جُوَّه الحُجْرَة دي، والغِشا بيتحرّك، وبيفُكّ اللِّسان اللي ماسِك الدِّراع.\n\nوالسُّوسْتَة تِقْفِل الصِّمَام. أَهِي التَّكَّة!\n\nبَسّ كِدَه، أَشُوفَك بَعْدِيييين!"}
+          style="Speak as a friendly Egyptian storyteller in natural Cairo Egyptian Arabic, curious, conversational and relaxed. Clear unhurried delivery. Keep a natural, unrushed conversational rhythm. Small playful smile at the reveal. Pause between paragraphs. Pronounce Gahbaz with a hard Egyptian G. Smile and stretch ba'deen at the end."
+          for name,text in scripts.items():
+              url,body=shorts.speech_request(text,"Orus",style,"gemini-3.8-flash-tts")
+              status,data=shorts._request("POST",url,body)
+              if status!=200:
+                  sys.exit(f"Speech generation failed: HTTP {status}")
+              samples=shorts.interaction_audio(data)
+              print(len(samples)/shorts.SR)
+              shorts.write_wav(f"{name}.wav",samples)
+      - name: Encrypt narration
+        run: |
+          cat > cert.pem <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIEBzCCAm+gAwIBAgIUElK7HwdLwdaZI24bw4Qq7JYvSzUwDQYJKoZIhvcNAQEL
+          BQAwEzERMA8GA1UEAwwIT3J1c0Z1ZWwwHhcNMjYxMjE3MTkwMDQ2WhcNMjYxMjE5
+          MTkwMDQ2WjFuelREwDwYDVQQDDAhPcnVzRnVlbDCCAaIwDQYJKoZIhvcNAQEBBQAD
+          ggGPADCCAYoCggGBALrNeWgAUgRNi2TZSVRJZd6KT7grQvXzuWWi5bFkkOZNBXF6
+          MHucgVS1QRVtL++VMpS74cJYfI/+6cXCsZapu6WyZf0iyYCl4dKhpXToAg33jjaC
+          6F6p6frsEvIcX9WoL/CJ+aT98GZwZycg4Trz5c3SmHmyKvXgBCM8NUZKYqUiypsa
+          JHmOyDmfnoR5jTIhL5uOQ61lrixCvtVtKDArlNgPmGTgkPb6WHjoab125H8Qzn4c
+          y9JJ+6Y3mlyPaAuBwH9AWZx0TK6nnYUbhFMMWLbP1Kds51yzToup7HfE6HV554pJ
+          8xn2DnqSruZc8OZ6mq+CiJcEdoW71deXEiONM+BXnjGb5ImedKtLLICWVb2kLXwV
+          wI9jleHGVWAYzV+YyFxCOCdOid6zlTPTUr5XZ4RJcWKBhWaaS9rOHBGxE0DBIz8g
+          7/5Ye5FG7HTMzKC1mQl08W1Rlfc68gCg4FQsi2RriCCK1zSJkCFZk2yqCH/ZeRsI
+          sUTfokrm4KooI9CNFQIDAQABo1MwUTAdBgNVHQ4EFgQU+WAX1Jj8AXQC1Y2HfeKM
+          sjcTYXkwHwYDVR0jBBgwFoAU+WAX1Jj8AXQC1Y2HfeKMsjcTYXkwDwYDVR0TAQH/
+          BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAYEAndeQ1G2IRDgsf8eNuAaDiJojP7Zn
+          O0Jx2igHK23pHVGRNwho5gpO7MCDqjSCoUXVlTuJH5JBYZDbatv4EUjVDCwkjiB4
+          +YKc/yuNqW0vMAO3aR+q8RaDh41cjbSDJ6SOR085NDWi5/0qkJH8LIdfj9uid4lv
+          M6vf8fuKwqyoqHIMT7KUlKsFbSHhJHDE+DGetJ562e/huaaJLElrPsRCQa97w7ET
+          1OfcXUYzq7GHLkm7WKGLMJvVprbhOniqVkEp7IbEzIIOkphMY2Shl9HDCZKawNFJ
+          a557FfP7rR7tT7JB5fBDeGrF9aNPbthjoBYLOTvrWSPGwCZUlUSoZSwSIhEYDaG4
+          idnuJOKOn01oZG3rzNY1dlze2cLQ1SuS/5L6AQRcGfMV4fcwJ2P4Dtghs18pZ9So
+          wZPBv7FlZyV55vK5SOIjufJRppvTYlh8z4TDYaa2wXIojdmTdI29vT6jlo2If0mJ
+          bVsiy6IKcubbvpsIfPrP0qIBBkvGK81/fr2w
+          -----END CERTIFICATE-----
+          CERT
+          for n in Fuel; do openssl cms -encrypt -binary -aes256 -in "$n.wav" -outform DER -out "$n.cms" cert.pem; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fuel-voice
+          path: '*.cms'
+          retention-days: 1
