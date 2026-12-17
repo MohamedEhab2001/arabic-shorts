@@ -6,6 +6,13 @@ Soundtrack: the voice, a quiet music bed generated in code that ducks under the 
 a pop when a card appears and ticks while a counter runs. `--no-music` drops the music, `--no-sfx` the effects.
 Captions light up word by word with the voice (`--no-word-sync` for plain lines).
 
+## External projects
+
+[Optional performance calibration](docs/PERFORMANCE.md) is available for compatible extensions.
+
+See [project setup](docs/PROJECTS.md) for separate channel workspaces and
+[actor authoring](docs/ACTORS.md) for character rigs and diagnostics.
+
 ## Local customization and distribution
 
 Use `python3 shorts.py extension create character cube-eye` and

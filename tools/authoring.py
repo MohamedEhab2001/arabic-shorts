@@ -45,7 +45,7 @@ def preview(key, data, source):
     if source == "generated":
         return dict(source=source, policy=policy(mode), brief=discovery,
                     next="Use an external image tool only on request and if available. Otherwise use local.")
-    out = channels.ROOT / "out" / "identity" / key / "preview.html"
+    out = channels.data_root() / "out" / "identity" / key / "preview.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     html = Path(__file__).with_name("identity-preview.html").read_text(encoding="utf-8")
     for font in ("Cairo", "Lalezar", "Alexandria"):

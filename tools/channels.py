@@ -4,8 +4,14 @@ from tools import media, extensions
 from pathlib import Path
 import re
 
+from tools import project
+
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT = "map-and-story"
+
+
+def data_root():
+    return project.data_root(ROOT)
 
 
 def slug(value):
@@ -34,8 +40,10 @@ def read(path):
 
 
 def resolve(ep, channel=None):
+    if data_root() != ROOT and channel is None and "channel" not in ep:
+        raise ValueError("Specify a channel for external projects")
     key = slug(channel if channel is not None else ep.get("channel", DEFAULT))
-    profile = read(ROOT / "channels" / key / "channel.json")
+    profile = read(data_root() / "channels" / key / "channel.json")
     overrides = ep.get("settings", {})
     if not isinstance(overrides, dict):
         raise ValueError("Expected episode settings object")
@@ -71,7 +79,7 @@ def resolve(ep, channel=None):
             raise ValueError("Expected a voice configuration object")
         if "id_env" in voice and not re.fullmatch(r"ELEVENLABS_[A-Z0-9_]*VOICE_ID", str(voice["id_env"])):
             raise ValueError("Invalid voice ID environment variable")
-        if voice.get("provider") not in ("elevenlabs", "gemini"):
+        if voice.get("provider") not in ("elevenlabs", "gemini", "piper"):
             raise ValueError("Unsupported voice provider")
         if "speed" in voice and (voice["provider"] != "elevenlabs" or
                 type(voice["speed"]) not in (float, int) or not .5 <= voice["speed"] <= 2):
@@ -87,13 +95,15 @@ def settings(ep):
 
 
 def load(folder, channel=None):
+    if data_root() != ROOT and data_root() not in folder.resolve().parents:
+        raise ValueError("Episode outside active project")
     ep = read(folder / "episode.json")
     ep.pop("_profile", None)
     from tools import onboarding
     folder = folder.resolve()
     for parent in folder.parents:
-        if parent.parent == (ROOT / "channels").resolve() and (parent / "onboarding.json").exists():
-            if ep.get("channel") != parent.name:
+        if parent.parent == (data_root() / "channels").resolve() and (data_root() != ROOT or (parent / "onboarding.json").exists()):
+            if ep.get("channel") != parent.name or (channel and channel != parent.name):
                 raise ValueError("Episode needs its own channel ID")
     if channel and channel != ep.get("channel") and onboarding.path(ep.get("channel", DEFAULT)).exists():
         raise ValueError("Cannot switch a managed episode to another channel")
@@ -216,7 +226,7 @@ def run(args):
         data = {"styles": extensions.styles(),
                 "presenters": media.hosts(), "visibility": ["always", "selected"], "media_slots": media.SLOTS}
     else:
-        path = ROOT / "channels" / slug(args.slug) / "channel.json"
+        path = data_root() / "channels" / slug(args.slug) / "channel.json"
         profile = read(path)
         if args.action == "set":
             customize(args, profile)
@@ -249,10 +259,10 @@ def create(args):
     starter = directory / "starter.json"
     if starter.is_file():
         files["episodes/intro/episode.json"] = {**read(starter), "channel": key, "id": "intro"}
-    target = ROOT / "channels" / key
+    target = data_root() / "channels" / key
     target.mkdir(parents=True, exist_ok=False)
     for relative, data in files.items():
         path = target / relative
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(path.relative_to(ROOT))
+        print(path.relative_to(data_root()))

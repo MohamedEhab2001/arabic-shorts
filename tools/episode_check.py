@@ -16,6 +16,11 @@ in code, in the library's style (docs/CHARACTERS.md), then committed so later ep
 import json, shutil, subprocess
 from pathlib import Path
 
+if __package__:
+    from . import project
+else:
+    import project
+
 ROOT = Path(__file__).resolve().parent.parent
 VIEWS = {"custom": "episode animation", "globe": "legacy flat map", "map": "flat map", "scene": "drawn scene", "photo": "real photo"}
 GLOBE_MOVES = ("fly_to", "hop", "orbit", "camera")
@@ -105,9 +110,9 @@ def check(ep_dir, ep, fix=False, strict=True, originality=True):
             if t == "route" and el.get("path") not in paths:
                 need("path", el.get("path"), where)
             if t == "photo":
-                pidx = ROOT / "assets" / "photos" / "index.json"
+                pidx = project.data_root(ROOT) / "assets" / "photos" / "index.json"
                 known = json.loads(pidx.read_text()) if pidx.exists() else {}
-                if el.get("id") not in known or not (ROOT / "assets" / "photos" / known[el["id"]]["file"]).exists():
+                if el.get("id") not in known or not (project.data_root(ROOT) / "assets" / "photos" / known[el["id"]]["file"]).exists():
                     need("photo", el.get("id"), where)
             if t == "illus":
                 name = el.get("name")

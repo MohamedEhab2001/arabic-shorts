@@ -20,12 +20,11 @@ const voicePath = opt("voice", null);
 const blurN = Math.max(1, Math.round(+opt("motion-blur", 1)));
 
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".geojson": "application/json", ".ttf": "font/ttf", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".mjs": "text/javascript" };
-function serve() {
+function serve(resource) {
   return new Promise((res) => {
     const srv = http.createServer((req, rsp) => {
-      const p = path.normalize(decodeURIComponent(req.url.split("?")[0])).replace(/^(\.\.[/\\])+/, "");
-      const fp = path.join(ROOT, p);
-      if (!fp.startsWith(ROOT) || !fs.existsSync(fp) || fs.statSync(fp).isDirectory()) { rsp.writeHead(404); return rsp.end(); }
+      const fp = resource(req.url);
+      if (!fp) { rsp.writeHead(404); return rsp.end(); }
       rsp.writeHead(200, { "Content-Type": MIME[path.extname(fp)] || "application/octet-stream" });
       fs.createReadStream(fp).pipe(rsp);
     });
@@ -35,6 +34,26 @@ function serve() {
 
 (async () => {
   const tl = JSON.parse(fs.readFileSync(tlPath, "utf8"));
+  const tier = opt("performance", null);
+  const report = opt("report", null);
+  const probe = Number(opt("probe", 0));
+  const times = [];
+  const started = performance.now();
+  const encoder = require("./encoder").choose(opt("encoder","cpu"));
+  const renderMs = [], captureMs = [];
+  let deviceInfo;
+  if (tier) {
+    if (tl.performanceApi !== 1) throw Error("This timeline has not opted into performance tiers");
+    const {performanceProfile} = await import("../sdk/performance.mjs");
+    tl.performance = performanceProfile(tier);
+  }
+  if (!Number.isInteger(probe) || probe < 0 || probe > 120 || (probe && (!report || !tier || stills)))
+    throw Error("Invalid probe");
+  const measure=opt("actor-benchmark",null);
+  const requireGpu=args.includes("--require-gpu") || process.env.SHORTS_REQUIRE_GPU==="1";
+  const actorWorld=tl.scenes.some(s=>s.mode==="actor"&&s.world3d);
+  if(measure&&!actorWorld)throw Error("Actor benchmark requires world3d");
+  if(actorWorld)tl.actorTier=opt("tier",process.env.SHORTS_ACTOR_TIER||tl.actorTier||"auto");
   const fps = Number(fpsOption ?? tl.fps ?? 30);
   if (voicePath && fs.existsSync(voicePath)) {
     const VE = require("./voice.js"); const w = VE.readWav(fs.readFileSync(voicePath));
@@ -47,14 +66,17 @@ function serve() {
   const directory = fs.existsSync(path.join(ROOT, "styles", style)) ? "styles" : "extensions";
   if (directory === "extensions" && !tl.extensions?.some(e=>e.id===style && e.kind==="style"))
     throw Error("Unregistered extension style");
-  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, directory, style, "style.json"), "utf8"));
+  const resource = require("./project.js").resources(ROOT, tl);
+  const config = resource(`/${directory}/${style}/style.json`);
+  if (!config) throw Error("Missing or invalid style manifest");
+  const manifest = JSON.parse(fs.readFileSync(config, "utf8"));
   if (manifest.api !== 1) throw Error("Unsupported style API");
-  const srv = await serve();
-  const port = srv.address().port;
   const workers = stills ? 1 : Number(opt("workers", 1));
   if (!Number.isInteger(workers) || workers < 1 || workers > 4 || !Number.isInteger(fps) || fps < 1 || !Number.isFinite(blurN)) {
     throw new Error("Expected 1–4 workers, a positive integer frame rate and a finite motion blur sample count");
   }
+  const srv = await serve(resource);
+  const port = srv.address().port;
   let browser;
   const pages = [];
   try {
@@ -77,18 +99,77 @@ function serve() {
         await window.loadTimeline(timeline, fps);
       }, {timeline: tl, fps});
       pages.push(page);
+      if (tier) {
+        deviceInfo = await page.evaluate(() => window.actorDevice?.());
+        if (!deviceInfo || deviceInfo.tier !== tier) throw Error("Style did not apply requested tier");
+        if (requireGpu && deviceInfo.kind !== "hardware") throw Error("Hardware renderer required");
+      }
+      if(actorWorld){
+        const device=await page.evaluate(()=>window.actorDevice());
+        console.log("actor device",JSON.stringify(device));
+        if(requireGpu && device?.kind!=="hardware")throw Error("Hardware WebGL renderer required");
+        if(measure){
+          const count=Number(opt("samples",60));
+          if(!Number.isInteger(count)||count<2||count>1800||workers!==1)throw Error("Use one worker and 2-1800 samples");
+          const samples=await page.evaluate(async ({n,duration})=>{
+            const ctx=document.querySelector("#stage").getContext("2d",{willReadFrequently:true});
+            const times=[];
+            for(let i=-3;i<n;i++){
+              const start=performance.now();
+              await window.renderAt(Math.max(0,i)*duration/n);
+              ctx.getImageData(0,0,1,1);
+              if(i>=0)times.push(performance.now()-start);
+            }
+            return times;
+          },{n:count,duration:tl.duration});
+          const sorted=[...samples].sort((a,b)=>a-b);
+          const wall=samples.reduce((a,b)=>a+b,0);
+          fs.writeFileSync(measure,JSON.stringify({device,count,browser:browser.version(),
+            scope:"warm draw + one pixel readback, no encoding or TTS",wallMs:wall,
+            fps:wall?1000*count/wall:null,p50ms:sorted[Math.ceil(count*.5)-1],
+            p95ms:sorted[Math.ceil(count*.95)-1],samples},null,2));
+          return;
+        }
+      }
       const session = await page.context().newCDPSession(page);
       return async (time) => {
+        const start = performance.now();
         if (failure) throw failure;
         await page.evaluate(([t, thumb]) => window.renderAt(t, thumb), [time, args.includes("--thumbnail")]);
+        const drawn = performance.now();
         // One fixed viewport. Avoid repeating Playwright's layout and font checks per frame.
         const options = stills ? { format: "png" } : { format: "jpeg", quality: 93 };
         const { data } = await session.send("Page.captureScreenshot", options);
         if (failure) throw failure;
+        if (report) {
+          const end = performance.now();
+          renderMs.push(drawn-start);
+          captureMs.push(end-drawn);
+          times.push(end-start);
+        }
         return Buffer.from(data, "base64");
       };
     };
     const capture = await Promise.all(Array.from({ length: workers }, startPage));
+    if(measure)return;
+    const setupMs = performance.now()-started;
+    function saveReport(encoder) {
+      if (!report) return;
+      const sorted = [...times].sort((a,b)=>a-b);
+      fs.writeFileSync(report, JSON.stringify({tier,workers,encoder,device:deviceInfo,setupMs,
+        elapsedMs:performance.now()-started, sampleMs:times,renderMs,captureMs,
+        p95:sorted[Math.ceil(sorted.length*.95)-1]}, null, 2));
+    }
+    if (probe) {
+      await Promise.all(capture.map(draw=>draw(0)));
+      renderMs.length=captureMs.length=times.length=0;
+      for(let i=0;i<probe;i+=workers) {
+        const batch= capture.slice(0,probe-i);
+        await Promise.all(batch.map((draw,j)=>draw((i+j)*tl.duration/probe)));
+      }
+      saveReport("probe");
+      return;
+    }
     if (stills) {
       fs.mkdirSync(stillsDir, { recursive: true });
       for (const s of stills.split(",").map(Number)) {
@@ -123,7 +204,7 @@ function serve() {
     // Average each group of shutter samples, then retain one image per frame.
     const blur = blurN > 1 ? ["-vf", `tmix=frames=${blurN},select=eq(mod(n\\,${blurN})\\,${blurN - 1}),setpts=N/(${fps}*TB)`] : [];
     const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(fps * blurN), "-c:v", "mjpeg", "-i", "-",
-      ...blur, "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-r", String(fps), outPath], { stdio: ["pipe", "inherit", "inherit"] });
+      ...blur, ...encoder.args, "-pix_fmt", "yuv420p", "-r", String(fps), outPath], { stdio: ["pipe", "inherit", "inherit"] });
     try {
       await Promise.all([
         once(ff, "close").then(([code, signal]) => {
@@ -132,6 +213,7 @@ function serve() {
         pipeline(frames(), ff.stdin),
       ]);
       if (cache) console.log("cache", JSON.stringify(cache.stats));
+      saveReport(encoder.name);
       console.log("wrote", outPath);
     } catch (err) {
       ff.kill();

@@ -21,7 +21,7 @@ def description(ep):
     credits.extend(ep.get("credits", []))
     pids = [e["id"] for sc in ep.get("scenes", []) for e in sc.get("elements", []) if e.get("type") == "photo"]
     if pids:  # real photos: author, licence and source for each, as their licences require
-        idx = json.loads((channels.ROOT / "assets" / "photos" / "index.json").read_text())
+        idx = json.loads((channels.data_root() / "assets" / "photos" / "index.json").read_text())
         for pid in dict.fromkeys(pids):
             p = idx[pid]
             credits.append(f"Photo: \"{p['title']}\" by {p['author']}, {p['licence']} ({p['licence_url']}), via Wikimedia Commons: {p['source']}")

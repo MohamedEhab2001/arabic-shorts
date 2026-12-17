@@ -8,6 +8,8 @@ import shutil
 import subprocess
 import unicodedata
 
+from tools import project
+
 ROOT = Path(__file__).resolve().parents[1]
 HOSTS = ("none", "guide", "bot")
 
@@ -66,7 +68,8 @@ def asset(key, channel):
         item = dict(name=key[6:], path=f"channels/{channel}/media/{key[6:]}.png", source="channel")
     else:
         item = catalog().get(key)
-    if not item or not (ROOT / item["path"]).is_file():
+    base = project.data_root(ROOT) if item and item["source"] == "channel" else ROOT
+    if not item or not (base / item["path"]).is_file():
         raise ValueError(f"Missing media {key!r}. Try media search or media add.")
     return item
 
@@ -170,7 +173,7 @@ def run(args):
     channel = slug(args.channel) if getattr(args, "channel", None) else None
     if args.action == "stats":
         return {k: sum(i.startswith(k + ":") for i in catalog()) for k in ("logo", "flag")}
-    folder = ROOT / "channels" / channel / "media" if channel else None
+    folder = project.data_root(ROOT) / "channels" / channel / "media" if channel else None
     if args.action == "add":
         from PIL import Image
         if not args.id.startswith("local:") or not any((folder.parent / f).is_file() for f in ("channel.json", "onboarding.json")):

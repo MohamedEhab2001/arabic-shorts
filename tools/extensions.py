@@ -14,7 +14,7 @@ RESERVED = {"guide", "none", "bot", "cairo", "alexandria", "lalezar", "reemkufi"
 
 
 def folder(name):
-    base = channels.ROOT / "extensions"
+    base = channels.data_root() / "extensions"
     path = base / channels.slug(name)
     if base.is_symlink() or path.is_symlink() or name in RESERVED or (channels.ROOT/"styles"/name).exists():
         raise ValueError(f"Unsafe or reserved extension ID: {name}")
@@ -38,7 +38,7 @@ def manifest(name, kind=None):
 
 def discover(*kinds):
     result = {}
-    for path in sorted((channels.ROOT / "extensions").glob("*/extension.json")):
+    for path in sorted((channels.data_root() / "extensions").glob("*/extension.json")):
         name = path.parent.name
         try:
             item = manifest(name)
@@ -145,7 +145,7 @@ def selected(profile, scenes):
 def preview(name):
     info = validate(name)
     kind = info["kind"]
-    out = channels.ROOT / "out" / "extensions" / name
+    out = channels.data_root() / "out" / "extensions" / name
     out.mkdir(parents=True, exist_ok=True)
     scene = dict(start=0, end=2, captions=[], elements=[], headline="معاينة الإضافة")
     timeline = dict(style=name if kind=="style" else "clean-illustration",

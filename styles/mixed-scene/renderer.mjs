@@ -23,11 +23,17 @@ function label(c,text,y,size,color) {
 }
 
 const modes=new Map([["card",card]]);
+modes.set("actor",(c,f)=>f.drawActor(c,f));
 modes.set("physics",physics);
 modes.set("stage",(c,f)=>{f.drawStage(c,f);label(c,f.scene.headline,380,72,"#17364e");});
 modes.set("figure",figure);
 modes.set("paper",paper);
 export async function setup(state) {
+  if(state.timeline.scenes.some(s=>s.mode==="actor")){
+    const actors=await import("./actor.mjs");
+    await actors.prepareActors(state);
+    state.drawActor=actors.drawActor;
+  }
   const scenes=state.timeline.scenes.filter(s=>s.mode==="simulation");
   if(scenes.length){
     const module=await import("../simulation/renderer.mjs");
@@ -53,6 +59,8 @@ export async function renderFrame(f) {
   const c=f.stage.getContext("2d");
   c.save();
   try {
+    // A transparent scene still needs a fresh target on every absolute seek.
+    if(f.scene.mode==="actor" && f.scene.world3d?.transparent)c.clearRect(0,0,f.width,f.height);
     c.scale(f.width/1080,f.height/1920);
     modes.get(f.scene.mode||"card")(c,f);
     for(const el of f.scene.elements||[]) {
@@ -74,3 +82,4 @@ export async function renderFrame(f) {
     }
   } finally { c.restore(); }
 }
+export function dispose(state){state?.actorStage?.dispose()}

@@ -19,8 +19,8 @@ def safe(path):
 
 
 def snapshot(scope, name, restore=None):
-    target = channels.ROOT / scope / channels.slug(name)
-    base = channels.ROOT / ".snapshots" / scope / name
+    target = channels.data_root() / scope / channels.slug(name)
+    base = channels.data_root() / ".snapshots" / scope / name
     if base.resolve() != base.absolute() or target.resolve() != target.absolute():
         raise ValueError("Invalid snapshot path")
     base.mkdir(parents=True, exist_ok=True)
