@@ -1,0 +1,27 @@
+{
+  "id": "demo-controls",
+  "channel": "demo",
+  "settings": {
+    "style": "product-demo",
+    "brand": {"name": "تجربة", "accent": "#4647D9"}
+  },
+  "title": "تعديل صفحة الكورس",
+  "scenes": [{
+    "id": "save",
+    "headline": "غيّر اسم الكورس",
+    "say": {"egy": "اكتب الاسم الجديد، ودوس على حفظ التغييرات."},
+    "demo": {
+      "device": "laptop",
+      "guide": true,
+      "targets": {"field":[0.5,0.31],"caret":[0.74,0.31],"save":[0.5,0.69],"edge":[0.74,0.69]},
+      "controls": [
+        {"at":"field","text":"أساسيات البرمجة","typeFor":1.1},
+        {"at":"save","trigger":"edge","button":true,"text":"حفظ التغييرات","after":"تم الحفظ ✓"}
+      ],
+      "steps": [
+        {"at":0,"target":"caret"},
+        {"at":1.9,"target":"edge","zoom":1.19,"click":true}
+      ]
+    }
+  }]
+}

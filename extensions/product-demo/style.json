@@ -1,0 +1,16 @@
+{
+  "api": 1,
+  "components": true,
+  "styleFeatures": {
+    "controls": {"status":"ready","label":"عناصر واجهة متحركة وكتابة وحالة بعد الضغط"},
+    "recording": {"status":"setup","label":"استيراد تسجيل شاشة محلي باستخدام import_clip.py"},
+    "focus": {"status":"ready","label":"تكبير تلقائي حول الهدف المحدد في المشهد"},
+    "cursor": {"status":"ready","label":"مؤشر وضغط وسحب بين أهداف محددة"},
+    "devices": {"status":"ready","label":"عرض داخل موبايل أو لابتوب أو متصفح"},
+    "pointing": {"status":"setup","label":"مساعد مدمج أو شخصية مخصصة تدعم target"}
+  },
+  "defaults": {
+    "fps": 30,
+    "theme": {"background": "#F2F5FF", "ink": "#172443", "font": "Alexandria"}
+  }
+}

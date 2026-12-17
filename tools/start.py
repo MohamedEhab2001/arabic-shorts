@@ -65,6 +65,16 @@ def features(style, host):
     if style == "clean-illustration" or style in extensions.discover("style"):
         for name, item in extensions.discover("font").items():
             items["font:ext-"+name] = ("ready", item["description"])
+    # Opt-in capabilities stay scoped to the selected style. Local metadata
+    # cannot override any core status, e.g. voice setup or editorial review.
+    extra = manifest.get("styleFeatures", {})
+    if not isinstance(extra, dict):
+        raise ValueError("Expected styleFeatures object")
+    for key, spec in extra.items():
+        if re.fullmatch(r"[a-z][a-z0-9-]*", key) and isinstance(spec, dict):
+            status, label = spec.get("status"), spec.get("label")
+            if status in ("setup", "ready", "review") and isinstance(label, str):
+                items["style:" + key] = (status, label)
     if style == "animated-maps":
         items["maps"] = ("ready", "خرائط مسطحة وحركة كاميرا ومسارات")
     return items
