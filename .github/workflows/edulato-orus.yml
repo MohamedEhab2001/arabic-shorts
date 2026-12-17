@@ -1,0 +1,69 @@
+name: Edulato Orus narration
+on:
+  push:
+    branches: [codex/edulato-orus-1217]
+    paths: [.github/workflows/edulato-orus.yml]
+permissions:
+  contents: read
+jobs:
+  voice:
+    if: github.repository == 'MohamedEhab2001/arabic-shorts' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install -q -r requirements.txt
+      - name: Narrate with Orus
+        shell: python
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          import sys,os
+          sys.path.insert(0,os.getcwd())
+          import shorts
+          scripts={"Edulato":"الساعة تلاتة الفجر. طالب اشترى كورسك، وإنت نايم.\n\nهيستنى لحدّ ما تصحى، وتشوف صورة التحويل، وتفتح له الكورس؟\n\nعلى إِديُولاتو، الطالب بيدفع أونلاين من منصتك.\n\nأوّل ما الدفع يتأكّد، الكورس بيتفتح له تلقائي.\n\nيقدر يبدأ أوّل درس، وإنت لسه نايم.\n\nجرّب تبني منصّتك باسمك على إِديُولاتو."}
+          style="Natural Egyptian Arabic, young professional from Cairo speaking calmly to one course creator. Conversational, warm and confident. No announcer voice. A small pause between paragraphs. Say Edulato as E-dyu-la-to."
+          for name,text in scripts.items():
+              url,body=shorts.speech_request(text,"Orus",style,"gemini-3.8-flash-tts")
+              status,data=shorts._request("POST",url,body)
+              if status!=200:
+                  sys.exit(f"Speech generation failed: HTTP {status}")
+              samples=shorts.interaction_audio(data)
+              print(len(samples)/shorts.SR)
+              shorts.write_wav(f"{name}.wav",samples)
+      - name: Encrypt narration
+        run: |
+          cat > cert.pem <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIEDzCCAnegAwIBAgIUG7knyfDRtjCWtgjKVhtsvRrec58wDQYJKoZIhvcNAQEL
+          BQAwFzEVMBMGA1UEAwwMRWR1bGF0b1ZvaWNlMB4XDTI2MTIxNzE3NDUxN1oXDTI2
+          MTIxODE3NDUxN1owFzEVMBMGA1UEAwwMRWR1bGF0b1ZvaWNlMIIBojANBgkqhkiG
+          9w0BAQEFAAOCAY8AMIIBigKCAYEA0djSbySZS2e+YFL95uv86iUm3wgVAtDmDZ4i
+          MQOQNV04Zz964lpC3vxFxdalvsGYi+i82ePOmnBLGAOk4UipjArg3jKzSh20IKMT
+          4Lezhf6n3TtKK+SOXSh/hVmxNttJsHnJmFhQle+kR7YIPzyPBs8d1VxTEd/DMYqr
+          qJ88jnIgJBcBSy3LhaZaqe+VIGqziG3UoZijb/I7oXXG0OEcKNf6kqlhXkxU0Ng/
+          X9lEiW9uYBMy1JxasV4Cg8S+q+FvsjngP+7jrRO7spj2MZ7wvRblAcKRLsQmG9DJ
+          8PI6ZpDq/k/7DCCzFMen1ZP2U65rqn2m0ygrZCW6Vs3iL6Pmg7TMdhrR8u19Tsiu
+          9sWa/0rwUNOyK2tuzUXNJTfh8wrjlXbtDl+oKFK4jTprxShjoDWw8osjiRaJuXLZ
+          rcPpY+bTurhou8mttc1ZQaTKrHlgUk6KKxepryzU2T5YDvml5y3UQdbWi080omrQ
+          2lLZP/k0zRv06+gVlf4+Zw7gu+DRAgMBAAGjUzBRMB0GA1UdDgQWBBQbjnNBfzJ6
+          iQPtSJyy39nBWy/vujAfBgNVHSMEGDAWgBQbjnNBfzJ6iQPtSJyy39nBWy/vujAP
+          BgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBgQBcKHcIRsuTfbTAJrIG
+          ZOY3slRTPMhiS2oa9M9afbCbHMShulYYygA3f5P+HET9yNvxO5ysyCB3/62phJcb
+          5iZvJUNar7IgddsFPEG9tJ7+0P4htLSFRyWnn5bRE/hbKqclIzl7ZKODybMiNBs0
+          3EoBq1jzhflw2jr5YBtyN4m/ACyV7anydk4jLGqbdeo9UhMAfHIQ0CT1H3uJMGNF
+          rYykiGY5Svp+MEUHr30ATzu1rtijG5IzlFmmIWznxPM1DXUIOx1Mvy8yuitzlil4
+          SUASXQN5oLp9e7jyj6wPGMl7MCX7x/k8W16yMzhY4iaHeEJ4reJWUg6EVNHvKi/8
+          xpc4AJYdD9DWRKULzH49LrfPPw/dZCrnvueYXsqxwwy6v5XLtkMRh6GoJHyKiMOx
+          0p8eDD9tpRqokjnc+uc+QMjjttBYcSoMDBoVlJNxIPNXTWcwPnsLVOJb4bTc20j5
+          BXGO5A/yfhZScPeJs7gya1yW4nA4tUFxR5saZFEvgtDuvXY=
+          -----END CERTIFICATE-----
+          CERT
+          for n in Edulato; do openssl cms -encrypt -binary -aes256 -in "$n.wav" -outform DER -out "$n.cms" cert.pem; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edulato-voice
+          path: '*.cms'
+          retention-days: 1
