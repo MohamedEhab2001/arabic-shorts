@@ -1,0 +1,69 @@
+name: Shubra Orus narration
+on:
+  push:
+    branches: [codex/shubra-orus-1217]
+    paths: [.github/workflows/shubra-orus.yml]
+permissions:
+  contents: read
+jobs:
+  voice:
+    if: github.repository == 'MohamedEhab2001/arabic-shorts' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install -q -r requirements.txt
+      - name: Narrate with Orus
+        shell: python
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          import sys,os
+          sys.path.insert(0,os.getcwd())
+          import shorts
+          scripts={"Shubra":"ليه في مصر كلّ شُوَيّة تلاقي شُبْرا؟\n\nشُبْرا مَصْر في القاهرة، وفوقيها شُبْرا الخيمة في القَلْيُوبِيّة.\n\nطب اطلع معايا ناحية طَنْطا. هتلاقي شُبْرا النَّمْلة! وفي المِنُوفِيّة، شُبْرا بَخُوم.\n\nطب يعني إيه شُبْرا أصلاً؟\n\nالكلمة أصلها قِبْطِي، لكن معناها فيه خلاف.\n\nفي القاموس القِبْطِي، بنلاقي معنى مَزْرَعَة، وممكن تَجَمُّع رِيفي صُغَيَّر.\n\nأمّا مُحافْظِة القاهرة، فبتقول إنّ معناها الكُوم أو التَّلّ.\n\nوالسِّرّ إنّ الكلمة دي كانت بْتِدْخُل في أسامي بِلاد كتير، زَيّ كلمة كَفْر في كَفْر الشّيخ وكَفْر الدّوّار.\n\nحتّى شُبْرا النَّمْلة، اتسجّلت زمان باسم شُبْرا مِيّه!\n\nوإنت، عندك شُبْرا فين؟"}
+          style="Tell this short geography story in colloquial Cairo Egyptian Arabic. Sound curious, warm and conversational, with clear, lively, unhurried diction. Pause briefly after each paragraph. Say Shobra consistently with a short o. Pronounce qibti as Egyptian ebti, with a clear b. Give each place name emphasis. No music or sound effects."
+          for name,text in scripts.items():
+              url,body=shorts.speech_request(text,"Orus",style,"gemini-3.8-flash-tts")
+              status,data=shorts._request("POST",url,body)
+              if status!=200:
+                  sys.exit(f"Speech generation failed: HTTP {status}")
+              samples=shorts.interaction_audio(data)
+              print(len(samples)/shorts.SR)
+              shorts.write_wav(f"{name}.wav",samples)
+      - name: Encrypt narration
+        run: |
+          cat > cert.pem <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIECzCCAnOgAwIBAgIUEnAvjt6rrr4LPq1LqBaFHvW+bU4wDQYJKoZIhvcNAQEL
+          BQAwFTETMBEGA1UEAwwKU2h1YnJhT3J1czAeFw0yNjEyMTcxOTUzMTVaFw0yNjEy
+          MTkxOTUzMTVaMBUxEzARBgNVBAMMClNodWJyYU9ydXMwggGiMA0GCSqGSIb3DQEB
+          AQUAA4IBjwAwggGKAoIBgQDUfEEkIcPyAhxfmqBJDXlZ6DGGpDDphpU2fuPbUIcF
+          G9uuHrpM6e5HALnixE53HbM3MP9TY3Bad44pKjSEiKwyyBNsNdyHHk2mFhrcElz2
+          bVDPnJUm/QgDhZOoHVVF1T33S+PsiD5FVWFqj8RfJWnpifZkulDKHH4I8UhU1c4p
+          km4emdK6/rebnwA2a441cJx198RtjjtprkCYFvpoJLN3NFYvbykoeveipuHIv3I8
+          x9L+HG3NgcrFRaWK8IpPZMpvpR98LJoLzZVzGYDA/UUzTGwcTFCAAhLH/yHjFwBl
+          GMtWeZg9ap6pXwWYOeGg1KnpFIg0WAREHKcVF0b2eO82UqS0oSuTONnwl3JqT/8z
+          TyV+7LCfQKiG+zn9/qaSWceFvbYoA5EyaO9pK/YCEKZzqrnlYDnsOSmWMkMiSNXE
+          Anw4zNZPqQMke6om3i0Kbr2J5SjiAYWNUTVqUZ4uqIFpUbkY/6LHqwL+7XTUf5za
+          bY/BPX19PktdPWDhfcj47wcCAwEAAaNTMFEwHQYDVR0OBBYEFBG5W/G4W6eG4x52
+          qFrOfh3r9iEZMB8GA1UdIwQYMBaAFBG5W/G4W6eG4x52qFrOfh3r9iEZMA8GA1Ud
+          EwEB/wQFMAMBAf8wDQYJKoZIhvcNAQELBQADggGBAKMFwpkRKHxA6dr1W9yGXMvo
+          wjcVBfjlIobVFDsSGpBQvRJji/e3y9T2GT5jhfKp68++6OFLCbvkF/yWVrW2bNLu
+          /V/HTZlCZotvwC9nNK7TyPJLXwOfsyVt5irMwu52ObTHSIkGptDC5f3QkEDMep6T
+          cQlAis/kFJjmCnDwlqiI523o3J9di4sGzHM2+Eq2GK48JXmWIhlfzuZ5OMKhI2c7
+          cqcq9lPLjaob4pZEFXIbP3nyDTNnIG3th4lruWImTesY6Ju9RF9QQAmKhpxl50pr
+          wh0ZmX1F65Ogvxkfoee4Yj61UXlRJb4skBEvE/0Ol+aU7xWBWvM7Mwmtm5+7XyJE
+          HpEDOAqJsehRJoRRK2pPQxCZut3kFCE7uOviSOdEeAjAgEJREFIGr12b5gW5lg09
+          AfQVhby7AxjND9R0t67pz682y+t72pCpOf5RFgUln1pkPX7WWWGZimIC1LxjmzY2
+          rdHn7qu43Nj52gGCd+E7Z3zR3kvHyH8Fx4cRjNLb/A==
+          -----END CERTIFICATE-----
+          CERT
+          for n in Shubra; do openssl cms -encrypt -binary -aes256 -in "$n.wav" -outform DER -out "$n.cms" cert.pem; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shubra-voice
+          path: '*.cms'
+          retention-days: 1
