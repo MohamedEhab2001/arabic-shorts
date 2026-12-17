@@ -1,0 +1,69 @@
+name: ATM Orus narration
+on:
+  push:
+    branches: [codex/gahbaz-atm-1217]
+    paths: [.github/workflows/gahbaz-atm.yml]
+permissions:
+  contents: read
+jobs:
+  voice:
+    if: github.repository == 'MohamedEhab2001/arabic-shorts' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install -q -r requirements.txt
+      - name: Narrate with Orus
+        shell: python
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          import sys,os
+          sys.path.insert(0,os.getcwd())
+          import shorts
+          scripts={"ATM":"طَلَبْت مِيّة جنيه. طب لو وَرَقْتِين بمِيّة لِزْقُوا في بعض، هتاخُد مِيتِين؟\n\nأنا جَهْبَذ، وتعالى أقولّك، إزّاي ماكينة الصّرّاف بتِعِدّ الفلوس.\n\nبُصّ، مِن فوق، باينين ورقة واحدة. طب لُفّهم كده. أَهُو! شايف التانية؟\n\nفيه ماكينات بتِقيس سُمْك الورق، وهوّ مَاشي بين بَكَرْتِين.\n\nركّز في البَكَرَة اللي فوق. مع ورقة واحدة، بتِطْلَع حِتّة صُغَيَّرَة كده.\n\nعدّي الاتنين مع بعض بقى. شُفت؟ طِلْعِت أكتر!\n\nحَسّاس بيلقط الفَرْق ده. فالمَكَنَة بتحوّل الوَرَقْتِين لِدُرْج تاني جَوّاها.\n\nوبتجرّب تِسْحَب وَرَقَة غِيرْهُم. أَهِي المِيّة بتاعتك!\n\nبس كده، أَشُوفَك بَعْدِيييين!"}
+          style="Speak as a friendly Egyptian storyteller in natural Cairo Egyptian Arabic, curious, conversational and relaxed. Clear unhurried delivery. Keep a natural, unrushed conversational rhythm. Small playful smile at the reveal. Pause between paragraphs. Pronounce Gahbaz with a hard Egyptian G. Smile and stretch ba'deen at the end."
+          for name,text in scripts.items():
+              url,body=shorts.speech_request(text,"Orus",style,"gemini-3.8-flash-tts")
+              status,data=shorts._request("POST",url,body)
+              if status!=200:
+                  sys.exit(f"Speech generation failed: HTTP {status}")
+              samples=shorts.interaction_audio(data)
+              print(len(samples)/shorts.SR)
+              shorts.write_wav(f"{name}.wav",samples)
+      - name: Encrypt narration
+        run: |
+          cat > cert.pem <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIECTCCAnGgAwIBAgIUYGsdhOG/ChNdDrVpPGYSCPcE4MowDQYJKoZIhvcNAQEL
+          BQAwFDESMBAGA1UEAwwJQVRNLVZvaWNlMB4XDTI2MTIxNzE0MzkzNVoXDTI2MTIy
+          MDE0MzkzNVowFDESMBAGA1UEAwwJQVRNLVZvaWNlMIIBojANBgkqhkiG9w0BAQEF
+          AAOCAY8AMIIBigKCAYEAyKgJDufxzbaFMykayV2jhW2SmP/mAGZr6JVmgS3hunfi
+          5G27SBp9IepS/S0waoJ4bP9ATO2rrE3dg2vAr0/6H9TOwGkZuNpKY8Pxu+4LHegH
+          6VLK6GUT23Ju9J54cfGKOVKyeC61NWKOaac/KA8pKpF/GQh5SGseYkSlsstIwIv1
+          KW/S2raX/VYUzWrLdHsKWBdkl6jOU8hBlyPKgSMAjxCI4w1gBBopJsrv/HEqSP1M
+          LJCW6meto6B62PhliY9KT+ss36iRuE7N0QPGkvrAUe3HTYbQtpZ1zoqVk6uxEiaS
+          O9bi6ZARBM6DIqXl5jlBEVrvUtT2GuvdmJaQkZRqp1iQDuhriESr1pXuzT1VvLHn
+          t9bz5/fFpz4O/uNBDVPLAI+cWB5eLtJFMp6iFFaXj0BqjXsGFPlXlJW2PFlQWTuw
+          Zm/5RH6Wam6SgSimNK9VwlZyXweCpiui4NN6yfrZAJ61j9oBkVTIVYUvkoQ4s2pY
+          BVvU7BSiYQ/BQlrXq8ylAgMBAAGjUzBRMB0GA1UdDgQWBBTk8GL7gdNKaVMPHtk8
+          W8PJy+bNMDAfBgNVHSMEGDAWgBTk8GL7gdNKaVMPHtk8W8PJy+bNMDAPBgNVHRMB
+          Af8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBgQAKH0ilqwRDwZYyU7AH99JVveKn
+          xNBOCke1wTy2eR7lKQiM5r/cAT+yZw0ZuYgkwA9ltVLqs43YXvtLkyR7NjNDiNM3
+          fElE0zHRxuDXY7mPcjAf/Z3wxt3ZnEmxrwTbODno3n0r4TJXQgoXU6Cf5u5hdP55
+          2aMVvCu+ErWXc0WSCPEE1lwtwLRvPR58YQ0UpK2lcZODbMCUzJ8Ba9j9cuz3GU0+
+          XACIcMRrk9gbddiDB5CpSFe4CqS1u3B63FfHfdSiq6q4IHCprIrEBVS1qu3pu/LR
+          OG63qp1oiH5suj3SDEQMvfyIU6MqRMDZEbJx1W8bh8ZVXYbHxPK5VwvQZtIL2kSI
+          p7Qi7N+OVcu9chyWNK+vY7XJ0NohAQkPFDDQRlJP//1LPttf+L/X+fK489BRdSez
+          OZMarJsHkvYtbKFceqzcOFoOKcewwm5OVg/v7j5caCO1+hUhxgBKTtYE5XrjLO5h
+          bP/FkXrj91oM1sDcUw2xhY3yzbiDsA/VxzE0CWo=
+          -----END CERTIFICATE-----
+          CERT
+          for n in ATM; do openssl cms -encrypt -binary -aes256 -in "$n.wav" -outform DER -out "$n.cms" cert.pem; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gahbaz-voice
+          path: '*.cms'
+          retention-days: 1
