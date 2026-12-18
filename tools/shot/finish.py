@@ -24,6 +24,9 @@ class Composite:
         self.tint = np.float32([.66,.67,.81])+sun[:,:,None]*np.float32([.48,.34,.04])
         self.key = max(0,lights.get('key',1))
         self.slope = math.cos(angle)
+        self.rim = max(0,lights.get('rim',1))
+        self.edge = round(math.cos(angle)*w*.011), round(math.sin(angle)*w*.011)
+        self.dust = np.random.default_rng(47).uniform(0,1,(125,4))
 
     def frame(self, folder, row):
         name = f"{row['frame']:06d}.png"
@@ -32,7 +35,8 @@ class Composite:
         cam = row['camera']
         players = row['players']
         zoom = max([self.half_height(p,cam) for p in players], default=0)
-        bg = bg.filter(ImageFilter.GaussianBlur(self.w*(.001+.006*min(1,max(0,zoom-1)))))
+        focus = min(1,max(0,(zoom-1)/.54))
+        bg = bg.filter(ImageFilter.GaussianBlur(self.w*(.001+.026*focus)))
         mask = fg.getchannel('A')
         if players:
             # Project the silhouette onto the floor only for subjects with visible feet.
@@ -46,8 +50,29 @@ class Composite:
         a = np.asarray(mask,dtype='f')[:,:,None] / 255
         back = np.asarray(bg,dtype='f')*np.float32([.77,.75,.84])+np.float32([1,4,13])
         front = np.asarray(fg,dtype='f')[:,:,:3]*self.tint+np.float32([3,4,9])
+        # A grazing light follows the silhouette. Pad the crop so the picture
+        # boundary cannot introduce a bright line on a partially visible actor.
+        dx,dy = self.edge
+        shifted = np.roll(a,(dy,dx),axis=(0,1))
+        edge = np.maximum(0,a-shifted)
+        if dx>0:
+            edge[:,:dx] = 0
+        elif dx<0:
+            edge[:,dx:] = 0
+        if dy>0:
+            edge[:dy] = 0
+        elif dy<0:
+            edge[dy:] = 0
+        front += edge*np.float32([85,48,16])*self.rim
         rgb = (back+(front-back)*a)*self.vignette
         rgb += self.mist*np.float32([255,175,74])*(1-.66*a)*self.key
+        t = row['time']
+        for u,v,speed,phase in self.dust:
+            x = int(((u+.018*speed*t+.005*math.sin(t+phase*6))%1)*self.w)
+            y = int(((v-.032*speed*t)%1)*self.h)
+            strength = float(self.mist[y,x,0]) * (1-float(a[y,x,0]))
+            if strength>0:
+                rgb[y:y+2,x:x+2] += np.float32([950,790,500])*strength*self.key
         return Image.fromarray(np.clip(rgb,0,255).astype('uint8'))
 
     def half_height(self, player, camera):

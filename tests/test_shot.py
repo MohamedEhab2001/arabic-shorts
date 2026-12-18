@@ -141,3 +141,22 @@ class Fallback(unittest.TestCase):
         report = resolve(Request(Path('a'), Path('b'), 'cinematic'), execute, lambda _: {})
         self.assertEqual(report['backend'], 'advanced')
         self.assertIn('Device lost', report['fallback'][0]['reason'])
+
+
+class Delivery(unittest.TestCase):
+    def test_camera_cutaway_and_subject(self):
+        import tempfile
+        from PIL import Image
+        from tools.shot.finish import Composite
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            for layer, rgba in [('background', (8, 18, 26, 255)), ('lit', (0, 0, 0, 0))]:
+                (work/layer).mkdir()
+                Image.new('RGBA', (256,256), rgba).save(work/layer/'000000.png')
+            row = dict(frame=0, time=0, camera=dict(y=128,zoom=1), players=[])
+            comp = Composite(scene())
+            cut = comp.frame(work, row)
+            self.assertEqual(cut.tobytes(), comp.frame(work, row).tobytes())
+            Image.new('RGBA', (256,256), (210,180,160,255)).save(work/'lit'/'000000.png')
+            row['players'] = [{'y':232,'points':{'chest':[128,25,0]}}]
+            self.assertGreater(comp.frame(work, row).getpixel((128,128))[0], 160)

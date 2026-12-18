@@ -51,3 +51,7 @@ fragment with the matching caption or remove onWord. A component can also use
 onWord instead of in for a unique caption word. Placeholder timing is estimated.
 
 Optional per-channel strategy, rendering, metrics and review commands are documented in `docs/STUDIO.md`.
+
+## Character shot export
+
+For an optional standalone animation with local media and timed speech see the shot guide in `docs/SHOT.md`. The default Light path needs no Blender installation. Advanced adds WebGL2 and Cinematic adds Blender relief lighting. Keep client art modules, audio, scene manifests and caches in separate private folders.
