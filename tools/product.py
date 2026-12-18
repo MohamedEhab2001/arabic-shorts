@@ -25,7 +25,10 @@ def files():
     yield "tools/studio/preflight.mjs"
     yield "docs/KINEMATICS.md"
     yield "docs/LOOKDEV.md"
+    yield "docs/SHOT.md"
     groups = {
+        "tools/shot": """__init__.py advanced.mjs backends.py binding.py blender.py browser.mjs cache.py
+        canvas.mjs export.mjs finish.py manifest.py pipeline.py plants.mjs probe.mjs schema.json""",
         "tools/lookdev": "bench.py depth.py example.json relief.py spec.py",
         "sdk/kinematics": "art-direction.mjs balance.mjs behavior.mjs digits.mjs director.mjs dynamics.mjs expression.mjs follow.mjs index.mjs integrity.mjs interaction.mjs objects.mjs profile.mjs skeleton.mjs speech.mjs strike.mjs transition.mjs travel.mjs",
         "tools": """prop_pass.py calibrate.py project.py voice_policy.py voice_compare.py actor_lab.py rubble.mjs liquid.py water.py sound.py copywriting.py whisper_words.py authoring.py channels.py cues.py character.html character.py components.py covers.py

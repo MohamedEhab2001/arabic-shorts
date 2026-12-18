@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Shot manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "width", "height", "fps", "duration", "actors", "clips"],
+  "properties": {
+    "version": {"const": 1},
+    "width": {"$ref": "#/$defs/dimension"},
+    "height": {"$ref": "#/$defs/dimension"},
+    "fps": {"type": "integer", "minimum": 1, "maximum": 60},
+    "duration": {"type": "number", "exclusiveMinimum": 0, "maximum": 600},
+    "actors": {"type": "object", "additionalProperties": {"$ref": "#/$defs/model"}},
+    "clips": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/clip"}},
+    "view": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/positive"}},
+    "backgroundSize": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/positive"}},
+    "background": {"type": "string"},
+    "audio": {"type": "string"},
+    "speech": {"type": "string"},
+    "logo": {"type": "string"},
+    "font": {"type": "string"},
+    "captions": {"type": "boolean"},
+    "lights": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "key": {"type": "number"}, "rim": {"type": "number"},
+        "fill": {"type": "number"}, "angle": {"type": "number"}
+      }
+    },
+    "objects": {"type": "object", "additionalProperties": {"type": "object"}},
+    "labels": {"type": "array", "items": {"$ref": "#/$defs/label"}}
+  },
+  "$defs": {
+    "dimension": {"type": "integer", "minimum": 64, "maximum": 4096, "multipleOf": 2},
+    "positive": {"type": "number", "exclusiveMinimum": 0},
+    "track": {
+      "oneOf": [
+        {"type": "number"},
+        {"type": "array", "minItems": 1, "items": {
+          "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}
+        }}
+      ]
+    },
+    "model": {
+      "type": "object",
+      "required": ["id", "floor", "hip", "span", "height", "thigh", "shin", "arm", "fore"],
+      "properties": {
+        "id": {"type": "string"},
+        "floor": {"$ref": "#/$defs/positive"}, "hip": {"$ref": "#/$defs/positive"},
+        "span": {"$ref": "#/$defs/positive"}, "height": {"$ref": "#/$defs/positive"},
+        "thigh": {"$ref": "#/$defs/positive"}, "shin": {"$ref": "#/$defs/positive"},
+        "arm": {"$ref": "#/$defs/positive"}, "fore": {"$ref": "#/$defs/positive"}
+      }
+    },
+    "label": {
+      "type": "object", "additionalProperties": false,
+      "required": ["text", "x", "y", "size"],
+      "properties": {
+        "text": {"type": "string"}, "color": {"type": "string"},
+        "x": {"type": "number"}, "y": {"type": "number"}, "size": {"type": "number"},
+        "start": {"type": "number"}, "end": {"type": "number"}
+      }
+    },
+    "clip": {
+      "type": "object", "additionalProperties": false,
+      "required": ["start", "end", "players"],
+      "properties": {
+        "start": {"type": "number"}, "end": {"type": "number"},
+        "players": {"type": "array", "items": {"$ref": "#/$defs/player"}},
+        "props": {"type": "array", "items": {"$ref": "#/$defs/prop"}},
+        "camera": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "x": {"$ref": "#/$defs/track"}, "y": {"$ref": "#/$defs/track"},
+            "zoom": {"$ref": "#/$defs/track"}
+          }
+        }
+      }
+    },
+    "player": {
+      "type": "object", "additionalProperties": false,
+      "required": ["actor", "x", "y", "scale"],
+      "properties": {
+        "actor": {"type": "string"},
+        "x": {"$ref": "#/$defs/track"}, "y": {"$ref": "#/$defs/track"},
+        "scale": {"$ref": "#/$defs/track"},
+        "action": {"enum": ["pose", "travel", "lift", "walk", "run", "sit", "climb", "react"]},
+        "target": {"type": "string"}, "weight": {"type": "number", "minimum": 0},
+        "offset": {"type": "number"}, "speed": {"type": "number"},
+        "advance": {"type": "boolean"}, "tracks": {"type": "object"},
+        "lockFeet": {"type": "boolean"},
+        "emotion": {"type": "string"}, "options": {"type": "object"},
+        "speaker": {"type": "string"}
+      }
+    },
+    "prop": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "owner", "x", "y"],
+      "properties": {
+        "id": {"type": "string"}, "owner": {"type": "string"},
+        "x": {"$ref": "#/$defs/track"}, "y": {"$ref": "#/$defs/track"},
+        "z": {"$ref": "#/$defs/track"}, "depth": {"$ref": "#/$defs/track"},
+        "tilt": {"$ref": "#/$defs/track"}, "scale": {"$ref": "#/$defs/track"},
+        "grips": {"type": "array", "items": {"$ref": "#/$defs/grip"}}
+      }
+    },
+    "grip": {
+      "type": "object", "additionalProperties": false,
+      "required": ["actor", "side"],
+      "properties": {
+        "actor": {"type": "string"}, "side": {"enum": [-1, 1]},
+        "dx": {"$ref": "#/$defs/track"}, "dy": {"$ref": "#/$defs/track"},
+        "reach": {"$ref": "#/$defs/track"}, "wrap": {"type": "boolean"}
+      }
+    }
+  }
+}
