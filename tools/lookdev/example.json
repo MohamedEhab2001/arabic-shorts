@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "key": {"direction": [0.58, 0.34, -0.74], "color": [1.0, 0.69, 0.39], "energy": 3.1, "angleDegrees": 5},
+  "fill": {"direction": [-0.34, 0.32, -0.68], "color": [0.35, 0.58, 1.0], "energy": 0.58, "angleDegrees": 70},
+  "rim": {"direction": [0.31, -1.0, -0.2], "color": [1.0, 0.76, 0.48], "energy": 1.4, "angleDegrees": 10},
+  "bounce": {"direction": [0.1, 0.13, 1], "color": [1.0, 0.54, 0.32], "energy": 0.46, "angleDegrees": 90},
+  "fog": {"density": 0.008, "color": [1, 0.83, 0.68], "center": [0, 0, 2], "size": [12, 12, 8]},
+  "grade": {"transform": "AgX", "exposure": 0.1}
+}
