@@ -1,0 +1,69 @@
+name: Mahalla Orus narration
+on:
+  push:
+    branches: [codex/mahalla-orus-1218]
+    paths: [.github/workflows/mahalla-orus.yml]
+permissions:
+  contents: read
+jobs:
+  voice:
+    if: github.repository == 'MohamedEhab2001/arabic-shorts' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install -q -r requirements.txt
+      - name: Narrate with Orus
+        shell: python
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          import sys,os
+          sys.path.insert(0,os.getcwd())
+          import shorts
+          scripts={"Mahalla":"لو ركبت وقلت للسَوّاق: نزّلني المَحَلّة، ممكن يسألك: مَحَلّة إيه؟\n\nبُصّ عالخريطة. في الغَرْبِيّة لوحدها، فيه المَحَلّة الكُبرى، ومَحَلّة حَسَن، ومَحَلّة زِياد، ومَحَلّة خَلَف، ومَحَلّة رُوح، ومَحَلّة مَرْحُوم.\n\nاطلع شمال، في كَفْر الشّيخ هتلاقي مَحَلّة مُوسى، ومَحَلّة القَصَب، ومَحَلّة دِيَاي.\n\nواعْدِي فَرْع رَشيد للبِحِيرة. فيه مَحَلّة بِشْر، ومَحَلّة داوُد، ومَحَلّة الأمير.\n\nعَدّيت معايا؟ اتناشر اسم، في تَلَت مُحافَظات بَسّ!\n\nطب ليه مَحَلّة؟ فاكر لما بنقول: حَلّ علينا ضيف؟ حَلّ يعني نِزِل في المكان. والمَحَلّة، في العربي، هي المكان اللّي بينزل فيه الناس ويِقيموا فيه.\n\nوالسؤال دَه كان ينفع يتسأل من حوالي تَمَنْميت سنة!\n\nياقوت الحَمَوي، في مُعْجَم البُلْدان، ذَكَر أكتر من مَحَلّة في مصر. ووَصَف المَحَلّة الكُبرى بإنّها كانت ناحْيِتين، سَنْدَفا، وشَرْقِيّون.\n\nوإنت، تعرف مَحَلّة إيه ماقُلْناهاش؟"}
+          style="Tell this short geography story in colloquial Cairo Egyptian Arabic. Sound curious, warm and conversational, with clear, lively, unhurried diction. Pause briefly after each paragraph. Say MaHalla, with Egyptian vowels. Give each place name emphasis. No music or sound effects."
+          for name,text in scripts.items():
+              url,body=shorts.speech_request(text,"Orus",style,"gemini-3.8-flash-tts")
+              status,data=shorts._request("POST",url,body)
+              if status!=200:
+                  sys.exit(f"Speech generation failed: HTTP {status}")
+              samples=shorts.interaction_audio(data)
+              print(len(samples)/shorts.SR)
+              shorts.write_wav(f"{name}.wav",samples)
+      - name: Encrypt narration
+        run: |
+          cat > cert.pem <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIEBTCCAm2gAwIBAgIUCDo6GA+f6lkQsNvr1rh+tZwVE8cwDQYJKoZIhvcNAQEL
+          BQAwEjEQMA4GA1UEAwwHTWFoYWxsYTAeFw0yNjEyMTgxMzU0NTRaFw0yNjEyMjEx
+          MzU0NTRaMBIxEDAOBgNVBAMMB01haGFsbGEwggGiMA0GCSqGSIb3DQEBAQUAA4IB
+          jwAwggGKAoIBgQCUJ1Lj7Stw+5TNY8yFqiaSsrgY4ppPxKsGi12w4QN9QgLpdQ0z
+          7TV22eJs3RYh1mZLIDniAyNxuFKkqIhWfQByWC+rn5QNqGwNEt85LZnNdy90i4GE
+          mQF4l5MKCTMapXu51KolTvSM2NmOF8euv5NL6mBPeKHA0z+2EkutIYros1KQRO5R
+          gJSTSWUKkFzr7kH0JpozTfppaOlo84G4MYCxGtV0s/y5Fh+vMyZAju/76H+yKbUb
+          ALY+/5/35tWQvLSW4aDQipCYfx90tEkzcP+A2ZDedN0kV+bTIF9OEWGSzd4V9gw2
+          VMbDCv1tPpejFyBFRgxWXtgQPjE4Kyx/zbZ1+dhzJvG6+eIHJgBnmD4/EalTe/mz
+          Ya6C9LIsltl5nkYp4bcotPbTTFShJ4hZl91fHGoJMtmcRsiFMzwLCHvQgVsY6Eip
+          n/qgMFrCCs1XnGpAG3415eTKoIiIU+5O/FCFxJ6n+q+xSG5zp5P4SuJXpqLfs4Tr
+          V1s24Wm82SiegOECAwEAAaNTMFEwHQYDVR0OBBYEFLqS3Qr2F3AYJcK6FrquZEvj
+          K6ODMB8GA1UdIwQYMBaAFLqS3Qr2F3AYJcK6FrquZEvjK6ODMA8GA1UdEwEB/wQF
+          MAMBAf8wDQYJKoZIhvcNAQELBQADggGBAIxYFHA8kNMj60jQ3g3LLai72QBQW5BW
+          p8q4cIsPAvhZZbZyMWf4oUH/W+uh0fJILmnsnw0+8af8IroBitIi8D0s3h9gszNY
+          GJQmJ2CjDHmdXjdiaCuFVt8Om+zC4rZb7DTQHK5gUxfXveJJiJC98k5/m0dEKxdc
+          L2BxxlKug0g89lnvzNtgrX2A6KE08bONeYZ1feFOFardz53MM6IHqMnKnxP4Y5K7
+          nk47kJodOFHB1UpZDzwea69j5u80Km7gq6/rknNwkY14F2rCWhEFmaI3hLmgFPmU
+          i/dt8NtnSeJ9dxDkfNeZAJk2Lz+HD1B7cY021/uANCILKyLp0eVTYB+cVqXNGJNH
+          Fg+XbCnTioxEts4zIgkRuDK55PhFNWsuwva3WcC2rWR4XzhB/1oGGHPwtg5gAtia
+          bAeQgDDPFjUp/dhghrpzCaF3jsYVYPX4QwxBTVqD3pk+p3QRYy4rgNkiYCp5Dgw9
+          1p2For+Baj08wle7fmL1fXu4Uxaoto1ewQ==
+          -----END CERTIFICATE-----
+          CERT
+          for n in Mahalla; do openssl cms -encrypt -binary -aes256 -in "$n.wav" -outform DER -out "$n.cms" cert.pem; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mahalla-voice
+          path: '*.cms'
+          retention-days: 1
