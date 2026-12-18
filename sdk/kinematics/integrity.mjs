@@ -77,7 +77,7 @@ export function layers(pose,extras=[]){
  const depthLeg=(leg.tip[2]+(leg.joint?.[2]??leg.tip[2]))/2
  push('leg',-130+depthLeg*.34);push('shoe',-129+depthLeg*.34)
  const shoulder=arm.root[2],tip=arm.tip[2]
- const depth=shoulder< -9?-30:11
+ const depth=shoulder< -9 && !(arm.joint?.[2]>torsoDepth && limb.hand?.reach>0)?-30:11
  push('sleeve',depth)
  const mid=arm.joint?.[2]??shoulder
  const fore=tip>torsoDepth?max(22,tip):tip< -torsoDepth?(mid+tip)/2-3:depth+1
@@ -103,7 +103,11 @@ export function attach(spec,pose){
  const limb=pose.limbs.find(v=>v.side===side),a=limb.arm
  let at,z
  if(gear.anchor==='wrist'){
- at=plus(a.tip,mul(unit(sub(a.joint,a.tip)),gear.offset??17))
+ const back=sub(a.joint,a.tip),projected=hypot(back[0],back[1])
+ const length=hypot(...back),margin=17*(limb.hand?.spec.scale??1)
+ // Reserve visible space for the band on a foreshortened forearm.
+ const inset=min(.72*length,margin*length/max(.001,projected))
+ at=plus(a.tip,mul(unit(back),gear.offset??inset))
  z=layers(pose).find(n=>n.side===side&&n.slot==='forearm').z+1
  }else{
  const loc=gear.position??[0,0,0]
@@ -162,8 +166,14 @@ export function pose(m,{yaw=0,look=yaw,time=0,move='',drop=0,lean=0,hands={},fac
  const project=v=>dir.rotate(v)
  const rotate=chain=>({...chain,root:project(chain.root),joint:project(chain.joint),tip:project(chain.tip)})
  const projected=rotate(arm),v=sub(projected.tip,projected.joint)
- const angle=target.angle??Math.atan2(v[0],-v[1])
+ const foreAngle=Math.atan2(v[0],-v[1]),difference=(target.angle??foreAngle)-foreAngle
+ const bend=Math.atan2(sin(difference),cos(difference))
+ const flexLimit=target.planted?PI:.63+.72*(target.reach??0)**3
+ const angle=foreAngle+max(-flexLimit,min(flexLimit,bend))
  const h=boundHand||hand(side,target.kind||(run?'hold':'rest'),angle,opts)
+ h.planted=Boolean(target.planted)
+ h.support=Boolean(target.support??(target.object && target.shape==='palm'))
+ h.reach=target.reach??(h.object?1:0)
  return {side,arm:projected,leg:rotate(leg),footYaw:yaw,foot,hand:h,target:project(wrist),graspAt:target.graspAt&&project(target.graspAt)}
  })
  return {dir,limbs,rig,offset,face,props,time,move,chest:dir.rotate(chest),gait:walk}

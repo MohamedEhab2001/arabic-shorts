@@ -40,6 +40,7 @@ export function inertia(model,samples,fps) {
 
 export function placement(p,{gear,at,z,side}) {
   let angle=gear.motion && gear.motion!=='fixed' ? p.props.follow?.[gear.motion]??0 : 0
+  if (gear.motion==='bag' || gear.motion==='cloth') angle-=p.props.gravityAngle??0
   if (gear.anchor==='neck' || gear.anchor==='chest') at=at.map((v,i)=>v+p.chest[i])
   if (gear.anchor==='wrist') {
     const {tip,joint}=p.limbs.find(l=>l.side===side).arm

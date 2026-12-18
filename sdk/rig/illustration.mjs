@@ -1,7 +1,8 @@
 import {fitTorso} from '../mesh/volume.mjs'
 // Default vector skin in actor space. Measurements come from the rig, including
 // the length of the neck and the distance from each ankle to the sole.
-import {drawHand, wrap} from '../kinematics/integrity.mjs'
+import {paintHand} from '../mesh/hand.mjs'
+import {wrap} from '../kinematics/integrity.mjs'
 import {placement} from './gear.mjs'
 import {paintLimb,garmentFolds} from '../mesh/fabric.mjs'
 import {centers} from './skeleton.mjs'
@@ -80,7 +81,7 @@ export const illustration={
   body(c,m,p) {
     c.save()
     if(m.rig?.appearance.style.deform===true) fitTorso(c,m,p)
-    const {ink,skin,trim,garment}=colors(m), {path,tube,oval}=brush(c,ink)
+    const {skin,trim,garment}=colors(m), {path,tube,oval}=brush(c,trim)
     const {neck,pelvis}=centers(m,p), [x,y]=p.chest, dx=pelvis[0]-x, dy=pelvis[1]-y
     const s=unit(m), width=s*(.66+.34*abs(p.dir.c))
     tube([neck,p.chest],33*s,skin,3*s)
@@ -102,15 +103,15 @@ export const illustration={
   },
   leg(c,m,p,{side}) {
     if(m.rig?.appearance.style.deform===true) return paintLimb(c,m,p,{side},'leg',m.rig.appearance.style.fabric)
-    const {root,joint,tip}=limb(p,side).leg, {garment,ink}=colors(m), s=unit(m)
-    brush(c,ink).tube([root,joint,tip],(24+12*overlap(m))*s,garment,2.5*s)
+    const {root,joint,tip}=limb(p,side).leg, {garment}=colors(m), s=unit(m)
+    brush(c,garment).tube([root,joint,tip],(24+12*overlap(m))*s,garment,2.5*s)
   },
   shoe(c,m,p,{side}) {
     const {leg:{tip:[x,y]},foot}=limb(p,side), {ink,trim}=colors(m)
     const {path}=brush(c,ink), s=unit(m), reach=abs(p.dir.s)
     const pitch=foot.plant?0:foot.pitch*reach, flip=reach<.2?side:Math.sign(p.dir.s)
     c.translate(x,y)
-    c.rotate(pitch*flip)
+    c.rotate(pitch*flip+(p.props.ankleRotation?.[side]??0))
     c.scale(flip*s*(.61+.46*reach),(m.ankleHeight??36)/36)
     const inset=12*(1-reach)
     c.translate(-inset,0)
@@ -120,7 +121,7 @@ export const illustration={
   },
   sleeve(c,m,p,{side}) {
     if(m.rig?.appearance.style.deform===true) return paintLimb(c,m,p,{side},'sleeve',m.rig.appearance.style.fabric)
-    const {arm:a}=limb(p,side), {ink,trim}=colors(m), {tube}=brush(c,ink)
+    const {arm:a}=limb(p,side), {trim}=colors(m), {tube}=brush(c,trim)
     const at=t=>a.root.map((v,i)=>v+t*(a.joint[i]-v)), s=unit(m)
     tube([a.root,at(.94+overlap(m)*.2)],32*s,trim,2.6*s)
     tube([at(.74),at(.83)],32*s,cream,2*s)
@@ -128,16 +129,19 @@ export const illustration={
   forearm(c,m,p,{side}) {
     if(m.rig?.appearance.style.deform===true) return paintLimb(c,m,p,{side},'forearm',m.rig.appearance.style.fabric)
     const {arm:a}=limb(p,side), {skin,edge}=colors(m), s=unit(m)
-    brush(c,edge).tube([a.joint,a.tip],(16+8*overlap(m))*s,skin,1.9*s)
+    const w=(16+8*overlap(m))*s
+    c.beginPath();c.moveTo(a.joint[0],a.joint[1]);c.lineTo(a.tip[0],a.tip[1])
+    c.lineCap='butt';c.strokeStyle=edge;c.lineWidth=w+3*s;c.stroke()
+    c.strokeStyle=skin;c.lineWidth=w;c.stroke()
   },
   hand(c,m,p,{side}) {
-    const {arm,hand}=limb(p,side), {skin,edge}=colors(m)
-    c.translate(arm.tip[0],arm.tip[1])
-    drawHand(c,hand,skin,edge,{objectPaint:p.props.surface})
+    const style=m.rig?.appearance.style
+    const width=(16+8*overlap(m))*unit(m)
+    paintHand(c,m,p,{side},style?.deform?style.fabric:{arm:[width,width,width]})
   },
   accessory(c,m,p,item) {
     const {gear}=item
-    const {ink,trim,garment}=colors(m), {oval,path}=brush(c,ink)
+    const {trim,garment}=colors(m), {oval,path}=brush(c,gear.anchor==='hip'?garment:trim)
     const s=unit(m), {at:[x,y],angle}=placement(p,item)
     c.translate(x,y)
     c.rotate(angle)
@@ -147,7 +151,7 @@ export const illustration={
       path('M-31 -23H31V-4Q0 15 -31 -4Z',trim,3)
       oval(0,3,6,6,gold,2)
     } else if (gear.anchor==='neck') {
-      path('M-28 -25Q0 -15 28 -25L34 -9L2 14L-32 -8Z',gold,3)
+      path('M-28 -25Q0 -15 28 -25L34 -9L2 14L-32 -8Z',gold,1.5,'#c27437')
     } else if (gear.anchor==='wrist') {
       path('M-12 -6H12V6H-12Z',trim,2)
       oval(0,0,8,8,gold,2)

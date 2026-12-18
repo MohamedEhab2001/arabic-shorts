@@ -40,6 +40,7 @@ function registered(c,m,p,item,layer,images) {
     const overlap=width*(m.rig.appearance.overlap??.09)
     sy=(Math.hypot(x,y)+overlap)/Math.max(1,image.height-pivot[1])
   } else if (slot==='hand') c.rotate(limb.hand.angle)
+  else if (slot==='shoe') c.rotate(p.props.ankleRotation?.[item.side]??0)
   else if (slot==='head') c.rotate(p.face.tilt??0)
   if (item.side===-1) sx=-sx
   if (item.flip) sx=-sx

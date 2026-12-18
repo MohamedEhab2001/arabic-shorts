@@ -28,12 +28,12 @@ def files():
     yield "docs/SHOT.md"
     yield "docs/CHARACTER-PACKAGES.md"
     groups = {
-        "sdk/mesh": "bend.mjs fabric.mjs limb.mjs proxy.mjs skin.mjs texture.mjs trace.mjs volume.mjs",
+        "sdk/mesh": "bend.mjs fabric.mjs hand.mjs limb.mjs proxy.mjs skin.mjs texture.mjs trace.mjs volume.mjs",
         "sdk/rig": "face.mjs gear.mjs hands.mjs illustration.mjs layers.mjs skeleton.mjs views.mjs",
         "tools/shot": """__init__.py advanced.mjs backends.py binding.py blender.py browser.mjs cache.py
         canvas.mjs export.mjs finish.py manifest.py mesh.mjs mesh.py pipeline.py plants.mjs probe.mjs rig.py rig.schema.json schema.json""",
         "tools/lookdev": "bench.py depth.py example.json relief.py spec.py",
-        "sdk/kinematics": "art-direction.mjs balance.mjs behavior.mjs digits.mjs director.mjs dynamics.mjs expression.mjs follow.mjs index.mjs integrity.mjs interaction.mjs objects.mjs profile.mjs skeleton.mjs speech.mjs strike.mjs transition.mjs travel.mjs",
+        "sdk/kinematics": "art-direction.mjs balance.mjs behavior.mjs digits.mjs director.mjs dynamics.mjs expression.mjs fall.mjs follow.mjs index.mjs integrity.mjs interaction.mjs objects.mjs profile.mjs skeleton.mjs speech.mjs strike.mjs transition.mjs travel.mjs",
         "tools": """prop_pass.py calibrate.py project.py voice_policy.py voice_compare.py actor_lab.py rubble.mjs liquid.py water.py sound.py copywriting.py whisper_words.py authoring.py channels.py cues.py character.html character.py components.py covers.py
         elevenlabs.py episode_animation.py episode_check.py extensions.py identity-preview.html
         library.js media.py onboarding.py originality.py photos.py plan.html product.py publisher.py

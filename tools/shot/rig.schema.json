@@ -30,7 +30,12 @@
       "properties":{
         "palette":{"type":"object","required":["skin","edge","trim"],"additionalProperties":{"type":"string","pattern":"^#[0-9a-fA-F]{6}$"}},
         "parts":{"type":"array","uniqueItems":true,"items":{"$ref":"#/$defs/id"}},
-        "style":{"type":"object","properties":{"deform":{"type":"boolean"}},
+        "style":{"type":"object","properties":{"deform":{"type":"boolean"},
+          "fall":{"type":"object","additionalProperties":false,"properties":{
+            "toe":{"type":"number","exclusiveMinimum":0},
+            "kneeRadius":{"type":"number","exclusiveMinimum":0},
+            "palmRadius":{"type":"number","exclusiveMinimum":0}
+          }}},
           "if":{"required":["deform"],"properties":{"deform":{"const":true}}},
           "then":{"properties":{"fabric":{"type":"object","properties":{
             "arm":{"$ref":"#/$defs/widths"},"leg":{"$ref":"#/$defs/widths"},

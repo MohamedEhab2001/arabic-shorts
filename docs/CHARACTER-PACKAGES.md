@@ -85,3 +85,34 @@ python3 shorts.py rig mesh project/characters/guest --output project/guides/gues
 Use a new directory for each export. The manifest records the package digest. limbs.json holds rest vertices, triangle indices, normals and two normalized weights per point. Every registered color layer also yields a separate alpha-derived mesh and an RGBA normal map. The raster mesh preserves holes, islands and pixel edges. Mask alpha is thresholded at 128. A two-pass distance field approximates a rounded section with peak relief near one fifth of the local full width. The image guides use pixels and Y down. The procedural guides use model units. Normals face the camera along positive Z. Skinning guides are reusable inputs to lighting work. The export does not change the shader, require Blender or install a new rendering backend.
 
 To check a new shape, compare the same pose and camera with deformation disabled and enabled. Include a 120-degree bend in the plane of the screen. Compare total triangle area against rest, inspect triangle orientation separately, and verify wrist and ankle placement. Genuine foreshortening changes projected area. Replay grips and inspect the rendered hand at the handle. A passing geometry check alone cannot approve the artwork.
+
+## Wrist, grip and material continuity
+
+The vector painter in both modes now leaves the end of the forearm open. The hand overlaps its two side rails. If you supply custom procedures, use `paintHand(context, model, pose, item)` from `sdk/mesh/hand.mjs` with the same arm widths as `paintLimb`. Paint a held prop once in its own layer. Use the existing contact plane ordering when the arm passes behind it. The visible pads and thumb are illustrated contours driven by the finger rig. The collision solver measures the three links of each digit against a local capsule. It cannot infer the full silhouette of arbitrary artwork.
+
+For two-handed lifts, use `grip: "support"` on a broad load or `grip: "handle"` on a narrow handle. The approach and release interpolate the digit angles and the elbow follows the direction of the reach. The hand keeps its projected thickness in side views. The default wrist accessory offset compensates for perspective. Supply an explicit offset for a measured attachment.
+
+The procedural cuff and sleeve use garment tones. Keep the wrist and interior seams clear in replacement line textures too. Pixels baked into a supplied PNG or painted by custom code are preserved. Test the final composite with `node tests/hand-pixels.mjs` from the repository and review custom art at both extremes of its turn.
+
+## Forward fall
+
+Import `fall` from `sdk/kinematics/index.mjs`. Use normalized time from 0 to 1 for one fall. The result is seekable. The toe acts as a pivot during the initial acceleration. The knees and palms engage at different times as shoulder and hip motion damp out. The actor finishes braced on the ground. This is a constrained sagittal motion for a flat floor. It does not simulate general collisions with arbitrary scenery.
+
+The following call uses a renderer returned by `performer`. Coordinates in the solver are model units. The world origin is on the floor beneath the initial supporting ankle.
+
+```js
+function drawFall(c, render, model, x, floorY, scale, t, direction = 1) {
+  const q = fall(model, t, {direction})
+  c.save()
+  try {
+    c.translate(x + scale * q.hip[0], floorY + scale * q.hip[1])
+    c.rotate(q.angle)
+    c.scale(scale * q.direction, scale)
+    render(c, ...q.origin, 1 / model.height, q.action)
+  } finally {
+    c.restore()
+  }
+}
+```
+
+For a new silhouette, measure the horizontal ankle-to-toe distance and the visible knee and palm offsets. Optional positive values in `appearance.style.fall` are `toe`, `kneeRadius` and `palmRadius`. Explicit function options take priority. The knee offset must be smaller than the ankle height. Use `q.plants` for the ground contacts. Custom shoes should apply `ankleRotation[side]` around the ankle. Cloth and bag painters can sample `gravityAngle` and `fallTime` from pose props. Confirm outline contact separately from the skeleton.
