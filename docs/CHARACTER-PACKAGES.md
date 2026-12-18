@@ -139,3 +139,76 @@ upper hand around the lower grip. Wrapped grips retain their own depth layers.
 Stage the initial presentation far enough from the torso to read clearly in
 projection. Check both sides of a transfer and the release at full speed.
 The sampler does not move the prop track to compensate for an unreachable pose.
+
+## Illustrated lighting
+
+Opt in per shot by setting `lights.illustration`. Existing shots retain their
+previous lighting when the field is absent. The following fragment moves the
+source from the left to the right over four seconds. It also projects a shaft
+of light onto the subject and the background.
+
+```json
+{
+  "lights": {
+    "illustration": {
+      "azimuth": -60, "elevation": 23, "fill": 0.56, "key": 1.04,
+      "color": [1, 0.87, 0.65], "shadow": [0.68, 0.77, 1],
+      "softness": 0.3, "threshold": 0.22, "saturation": 0.85,
+      "rim": 0.66, "rimWidth": 0.009, "rimColor": [1, 0.8, 0.48],
+      "bounce": 0.17, "bounceColor": [1, 0.56, 0.32],
+      "ao": 0.38, "contactRadius": 0.016, "texture": 0.12, "line": 0.5,
+      "bands": [{"center": 0.54, "width": 0.42, "slope": -0.5,
+                 "feather": 0.04, "window": true}],
+      "rays": 0.1, "haze": 0.02, "dust": 65, "seed": 17,
+      "tracks": {"azimuth": [[0, -60], [4, 60]]}
+    }
+  }
+}
+```
+
+### Setting up another cast
+
+The renderer lights each isolated drawing with posed limb and torso volumes.
+The visible ankle positions control the soft floor marks. Object dimensions
+come from the shot. For a lifted prop, supply the profile half-width and the
+bottom-to-top height. Use the actor's actual dimensions and align custom
+painting with the supplied joint coordinates. A very wide hat or an unusual
+head shape may need a custom proxy. Check the side view, backlight and full
+turn on the target artwork.
+
+In a custom Canvas painter import `volumes`, `lightLayer`, `contacts`,
+`projectPlate` and `atmosphere` from `sdk/lighting/index.mjs`. Transform joint
+coordinates into canvas pixels. Build forms using `volumes(model, points,
+scale, items)` or pass an array of capsules. A capsule has endpoints `a` and
+`b` in screen XYZ, horizontal radius `r` and optional vertical radius `h`.
+Positive Z faces the camera. Coincident endpoints give an ellipsoid.
+`lightLayer(imageData, forms, look, normalMap)` updates straight RGB in place
+and preserves alpha. An optional same-sized RGBA normal map overrides fitted
+normals on its opaque pixels. Reproject a baked map with its deforming mesh
+before supplying it. Keep independently drawn layers alive until composition.
+Place contacts and projections on the plate, paint the subject in the
+original layer order, then apply atmosphere once.
+
+### Controls and limits
+
+- Azimuth zero faces the camera. Positive azimuth moves right, positive
+  elevation moves up. Light and tint colors are RGB triplets in [0, 1].
+  Scalar tracks use increasing pairs of absolute seconds and values,
+  linear interpolation and held endpoints. A full orbit can use 0 to 360.
+- `softness` controls the width of the core shadow boundary. `saturation`
+  controls the shadow tint. Rim width and contact radius are fractions of
+  the shorter canvas side. `line` tints existing dark ink with nearby pigment.
+  The brush pattern follows local form coordinates and uses the scene seed.
+- Set bands use normalized screen widths. The center is measured at half
+  the frame height. Slope is horizontal displacement per vertical pixel.
+  Speed is frame widths per second. A band blocks the key unless `window`
+  is true, in which case the opening passes light. Multiple bands multiply
+  transmission. `plateShadow` controls their strength on the background.
+  For a moving set compute the band coordinates from the same camera and
+  prop transforms as the artwork. A flat background supplies no geometry.
+- Light runs the common Canvas pass. Advanced adds a WebGL2 projected
+  silhouette. Cinematic uses Blender for view-dependent falloff on the
+  relief mesh, then composites the air pass over the focused image.
+  These are screen-space approximations. Complex intersections, transparent
+  materials and shadows between different actors need separate art direction.
+  Use strict export for benchmarks so the selected backend is verifiable.

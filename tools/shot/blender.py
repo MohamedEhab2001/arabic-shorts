@@ -73,20 +73,27 @@ def paint(scene, lights):
     tex = graph.nodes.new('ShaderNodeTexImage')
     tex.interpolation = 'Closest'
     normal = graph.nodes.new('ShaderNodeNewGeometry').outputs['Normal']
-    sun = op('DOT_PRODUCT', normal, (-.85*math.cos(angle), .85*math.sin(angle), .53))
-    positive = graph.nodes.new('ShaderNodeMath')
-    positive.operation = 'MAXIMUM'
-    positive.inputs[1].default_value = 0
-    graph.links.new(sun, positive.inputs[0])
-    facing = positive.outputs[0]
-    highlight = graph.nodes.new('ShaderNodeMath')
-    highlight.operation = 'POWER'
-    highlight.inputs[1].default_value = 10
-    graph.links.new(facing, highlight.inputs[0])
-    tint = op('SCALE', (.97*key, .75*key, .53*key), facing)
-    gain = op('ADD', (.53*fill, .56*fill, .64*fill), tint)
-    edge = op('SCALE', (.69*rim, .36*rim, .10*rim), highlight.outputs[0])
-    color = op('ADD', op('MULTIPLY', tex.outputs['Color'], gain), edge)
+    if 'illustration' in lights:
+        # Key, ambient and rim have already been applied in the actor's
+        # moving tangent frame. Only attenuate steep relief facets here.
+        facing = op('DOT_PRODUCT', normal, (0, 0, 1))
+        gain = op('ADD', (.82, .82, .82), op('SCALE', (.18, .18, .18), facing))
+        color = op('MULTIPLY', tex.outputs['Color'], gain)
+    else:
+        sun = op('DOT_PRODUCT', normal, (-.85*math.cos(angle), .85*math.sin(angle), .53))
+        positive = graph.nodes.new('ShaderNodeMath')
+        positive.operation = 'MAXIMUM'
+        positive.inputs[1].default_value = 0
+        graph.links.new(sun, positive.inputs[0])
+        facing = positive.outputs[0]
+        highlight = graph.nodes.new('ShaderNodeMath')
+        highlight.operation = 'POWER'
+        highlight.inputs[1].default_value = 10
+        graph.links.new(facing, highlight.inputs[0])
+        tint = op('SCALE', (.97*key, .75*key, .53*key), facing)
+        gain = op('ADD', (.53*fill, .56*fill, .64*fill), tint)
+        edge = op('SCALE', (.69*rim, .36*rim, .10*rim), highlight.outputs[0])
+        color = op('ADD', op('MULTIPLY', tex.outputs['Color'], gain), edge)
     em = graph.nodes.new('ShaderNodeEmission')
     graph.links.new(color, em.inputs['Color'])
     out = graph.nodes.new('ShaderNodeOutputMaterial')

@@ -7,6 +7,8 @@ const fragmentShader = `
   uniform vec2 ray;
   uniform vec3 gains;
   uniform float seconds;
+  uniform bool prelit;
+  uniform float occlusion;
   varying vec2 coord;
 
   float opacity(vec2 uv) {
@@ -51,6 +53,13 @@ const fragmentShader = `
 
     vec3 warm = vec3(1.0, 0.65, 0.28);
     vec3 bg = texture2D(plate, uv).rgb;
+    if (prelit) {
+      // The subject is premultiplied and already has a key, rim and bounce.
+      // Use the projected silhouette only to soften its shadow on the set.
+      bg *= 1.0 - 0.38 * occlusion * shadow;
+      gl_FragColor = vec4(fg.rgb + bg * (1.0 - fg.a), 1.0);
+      return;
+    }
     bg *= vec3(0.77, 0.78, 0.85) * fill + vec3(0.22, 0.16, 0.085) * key;
     bg *= 1.0 - 0.32 * shadow * min(1.0, key);
     vec3 ink = pigment * (vec3(0.72, 0.73, 0.83) * fill + vec3(0.42, 0.29, 0.10) * key);
@@ -80,6 +89,7 @@ export function makeAdvanced(THREE, width, height) {
   camera.position.z = 1
   const uniforms = {
     plate:{value:null}, subject:{value:null},
+    prelit:{value:false}, occlusion:{value:0},
     resolution:{value:new THREE.Vector2(width, height)},
     ray:{value:new THREE.Vector2()}, gains:{value:new THREE.Vector3()}, seconds:{value:0}
   }
@@ -109,11 +119,19 @@ export function makeAdvanced(THREE, width, height) {
     uniform.value.needsUpdate = true
   }
 
-  function draw(backgroundCanvas, subjectCanvas, lights = {}, time = 0) {
+  function draw(backgroundCanvas, subjectCanvas, lights = {}, time = 0, look = null) {
     if (gl.isContextLost()) throw Error('WebGL context lost')
     const {angle = 47, key = 1, rim = 1, fill = 1} = lights
     const a = angle * Math.PI / 180
-    uniforms.ray.value.set(Math.cos(a), -Math.sin(a))
+    uniforms.prelit.value = Boolean(look)
+    if (look) {
+      const az = (look.azimuth ?? -45) * Math.PI / 180
+      const el = (look.elevation ?? 31) * Math.PI / 180
+      uniforms.ray.value.set(-Math.sin(az) * Math.cos(el), -Math.sin(el))
+      uniforms.occlusion.value = look.ao ?? .32
+    } else {
+      uniforms.ray.value.set(Math.cos(a), -Math.sin(a))
+    }
     uniforms.gains.value.set(key, rim, fill)
     uniforms.seconds.value = time
     update(uniforms.plate, backgroundCanvas)
