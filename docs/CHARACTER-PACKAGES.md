@@ -212,3 +212,60 @@ original layer order, then apply atmosphere once.
   These are screen-space approximations. Complex intersections, transparent
   materials and shadows between different actors need separate art direction.
   Use strict export for benchmarks so the selected backend is verifiable.
+
+## Locomotion and acting
+
+The shot player can layer performance on a registered biped. It reads segment lengths,
+hip width, stride settings and hand anchors from the actor package. The feature is
+opt-in. Without a player performance object and clip cadence, the original sampling
+path remains active. There is no dependency on Blender, a neural model or a service.
+
+A clip with a walking actor could look like this.
+
+```json
+{
+  "start": 0, "end": 3, "cadence": "twos",
+  "players": [{
+    "actor": "lead", "x": 160, "y": 530, "scale": 0.65,
+    "action": "walk", "advance": true, "lockFeet": true,
+    "performance": {
+      "kind": "walk", "style": "confident",
+      "profile": {"walk": 1.08, "energy": 0.72},
+      "target": [0.7, -0.15], "focusAt": 0.5
+    }
+  }]
+}
+```
+
+Use `ones` for a fresh pose each frame. With `twos`, actors, shared props, grips
+and actor-specific animation hold for two frames from the first frame of each
+clip. Camera, shot clock, lighting clock, audio and captions continue at shot rate.
+A cut restarts the hold. The focus vector is a normalized screen direction with
+positive Y pointing down. Eye motion leads the head. Cue offsets are local seconds.
+Use `beat` for anticipation, `impact` for follow-through and `trigger` for reactions.
+Supply an existing motion or contact track for travel, lifts, falls and prop work.
+The layer adds performance to that blocking. It cannot infer scenery from pictures.
+
+Use the neutral, confident or nervous preset and override any profile values.
+Confidence, tension, energy, reaction, courage and hesitation range from zero to
+one. Larger reaction values shorten the response time. Walk amplitude, gestures
+and exaggeration range from zero to 1.5. Names are lowercase. Use fear, anger,
+surprise or sarcasm as the performance emotion. For timed speech use the player
+speaker ID and set the performance kind to dialogue. Speaker gestures follow
+speech energy and subtitle beats, listeners respond after a delay. Supply beats
+in seconds within each line to override the accents. Existing mouth keys remain
+in effect. The renderer must consume the follow channels for cloth, bag, hair,
+hem or jewel animation to be visible.
+
+Custom renderers can import `perform(model, action, cue)` from
+`sdk/performance/index.mjs` before drawing a pose. Provide time and duration in
+seconds. The function returns an action for the existing kinematics sampler.
+Use `locked` for authored ground braces and `colliders` for optional capsule
+proxies with endpoints a, b and radius r in rotated, actor-local design units.
+Use the arcs option with a side key and three vectors named start, end and
+offset for a free wrist. Explicit targets, planted hands and object grips take
+priority. The contact guard rejects corrections that increase capsule penetration,
+move supports or exceed reach. It can retain the original chain while keeping
+face and accessory motion. Check existing intersections and occlusion with
+`contacts` and rendered previews. Rigid proxies approximate cloth and do not
+model folds, fabric contact, or visibility from every camera.
