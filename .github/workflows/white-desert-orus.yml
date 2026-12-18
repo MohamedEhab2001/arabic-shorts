@@ -1,0 +1,69 @@
+name: WhiteDesert Orus narration
+on:
+  push:
+    branches: [codex/white-desert-orus-1218]
+    paths: [.github/workflows/white-desert-orus.yml]
+permissions:
+  contents: read
+jobs:
+  voice:
+    if: github.repository == 'MohamedEhab2001/arabic-shorts' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install -q -r requirements.txt
+      - name: Narrate with Orus
+        shell: python
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          import sys,os
+          sys.path.insert(0,os.getcwd())
+          import shorts
+          scripts={"WhiteDesert":"إزّاي الصَّخرة دي واقفة على رِجل واحدة؟\n\nبُصّ عليها من الناحية التانية. شايف رَقَبْتِها رُفَيَّعة إزّاي؟\n\nدي صخرة المَشْروم، في الصَّحرا البِيضا، شمال واحة الفَرافْرة في مصر.\n\nبُصّ عَ الحافّة دي. ليه الصَّخر اتنحت من تحت أكتر من فوق؟\n\nفي تكوينات زَيّ دي، الطبقة اللّي فوق بتقاوِم التآكُل أكتر من اللّي تحتها.\n\nبس فيه كمان سبب تاني.\n\nالرِّيح بتشيل حَبّات رَمْل، تِخْبَط في الصَّخر زَيّ الصَّنْفَرة.\n\nوالحَكّ ده بيبقى أشدّ قُرَيَّب من الأرض.\n\nوحتى المَطَر لِيه دَوْر. لَمّا المَيّه بتمتصّ تاني أُكسيد الكَربون، حُموضِتْها بتزيد شُوَيّة.\n\nفَتِقْدَر تِدَوَّب جُزء من الحَجَر الجِيري.\n\nعَشان كده، الجُزء الأضعف اتنحت أسرع. وفَرق السُّرعة ده اسمه التَّعْرِيَة التَّفاضُلِيّة.\n\nطب ما بتقعش ليه؟\n\nلإنّ الرَّقَبة لِسّه قادرة تِشيل الحِمْل اللّي فوقها.\n\nبس لو فِضْلِت تتآكِل، ممكن في يوم تِنهار.\n\nسُبْحان الله."}
+          style="Narrate in authentic conversational Cairene Egyptian Arabic as a curious, warm Egyptian nature storyteller. Medium pace. Clear articulation with natural short pauses of about 0.35 seconds between paragraphs. Ask the questions with genuine wonder. Stress near the ground and differential erosion, slow slightly at the scientific terms. End in quiet awe. No music, no sound effects."
+          for name,text in scripts.items():
+              url,body=shorts.speech_request(text,"Orus",style,"gemini-3.8-flash-tts")
+              status,data=shorts._request("POST",url,body)
+              if status!=200:
+                  sys.exit(f"Speech generation failed: HTTP {status}")
+              samples=shorts.interaction_audio(data)
+              print(len(samples)/shorts.SR)
+              shorts.write_wav(f"{name}.wav",samples)
+      - name: Encrypt narration
+        run: |
+          cat > cert.pem <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIEFzCCAn+gAwIBAgIURk7CvIDEmdPydkdhlyI4CQ56ZYcwDQYJKoZIhvcNAQEL
+          BQAwGzEZMBcGA1UEAwwQV2hpdGVEZXNlcnRWb2ljZTAeFw0yNjEyMTgxNTMyMzFa
+          Fw0yNjEyMjAxNTMyMzFaMBsxGTAXBgNVBAMMEFdoaXRlRGVzZXJ0Vm9pY2UwggGi
+          MA0GCSqGSIb3DQEBAQUAA4IBjwAwggGKAoIBgQCm09XGvuvyBv9YbVhREn0yXCcd
+          ZkXBS/LAPN0AmmSK07G+MkY7PT3xQDNS1HuoPlz04/tJ8wG+8y+bOzx7JOnb1PKV
+          7dPWyXiOKY+4WY7i8honaRE8GD0QebTL6SX7bIIvvQDYOMQeDTQGdEU2FqJowCG2
+          c4P6O/GTch6p2E22vAVp38nbNJnDlpxrn50CEJ/r/QyOmSMDttfAJru7GHq675zc
+          0coF39Nhy7R8JljOoHSv9bgbMkGqU6X0tWr65u9UBU/t2GywQifyy/Xj2/WIzfto
+          fhLMccQ/ZZWNUWxwaWPcRLOQsxYwNDh/n+Z9oTLqJLqUjlRMEDFS6emPnbKqwb/2
+          L581XBEi3jXgLIhLqzQsqO9coUWR4nQNlzGl3KqgfhfRhTpSEW/GUEbwgKvkvxsQ
+          w+FLRm775sG/9+qrX83iBYCKjWj+B3A4wqn8Lh4QDPJULtv7H/vG2hess8az0hQ5
+          9laV71lLz51OX0JTEYHkrVJI5toxv41jiLHnY30CAwEAAaNTMFEwHQYDVR0OBBYE
+          FLqQKlGMkSpz5VJn85GpXXsBEwAtMB8GA1UdIwQYMBaAFLqQKlGMkSpz5VJn85Gp
+          XXsBEwAtMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQELBQADggGBAIClFXFT
+          MP9UTu/pYEhCNrnCY6sowkgdwjWQEbgIhuiyHfTZB8H1ldpueJgF1fe1xrzVvsma
+          MAq+oR97N6UrQgcQAZOyNjfQa3LaqpgkYUpa84HBzeuG1inv7YdYkeM1nzz+Ps1R
+          1x7N15/70mJh1jbL19+QNrEIzBq4Dj/ANifb7B9g5e6zWGYdPaxJdNwi35sg9xo0
+          d2b2wKDrocd51WcS5a1JOAnXesqppMrRndILecuGRBgIEO6A67ou0h8nLtB/7Gst
+          zUyU+Gb934cZwb1NSdTA5XrR6oxG9I5OwwuME786gozxzubifb+GQuzApr36prBM
+          jlZTTCu+miTC9xVBoQuELHG0wxAdzf581onZSFr5zbYxW5dKEwKncqoCc/r5zPji
+          Fk+l8nJAyzueBtNCsoJjDPyKmnXqm0iQd6KLym1kIZX8pwdaW8VY1yt1LahDdz02
+          H6ufgbI6/mGfVxfhc44/cesyb2EmvgWVqxm5pV1UHsmGFqn78to33ZFrYg==
+          -----END CERTIFICATE-----
+          CERT
+          for n in WhiteDesert; do openssl cms -encrypt -binary -aes256 -in "$n.wav" -outform DER -out "$n.cms" cert.pem; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: white-desert-voice
+          path: '*.cms'
+          retention-days: 1
