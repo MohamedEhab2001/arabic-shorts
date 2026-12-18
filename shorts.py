@@ -917,6 +917,8 @@ def main():
     character.register(sub)
     workspace.register(sub)
     product.register(sub)
+    from tools import shot
+    shot.register(sub)
     extensions.register(sub)
     onboarding.register(sub)
     sub.add_parser("maps", help="Inspect animated-maps presets").add_argument("action", choices=["capabilities"])
@@ -924,6 +926,12 @@ def main():
     a = ap.parse_args(None if len(sys.argv) > 1 else ["start", "--questions"])
     if a.cmd == "studio":
         return studio.run(ap, a)
+    if a.cmd == "shot":
+        try:
+            print(json.dumps(shot.run(a), ensure_ascii=False))
+        except (ValueError, OSError, RuntimeError) as exc:
+            ap.error(str(exc))
+        return
     if a.cmd == "maps":
         from importlib import import_module
         print(json.dumps(import_module("styles.animated-maps.pipeline").capabilities(), ensure_ascii=False))
