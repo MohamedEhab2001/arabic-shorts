@@ -1,4 +1,5 @@
 import {performer} from '../kinematics/profile.mjs'
+import {textureRows,paintTexture} from '../mesh/texture.mjs'
 import {illustration} from './illustration.mjs'
 
 async function loadImages(images) {
@@ -23,8 +24,15 @@ function registered(c,m,p,item,layer,images) {
   if (slot==='thigh') [origin,end]=[leg.root,leg.joint]
   if (slot==='shin') [origin,end]=[leg.joint,leg.tip]
   if (slot==='shoe') origin=leg.tip
-  c.translate(origin[0],origin[1])
   const image=images.get(layer.color)
+  if (end && m.rig.appearance.style?.deform===true) {
+    const chain=slot==='sleeve'||slot==='forearm'?arm:leg
+    const rows=textureRows(chain,item.diameter,layer,image,
+      slot==='forearm'||slot==='shin',(item.side===-1)!==Boolean(item.flip),
+      m.rig.appearance.overlap??.09,m.rig.appearance.style.fabric)
+    if (rows) return paintTexture(c,[image,images.get(layer.line)],rows)
+  }
+  c.translate(origin[0],origin[1])
   let sx=width/image.width, sy=sx
   if (end) {
     const x=end[0]-origin[0], y=end[1]-origin[1]
@@ -46,16 +54,19 @@ export async function packageArtist(m) {
     function planesFor(frame) {
       const layers=m.rig.views[frame.name].layers??{}
       const names=slot==='leg'?['thigh','shin']:[slot]
+      const pair=slot==='leg'?['thigh','shin']:['sleeve','forearm']
+      const plane=name=>(frame.left && layers[name+'.left'])||layers[name]
+      const diameter=Math.max(...pair.map(name=>plane(name)?.width??0))
       return names.map(name=>{
         const left=frame.left && layers[name+'.left']
-        return [name,left||layers[name],frame.left && !left]
+        return [name,plane(name),frame.left && !left,diameter]
       })
     }
     function paintPose(planes,opacity) {
-      for (const [name,layer,flip] of planes) {
+      for (const [name,layer,flip,diameter] of planes) {
         c.save()
         c.globalAlpha*=opacity
-        registered(c,m,p,{...item,slot:name,flip},layer,images)
+        registered(c,m,p,{...item,slot:name,flip,diameter},layer,images)
         c.restore()
       }
     }

@@ -126,6 +126,9 @@ def run(args):
     if args.operation=='init':
         create(args.directory, example(args.name or args.directory.name))
     bundle = read(args.directory)
+    if args.operation=='mesh':
+        from .mesh import export
+        return export(bundle, args.output)
     lock = args.directory/'character.lock'
     if args.operation=='lock':
         with lock.open('x',encoding='ascii') as target:

@@ -1,7 +1,9 @@
+import {fitTorso} from '../mesh/volume.mjs'
 // Default vector skin in actor space. Measurements come from the rig, including
 // the length of the neck and the distance from each ankle to the sole.
 import {drawHand, wrap} from '../kinematics/integrity.mjs'
 import {placement} from './gear.mjs'
+import {paintLimb,garmentFolds} from '../mesh/fabric.mjs'
 import {centers} from './skeleton.mjs'
 
 const {sin,cos,PI,abs,max,min,hypot,atan2}=Math
@@ -76,6 +78,8 @@ export const illustration={
     path('M-43 -52Q-30 -66 -10 -67M0 -70Q16 -74 31 -66',null,4,'#ffffff35')
   },
   body(c,m,p) {
+    c.save()
+    if(m.rig?.appearance.style.deform===true) fitTorso(c,m,p)
     const {ink,skin,trim,garment}=colors(m), {path,tube,oval}=brush(c,ink)
     const {neck,pelvis}=centers(m,p), [x,y]=p.chest, dx=pelvis[0]-x, dy=pelvis[1]-y
     const s=unit(m), width=s*(.66+.34*abs(p.dir.c))
@@ -93,8 +97,11 @@ export const illustration={
       oval(seam,-1,4,6,gold,2)
       if (p.dir.c>.63) path('M-38 29h20v13l-10 7l-10 -7Z',gold,2)
     } else path('M-43 17Q0 30 43 17',null,3,'#00000042')
+    c.restore()
+    if(m.rig?.appearance.style.deform===true) garmentFolds(c,m,p)
   },
   leg(c,m,p,{side}) {
+    if(m.rig?.appearance.style.deform===true) return paintLimb(c,m,p,{side},'leg',m.rig.appearance.style.fabric)
     const {root,joint,tip}=limb(p,side).leg, {garment,ink}=colors(m), s=unit(m)
     brush(c,ink).tube([root,joint,tip],(24+12*overlap(m))*s,garment,2.5*s)
   },
@@ -112,12 +119,14 @@ export const illustration={
     path(`M-16 -4L${10+inset} -4M1 7L12 15L21 9`,null,5,trim)
   },
   sleeve(c,m,p,{side}) {
+    if(m.rig?.appearance.style.deform===true) return paintLimb(c,m,p,{side},'sleeve',m.rig.appearance.style.fabric)
     const {arm:a}=limb(p,side), {ink,trim}=colors(m), {tube}=brush(c,ink)
     const at=t=>a.root.map((v,i)=>v+t*(a.joint[i]-v)), s=unit(m)
     tube([a.root,at(.94+overlap(m)*.2)],32*s,trim,2.6*s)
     tube([at(.74),at(.83)],32*s,cream,2*s)
   },
   forearm(c,m,p,{side}) {
+    if(m.rig?.appearance.style.deform===true) return paintLimb(c,m,p,{side},'forearm',m.rig.appearance.style.fabric)
     const {arm:a}=limb(p,side), {skin,edge}=colors(m), s=unit(m)
     brush(c,edge).tube([a.joint,a.tip],(16+8*overlap(m))*s,skin,1.9*s)
   },
