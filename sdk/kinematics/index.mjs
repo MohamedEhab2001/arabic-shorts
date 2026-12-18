@@ -4,6 +4,7 @@ import {identity,pose,audit,contactError} from './integrity.mjs'
 import {director} from './director.mjs'
 export {performer} from './profile.mjs'
 export {director,pose,audit,contactError}
+export {fall} from './fall.mjs'
 export {strike} from './strike.mjs'
 export {talk} from './speech.mjs'
 

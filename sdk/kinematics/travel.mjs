@@ -23,7 +23,7 @@ export function stairs(m,t,{count=5,rise=29*(m.thigh+m.shin)/229,run=88*(m.thigh
  if(!moving)plants.push({s,world})
  }
  const swing=Math.sin(Math.PI*(phase-.5))
- const hands=Object.fromEntries([-1,1].map(s=>[s,{fk:{pitch:-26+s*29*swing,bend:quiet?72:52,abduct:s*6}}]))
+ const hands=Object.fromEntries([-1,1].map(s=>[s,{fk:{pitch:-26+s*29*swing,bend:quiet?72:53+s*6*Math.cos(Math.PI*phase),abduct:s*6}}]))
  return {root,plants,action:{time:t,drop,yaw:90,feet,hands,dynamic:true,face:{vertical:down?.85:.25,tilt:down?.12:0},rig:{spine:down?3:13},follow:{cloth:.14,bag:.16*swing,hem:.32*swing}}}
 }
 export function seated(m,u){
@@ -32,7 +32,7 @@ export function seated(m,u){
  const back=-k*m.thigh*.94,feet={},hands={}
  for(const s of [-1,1]){
  feet[s]=[s*(m.hip+2),m.floor-sole-drop*k,-back]
- hands[s]={fk:{pitch:-12+17*k,bend:22+66*k,abduct:s*9}}
+ hands[s]={fk:{pitch:-12+17*k+s*8*k,bend:22+(52+s*4)*k,abduct:s*9}}
  }
  return {back,seatHeight:m.shin+sole-9,action:{yaw:90,drop:k*drop,feet,hands,dynamic:true,rig:{spine:30*Math.sin(Math.PI*k)+3*k},follow:{bag:.19*Math.sin(Math.PI*k),hem:.5*k,cloth:.08}}}
 }

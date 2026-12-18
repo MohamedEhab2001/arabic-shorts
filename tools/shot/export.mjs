@@ -12,6 +12,7 @@ import {pose, audit, contactError, director, talk} from '../../sdk/kinematics/in
 import {orient, gait, identity, plus} from '../../sdk/kinematics/integrity.mjs'
 import {projectHand} from '../../sdk/kinematics/digits.mjs'
 import {grasp} from '../../sdk/kinematics/objects.mjs'
+import {reachGrip} from '../../sdk/kinematics/director.mjs'
 import {expression} from '../../sdk/kinematics/expression.mjs'
 
 const record = v => v && typeof v === 'object' && !Array.isArray(v)
@@ -89,7 +90,14 @@ function place(spec,players,models,obj,t) {
     const receiver=players[actor], m=models[actor], a=receiver.action
     const [u,v]=base(receiver), k=host.scale/receiver.scale
     const point=[(x-u)/receiver.scale+(item.x+dx)*k,(y-v)/receiver.scale+(item.y+dy)*k,item.depth*k]
-    const yaw=a.yaw??0, angle=side*Math.PI/2+item.tilt, pole=[side*.6,1,-.24]
+    // Keep the elbow behind the reaching hand in presentation space,
+    // even when the actor turns or raises a tilted shaft above the chest.
+    const yaw=a.yaw??0, angle=side*Math.PI/2+item.tilt
+    const relaxed=[.35*side,1,-.22]
+    // Bias high reaches downwards so the elbow clears the shoulder in projection.
+    const raised=Math.min(1,Math.max(0,-point[1]/(.31*(m.arm+m.fore))))
+    const reaching=[-Math.sin(angle),1.4+raised+Math.cos(angle),.72]
+    const pole=orient(-yaw).rotate(relaxed.map((x,i)=>x+(reaching[i]-x)*reach))
     const hand=grasp(m,side,point,obj,{yaw,angle,pole})
     if (m.rig) {
       const shape=selectGrip(obj)
@@ -99,10 +107,7 @@ function place(spec,players,models,obj,t) {
     if (reach<0 || reach>1 || a.hands?.[side]) throw Error('Invalid grip assignment')
     const rest=orient(-yaw).rotate([side*m.span*2.18,(m.arm+m.fore)*.7,m.span*1.06])
     a.hands??={}
-    a.hands[side]=reach===1 ? hand : {
-      kind:'open',angle:side*2.72+reach*(angle-side*2.72),pole,
-      at:rest.map((n,i)=>n+reach*(hand.at[i]-n))
-    }
+    a.hands[side]=reachGrip(m,side,hand,rest,reach,side*2.72)
     if (wrap) {
       a.contactPlanes??={}
       a.contactPlanes[side]={depth:item.z*k,wrap:true}
