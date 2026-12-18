@@ -30,7 +30,16 @@
       "properties":{
         "palette":{"type":"object","required":["skin","edge","trim"],"additionalProperties":{"type":"string","pattern":"^#[0-9a-fA-F]{6}$"}},
         "parts":{"type":"array","uniqueItems":true,"items":{"$ref":"#/$defs/id"}},
-        "style":{"type":"object"},
+        "style":{"type":"object","properties":{"deform":{"type":"boolean"}},
+          "if":{"required":["deform"],"properties":{"deform":{"const":true}}},
+          "then":{"properties":{"fabric":{"type":"object","properties":{
+            "arm":{"$ref":"#/$defs/widths"},"leg":{"$ref":"#/$defs/widths"},
+            "blend":{"type":"number","minimum":0.1,"maximum":1},
+            "roundness":{"type":"number","minimum":1,"maximum":3},
+            "unit":{"type":"number","minimum":0.1,"maximum":12},
+            "sleeveWidth":{"type":"number","minimum":1,"maximum":600},
+            "sleeve":{"anyOf":[{"const":0},{"type":"number","minimum":0.32,"maximum":1}]}
+          },"additionalProperties":{"type":"string","pattern":"^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"}}}}},
         "overlap":{"type":"number","minimum":0,"maximum":0.45}
       }
     },
@@ -57,6 +66,7 @@
         "side":{"$ref":"#/$defs/view"},"back34":{"$ref":"#/$defs/view"},"back":{"$ref":"#/$defs/view"}}}
   },
   "$defs":{
+    "widths":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":0.1,"maximum":600}},
     "id":{"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_][A-Za-z0-9_.-]*$"},
     "size":{"type":"number","exclusiveMinimum":0,"maximum":10000},
     "view":{"type":"object","required":["yaw"],"additionalProperties":false,

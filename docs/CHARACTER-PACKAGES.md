@@ -49,3 +49,39 @@ Attachment anchors include wrist, hip, neck, chest and hem. Hem defaults to the 
 ## Approval and regression
 
 After visual review, run `python3 shorts.py rig lock project/characters/guest`. This command creates an exclusive digest of canonical package data and declared image contents. Subsequent checks and renders reject modified locked data. Create a separate revision to make changes, review it and lock it independently. The digest excludes custom painter code, external voice and scenery. The render cache additionally considers renderer code, trusted artwork modules, assets and the resolved cast. Keep visual references for custom painters separately. Geometry checks do not prove that a sleeve was painted correctly or that a door panel left the fingers visible. Recheck those rendered frames on an artwork change.
+
+## Mesh deformation
+
+For a new revision of a character, set `style.deform` to true in appearance.json. Leave the field out to retain the earlier painter. An example style for a human figure with a rolled cuff follows.
+
+```json
+{
+  "deform": true,
+  "fabric": {
+    "arm": [27, 20, 16],
+    "leg": [34, 26, 18],
+    "sleeve": 0.82,
+    "sleeveWidth": 36,
+    "cuff": "#ffd580",
+    "blend": 0.35,
+    "roundness": 1.45
+  }
+}
+```
+
+The arm and leg arrays give full widths at the root, hinge and tip in model coordinates. The blend fraction is relative to the shorter bone on either side of the joint. A sleeve of zero selects an arm band. The vector cuff uses a fraction of upper arm length between 0.32 and 1. Use layered artwork for longer garments. Set garment, ink, trim, trimShadow, trimLight, seam and gaiter to hex colors as needed. The default painter derives widths from shoulder span if omitted. For a custom painter, call paintLimb from sdk/mesh/fabric.mjs for each leg, sleeve and forearm depth pass. Use the same posed limb object for these passes and sample a new pose each frame.
+
+Limb segments share a single strip with a common row at the hinge. Skin weights vary smoothly across the joint. A tangent arc and an angle-driven outer contour compensate for shortening at tight bends. Torso width follows a bounded compression estimate. Folds follow the local rails and body tension. These are drawing controls. They do not calculate textile collisions or infer the anatomy of a flat portrait.
+
+Registered sleeve, forearm, thigh and shin PNGs use piecewise affine mapping of paired color and ink images onto the same hinge. Author the resting segment down the image Y axis, pivot it at the proximal joint and extend the fill through the joint. Near-zero projected length falls back to the registered rigid drawing. Check the silhouette and depth order for arms pointing into the camera, tight folds and poses where two limbs overlap. Default vector limbs and registered PNGs can share a package. A third-party painter owns its drawing implementation.
+
+### Exporting geometry
+
+```sh
+python3 shorts.py rig check project/characters/guest
+python3 shorts.py rig mesh project/characters/guest --output project/guides/guest-r2
+```
+
+Use a new directory for each export. The manifest records the package digest. limbs.json holds rest vertices, triangle indices, normals and two normalized weights per point. Every registered color layer also yields a separate alpha-derived mesh and an RGBA normal map. The raster mesh preserves holes, islands and pixel edges. Mask alpha is thresholded at 128. A two-pass distance field approximates a rounded section with peak relief near one fifth of the local full width. The image guides use pixels and Y down. The procedural guides use model units. Normals face the camera along positive Z. Skinning guides are reusable inputs to lighting work. The export does not change the shader, require Blender or install a new rendering backend.
+
+To check a new shape, compare the same pose and camera with deformation disabled and enabled. Include a 120-degree bend in the plane of the screen. Compare total triangle area against rest, inspect triangle orientation separately, and verify wrist and ankle placement. Genuine foreshortening changes projected area. Replay grips and inspect the rendered hand at the handle. A passing geometry check alone cannot approve the artwork.

@@ -26,9 +26,10 @@ def dispatch(request, drivers):
 
 def register(sub):
     r = sub.add_parser("rig", help="Create or validate a character package")
-    r.add_argument("operation", choices=("init","check","lock"))
+    r.add_argument("operation", choices=("init","check","lock","mesh"))
     r.add_argument("directory", type=Path)
     r.add_argument("--name")
+    r.add_argument("--output", type=Path, help="New directory for mesh guides")
     p = sub.add_parser("shot", help="Render a local character shot")
     p.add_argument("source", type=Path)
     p.add_argument("--output", type=Path, required=True)
