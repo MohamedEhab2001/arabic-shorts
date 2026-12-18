@@ -1,3 +1,4 @@
+import {carrier} from './carrier.mjs'
 import {skeleton,avoidTorso,chain} from './skeleton.mjs'
 import {makeHand,drawArticulatedHand,gripCenter,validateContact} from './digits.mjs'
 // Actor space in design units. +Y down, +Z toward viewer. Anatomical left is +X.
@@ -102,6 +103,10 @@ export function attach(spec,pose){
  const side=gear.side??1
  const limb=pose.limbs.find(v=>v.side===side),a=limb.arm
  let at,z
+ if(gear.anchor==='hip'&&gear.motion==='bag'){
+   const mount=carrier(spec,pose,gear)
+   return {slot:'accessory',gear,side:mount.side,at:mount.at,z:mount.z,mount}
+ }
  if(gear.anchor==='wrist'){
  const back=sub(a.joint,a.tip),projected=hypot(back[0],back[1])
  const length=hypot(...back),margin=17*(limb.hand?.spec.scale??1)

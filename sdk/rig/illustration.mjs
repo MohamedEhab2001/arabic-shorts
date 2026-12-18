@@ -142,10 +142,19 @@ export const illustration={
   accessory(c,m,p,item) {
     const {gear}=item
     const {trim,garment}=colors(m), {oval,path}=brush(c,gear.anchor==='hip'?garment:trim)
-    const s=unit(m), {at:[x,y],angle}=placement(p,item)
+    const s=unit(m), {at:[x,y],angle,anchor,root,width}=placement(p,item)
+    if(anchor){
+      c.strokeStyle=trim
+      c.lineWidth=8*s
+      c.lineCap='round'
+      c.beginPath()
+      c.moveTo(...root)
+      c.lineTo(...anchor)
+      c.stroke()
+    }
     c.translate(x,y)
     c.rotate(angle)
-    c.scale(s,s)
+    c.scale(s*(width??1),s)
     if (gear.anchor==='hip') {
       path('M-30 -22H30V29Q0 37 -30 29Z',garment,3)
       path('M-31 -23H31V-4Q0 15 -31 -4Z',trim,3)

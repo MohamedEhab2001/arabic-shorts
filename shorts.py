@@ -2,6 +2,7 @@
 """Arabic animated-maps YouTube Shorts pipeline.
 
   python3 shorts.py make episodes/<id>                         # the one command: check, voice, render, publishing files
+  python3 shorts.py make shot.json --backend blender --output finished.mp4
   python3 shorts.py check episodes/<id> [--fix]                # shot plan, assets, sources and title, before rendering
   python3 shorts.py publish episodes/<id>                      # thumbnail + .youtube.json again, after editing "youtube"
   python3 shorts.py build episodes/suez --variant egy msa      # render both variants with their default voices
@@ -880,6 +881,14 @@ def main():
         b.add_argument("--no-word-sync", action="store_true", help="captions by line only, without the word-by-word highlight")
         b.add_argument("--motion-blur", type=int, default=1, help="light motion blur: N moments blended per frame (try 3; render takes N times longer)")
         if name == "make":
+            b.add_argument("--backend", choices=("native","blender"), default="native",
+                           help="native episode or optional Blender finish of a local v1 shot manifest")
+            b.add_argument("--output", type=Path, help="New delivery MP4 for a Blender shot")
+            b.add_argument("--archive", type=Path, help="New directory for linear EXRs and display PNGs")
+            b.add_argument("--lookdev", type=Path, help="Local JSON grade and effects")
+            b.add_argument("--frames", type=Path, help="Prepainted shot plates from 000000.png")
+            b.add_argument("--art", type=Path, help="Trusted artwork module for the shot")
+            b.add_argument("--cast", action="append", default=[], metavar="ROLE=DIRECTORY")
             b.add_argument("--no-originality", "--legacy", dest="no_originality", action="store_true", help="skip the originality and style checks (re-render of an episode made before them)")
         mode = b.add_mutually_exclusive_group()
         mode.add_argument("--per-scene-tts", dest="batch_tts", action="store_false", help="override batch mode with one TTS request per scene")
@@ -924,6 +933,16 @@ def main():
     sub.add_parser("maps", help="Inspect animated-maps presets").add_argument("action", choices=["capabilities"])
     storytelling.register(sub)
     a = ap.parse_args(None if len(sys.argv) > 1 else ["start", "--questions"])
+    if a.cmd == "make":
+        if a.backend == "blender":
+            from tools.shot.delivery import make
+            try:
+                result = make(a)
+            except (ValueError, OSError, RuntimeError) as exc:
+                ap.error(str(exc))
+            return print(json.dumps(result, ensure_ascii=False))
+        if a.output or a.archive or a.lookdev or a.frames or a.art or a.cast:
+            ap.error("Shot delivery options require --backend blender")
     if a.cmd == "studio":
         return studio.run(ap, a)
     if a.cmd in ("shot", "rig"):

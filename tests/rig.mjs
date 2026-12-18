@@ -68,3 +68,27 @@ assert.notEqual(track[48].bag,track[48].cloth)
 assert.ok(Math.abs(track[50].bag)>.001 && Math.abs(track.at(-1).bag)<.0001)
 assert.deepEqual(track,inertia(wearable,samples,24))
 assert.equal(anchored(wearable,pose(wearable,{follow:track[48]}))[1].angle,track[48].bag)
+
+// Inspect the painted anchor, including the attachment offset in the rotated
+// bag's own coordinate system. Swinging must not move the end of the strap.
+for(const scale of [.68,1,1.47]) for(const side of [-1,1]){
+  const spec=Object.fromEntries(Object.entries(model).map(([key,value])=>[key,value*scale]))
+  spec.gear=[{id:'crossbody',side,anchor:'hip',motion:'bag',position:[side*73*scale,146*scale,0]}]
+  let last
+  for(let yaw=-180;yaw<=180;yaw++){
+    const [still]=anchored(spec,pose(spec,{yaw}))
+    if(last)assert.ok(Math.hypot(...still.anchor.map((v,i)=>v-last[i]))<3.4*scale)
+    last=still.anchor
+    if(Math.abs(yaw)<=45)assert.ok(still.z>0)
+    if(yaw===side*90)assert.ok(still.z<0)
+    for(const angle of [-.42,.36]){
+      const [bag]=anchored(spec,pose(spec,{yaw,follow:{bag:angle}}))
+      assert.deepEqual(bag.anchor,still.anchor)
+      assert.deepEqual(bag.root,still.root)
+      const [dx,dy]=still.anchor.map((v,i)=>v-still.at[i])
+      const x=bag.at[0]+dx*Math.cos(angle)-dy*Math.sin(angle)
+      const y=bag.at[1]+dx*Math.sin(angle)+dy*Math.cos(angle)
+      assert.ok(Math.hypot(x-bag.anchor[0],y-bag.anchor[1])<1e-7)
+    }
+  }
+}
