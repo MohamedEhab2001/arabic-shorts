@@ -9,7 +9,8 @@ import {plantTrack} from './plants.mjs'
 import path from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {pose, audit, contactError, director, talk} from '../../sdk/kinematics/index.mjs'
-import {orient, gait, identity, plus} from '../../sdk/kinematics/integrity.mjs'
+import {orient, gait, identity, plus, sub, solve as chain} from '../../sdk/kinematics/integrity.mjs'
+import {ramp} from '../../sdk/kinematics/dynamics.mjs'
 import {projectHand} from '../../sdk/kinematics/digits.mjs'
 import {grasp} from '../../sdk/kinematics/objects.mjs'
 import {reachGrip} from '../../sdk/kinematics/director.mjs'
@@ -77,18 +78,43 @@ function solve(m,player,objects) {
   for (const prop of player.items) prop.world=world([prop.x,prop.y,prop.depth])
 }
 
+// Limit elbow retreat during a handoff. In camera space the possible elbows
+// form a circle normal to the shoulder-wrist axis. Rotate the bend around it,
+// keeping the wrist, grip and both bone lengths fixed.
+function handoffPole(m,side,root,hand,yaw) {
+  const camera=orient(yaw), pole=camera.rotate(hand.pole)
+  const {joint,tip}=chain(root,camera.rotate(hand.at),pole,m.arm,m.fore)
+  const lag=side*(root[0]-joint[0])/m.arm, limit=.03
+  const delta=sub(tip,root), length=Math.hypot(...delta)
+  const weight=ramp(lag,limit,limit+.08)*ramp(hand.reach,0,.6)*ramp(delta[1]/m.arm,-.21,.14)
+  if (!weight) return hand.pole
+  const [x,y,z]=delta.map(v=>v/length), q=Math.hypot(y,z)
+  const center=(length**2+m.arm**2-m.fore**2)/(2*length)
+  const radius=Math.sqrt(Math.max(0,m.arm**2-center**2))
+  // Fade out on a straight arm or an axis parallel to screen X.
+  const influence=weight*ramp(z,0,.15)*ramp(q*radius/m.arm,.02,.1)
+  if (!influence) return hand.pole
+  // Horizontal and downward directions in the circle plane.
+  const across=[q,-x*y/q,-x*z/q], down=[0,z/q,-y/q]
+  const bend=joint.map((v,i)=>(v-root[i]-delta[i]*center/length)/radius)
+  const blend=influence*ramp(bend[1]*down[1]+bend[2]*down[2],0,.2)
+  const u=Math.max(-.96,Math.min(.96,(-side*limit*m.arm-x*center)/(q*radius)))
+  const v=Math.sqrt(1-u*u)
+  return orient(-yaw).rotate(bend.map((b,i)=>b+blend*(u*across[i]+v*down[i]-b)))
+}
+
 // One physical prop may have two simultaneous grips, even across differently sized actors.
 function place(spec,players,models,obj,t) {
   const {id,owner,grips=[],...tracks}=spec
   const item={id,z:obj.layer??52,depth:obj.depth??60,scale:1,tilt:0,...track(tracks,t)}
   const host=players[owner]
   host.items.push(item)
-  const base=a=>origin(models[a.actor],a,pose(models[a.actor],a.action))
-  const [x,y]=base(host)
-  for (const grip of grips) {
-    const {actor,side,wrap=false,reach=1,dx=0,dy=0}=track(grip,t)
+  const [x,y]=origin(models[owner],host,pose(models[owner],host.action))
+  const bindings=grips.map(grip=>track(grip,t))
+  for (const {actor,side,wrap=false,reach=1,dx=0,dy=0} of bindings) {
     const receiver=players[actor], m=models[actor], a=receiver.action
-    const [u,v]=base(receiver), k=host.scale/receiver.scale
+    const before=pose(m,a)
+    const [u,v]=origin(m,receiver,before), k=host.scale/receiver.scale
     const point=[(x-u)/receiver.scale+(item.x+dx)*k,(y-v)/receiver.scale+(item.y+dy)*k,item.depth*k]
     // Keep the elbow behind the reaching hand in presentation space,
     // even when the actor turns or raises a tilted shaft above the chest.
@@ -107,7 +133,25 @@ function place(spec,players,models,obj,t) {
     if (reach<0 || reach>1 || a.hands?.[side]) throw Error('Invalid grip assignment')
     const rest=orient(-yaw).rotate([side*m.span*2.18,(m.arm+m.fore)*.7,m.span*1.06])
     a.hands??={}
-    a.hands[side]=reachGrip(m,side,hand,rest,reach,side*2.72)
+    const target=a.hands[side]=reachGrip(m,side,hand,rest,reach,side*2.72)
+    const others=bindings.filter(g=>g.actor!==actor)
+    if (others.length) {
+      const root=before.limbs.find(l=>l.side===side).arm.root
+      // Withdraw the upper hand sideways before lowering it past a second
+      // grip. Ease back to rest after the hands have passed each other.
+      if (reach>0 && reach<1) {
+        const lower=Math.max(...others.map(g=>ramp(((g.dy??0)-dy)*k/m.fore,0,.2)*(g.reach??1)))
+        const arc=lower*(1-reach**9)*ramp(reach,0,.42)
+        target.at=plus(target.at,orient(-yaw).rotate([-side*.35*m.fore*arc,-.09*m.fore*arc,0]))
+      }
+      target.pole=handoffPole(m,side,root,target,yaw)
+      // A shared prop in front of the body should keep the entire reaching
+      // arm visible when the elbow crosses the torso depth during transfer.
+      if (!wrap && point[2]>0) {
+        a.contactPlanes??={}
+        a.contactPlanes[side]??={depth:0}
+      }
+    }
     if (wrap) {
       a.contactPlanes??={}
       a.contactPlanes[side]={depth:item.z*k,wrap:true}
