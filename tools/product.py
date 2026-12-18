@@ -28,6 +28,7 @@ def files():
     yield "docs/SHOT.md"
     yield "docs/CHARACTER-PACKAGES.md"
     groups = {
+        "sdk/performance": "acting.mjs contact.mjs index.mjs movement.mjs",
         "sdk/lighting": "air.mjs contact.mjs index.mjs material.mjs projection.mjs shot.mjs surface.mjs",
         "sdk/mesh": "bend.mjs fabric.mjs hand.mjs limb.mjs proxy.mjs skin.mjs texture.mjs trace.mjs volume.mjs",
         "sdk/rig": "face.mjs gear.mjs hands.mjs illustration.mjs layers.mjs skeleton.mjs views.mjs",

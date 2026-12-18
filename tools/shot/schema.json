@@ -121,6 +121,7 @@
       "required": ["start", "end", "players"],
       "properties": {
         "start": {"type": "number"}, "end": {"type": "number"},
+        "cadence": {"enum": ["ones","twos"]},
         "players": {"type": "array", "items": {"$ref": "#/$defs/player"}},
         "props": {"type": "array", "items": {"$ref": "#/$defs/prop"}},
         "camera": {
@@ -130,6 +131,28 @@
             "zoom": {"$ref": "#/$defs/track"}
           }
         }
+      }
+    },
+    "unit": {"type":"number","minimum":0,"maximum":1},
+    "strength": {"type":"number","minimum":0,"maximum":1.5},
+    "performance": {
+      "type":"object","additionalProperties":false,
+      "properties":{
+        "kind":{"enum":["walk","run","turn","brake","stairs","sit","rise","fall","lift","reach","door","give","receive","react","speak","listen","dialogue"]},
+        "style":{"enum":["neutral","confident","nervous"]},
+        "profile":{"type":"object","additionalProperties":false,"properties":{
+          "confidence":{"$ref":"#/$defs/unit"}, "tension":{"$ref":"#/$defs/unit"},
+          "energy":{"$ref":"#/$defs/unit"}, "reaction":{"$ref":"#/$defs/unit"},
+          "courage":{"$ref":"#/$defs/unit"}, "hesitation":{"$ref":"#/$defs/unit"},
+          "walk":{"$ref":"#/$defs/strength"}, "gestures":{"$ref":"#/$defs/strength"},
+          "exaggeration":{"$ref":"#/$defs/strength"}
+        }},
+        "intensity":{"$ref":"#/$defs/unit"}, "load":{"type":"number","minimum":0},
+        "emotion":{"enum":["fear","anger","surprise","sarcasm"]},
+        "target":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-1,"maximum":1}},
+        "focusAt":{"type":"number"}, "beat":{"type":"number"}, "trigger":{"type":"number"},
+        "impact":{"type":"number"}, "side":{"enum":[-1,1]}, "locked":{"type":"boolean"},
+        "beats":{"type":"array","items":{"type":"number","minimum":0}}
       }
     },
     "player": {
@@ -145,6 +168,7 @@
         "advance": {"type": "boolean"}, "tracks": {"type": "object"},
         "fit": {"type":"object","required":["anchor","length"],"additionalProperties":false,
           "properties":{"anchor":{"enum":["shoulders","floor","stride"]},"length":{"$ref":"#/$defs/positive"}}},
+        "performance": {"$ref":"#/$defs/performance"},
         "lockFeet": {"type": "boolean"},
         "emotion": {"type": "string"}, "options": {"type": "object"},
         "speaker": {"type": "string"}

@@ -1,5 +1,6 @@
 // Absolute-time sampler. Renderer inputs contain data only, never executable cues.
 import fs from 'node:fs'
+import {perform,poseFrame} from '../../sdk/performance/index.mjs'
 import {structure,fit,centers} from '../../sdk/rig/skeleton.mjs'
 import {inertia,anchored} from '../../sdk/rig/gear.mjs'
 import {act,speechTrack,gaze} from '../../sdk/rig/face.mjs'
@@ -211,15 +212,17 @@ export function sampler(data,rows=[]) {
   return frame=>{
     if (!Number.isInteger(frame)||frame<0||frame>=Math.round(data.duration*data.fps)) throw Error('Frame outside shot')
     const time=frame/data.fps, clip=clips.find(c=>c.start<=time&&time<c.end)
-    const t=time-clip.start, camera={x:w/2,y:h/2,zoom:1,...track(clip.camera??{},t)}
+    const held=poseFrame(frame,firstFrame(clip.start),clip.cadence)
+    const actorTime=held/data.fps, t=actorTime-clip.start
+    const camera={x:w/2,y:h/2,zoom:1,...track(clip.camera??{},time-clip.start)}
     if (!(camera.zoom>0)) throw Error('Camera zoom must be positive')
     const players=Object.create(null)
     for (const p of clip.players) {
-      let {x,y,scale,action,sample}=samplePlayer(p,t,time)
-      if (p.locked) x=p.locked[frame-p.first]
-      if (p.views) action.view=p.views[frame-p.first]
+      let {x,y,scale,action,sample}=samplePlayer(p,t,actorTime)
+      if (p.locked) x=p.locked[held-p.first]
+      if (p.views) action.view=p.views[held-p.first]
       if (p.follow) {
-        action.follow=p.follow[frame-p.first]
+        action.follow=p.follow[held-p.first]
         action.dynamic=true
       }
       const items=[]
@@ -232,7 +235,41 @@ export function sampler(data,rows=[]) {
     }
     for (const spec of clip.props??[]) place(spec,players,models,objects[spec.id],t)
     const cast=clip.players.map(({actor})=>players[actor])
-    gaze(cast,rows,time)
+    // Solve shared props first so both participants use identical hard constraints.
+    for (const p of clip.players) {
+      if (!p.performance) continue
+      const player=players[p.actor], m=models[p.actor], a=player.action
+      const cue={kind:a.move??(p.action==='climb'?'stairs':p.action??'react'),
+        time:t,duration:clip.end-clip.start,down:p.options?.down,
+        load:p.weight??objects[p.target]?.mass,...p.performance}
+      if (cue.kind==='dialogue') {
+        const row=rows.find(r=>!r.offscreen && r.t<=actorTime && actorTime<r.t+r.d)
+        if (!row) continue
+        cue.kind=p.speaker===row.r?'speak':'listen'
+        cue.time=actorTime-row.t
+        cue.duration=row.d
+        cue.beats??=row.subs?.length?row.subs.flatMap(([start])=>[start+.18,start+.7]):undefined
+      }
+      const load=player.items.find(item=>item.up!=null)
+      if (load) {
+        const obj=objects[load.id]
+        if (obj.height && obj.width) {
+          const r=Math.min(obj.width,obj.height/2)
+          cue.colliders=[{a:[load.x,load.y-obj.height+r,load.depth],b:[load.x,load.y-r,load.depth],r}]
+        }
+      }
+      const next=perform(m,a,cue)
+      if (load && objects[load.id].height) {
+        const obj=objects[load.id]
+        const ceiling=load.y-obj.height-(obj.shoulderGap??0)
+        if (pose(m,next).limbs.some(l=>l.arm.root[1]>ceiling+1e-6)) {
+          player.action={...a,face:next.face,look:next.look,follow:next.follow}
+          continue
+        }
+      }
+      player.action=next
+    }
+    gaze(cast,rows,actorTime)
     for (const a of cast) solve(models[a.actor],a,objects)
     const row=rows.find(r=>time>=r.t && time<r.t+r.d)
     const caption=row?.subs?.findLast(([start])=>start<=time-row.t)?.[1]??''
