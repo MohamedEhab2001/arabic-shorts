@@ -19,7 +19,7 @@ def digest(path):
 
 def fingerprint(req, data, versions):
     root = HERE.parents[1]
-    inputs = {'shot': digest(req.source)}
+    inputs = {'shot': digest(req.source), 'actors': data.get('actors')}
     for field in MEDIA:
         if field in data:
             inputs[field] = digest(req.source.resolve().parent / data[field])

@@ -55,3 +55,5 @@ Optional per-channel strategy, rendering, metrics and review commands are docume
 ## Character shot export
 
 For an optional standalone animation with local media and timed speech see the shot guide in `docs/SHOT.md`. The default Light path needs no Blender installation. Advanced adds WebGL2 and Cinematic adds Blender relief lighting. Keep client art modules, audio, scene manifests and caches in separate private folders.
+
+To fit a new character to an existing role, start with the guide in `docs/CHARACTER-PACKAGES.md`. A local package can be exchanged without editing the engine.

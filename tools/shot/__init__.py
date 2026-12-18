@@ -13,6 +13,7 @@ class Request:
     art: Path | None = None
     strict: bool = False
     cache: Path | None = None
+    cast: tuple = ()
 
 
 def dispatch(request, drivers):
@@ -24,9 +25,14 @@ def dispatch(request, drivers):
 
 
 def register(sub):
+    r = sub.add_parser("rig", help="Create or validate a character package")
+    r.add_argument("operation", choices=("init","check","lock"))
+    r.add_argument("directory", type=Path)
+    r.add_argument("--name")
     p = sub.add_parser("shot", help="Render a local character shot")
     p.add_argument("source", type=Path)
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--cast", action="append", default=[], metavar="ROLE=DIRECTORY")
     p.add_argument("--art", type=Path, help="Trusted local artwork module")
     p.add_argument("--backend", choices=(*TIERS, "auto"), default="light")
     p.add_argument("--strict", action="store_true", help="Disallow quality fallback")
@@ -34,5 +40,8 @@ def register(sub):
 
 
 def run(args):
+    if args.cmd == "rig":
+        from . import rig
+        return rig.run(args)
     from .pipeline import render
     return render(Request(**{k: getattr(args, k) for k in Request.__annotations__}))
