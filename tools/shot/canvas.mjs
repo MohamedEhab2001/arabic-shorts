@@ -44,7 +44,13 @@ export async function setup(data,mode,adapter,advanced) {
   const bg=canvas(W,H), fg=canvas(W,H), out=canvas(W,H)
   const b=bg.getContext('2d'), f=fg.getContext('2d'), c=out.getContext('2d')
   const plate=data.background?await image('background'):null
-  const artist=adapter?.create?await adapter.create(data):preview
+  const artists=new Map()
+  if (!adapter) for (const [role,m] of Object.entries(data.actors)) {
+    if (!m.rig) continue
+    const {packageArtist}=await import('/sdk/rig/layers.mjs')
+    artists.set(role,await packageArtist(m))
+  }
+  const artist=adapter?.create?await adapter.create(data):null
   if (adapter && !adapter.create) throw Error('Art module needs create(shot)')
   return row=>{
     const {camera,players,time}=row
@@ -79,7 +85,9 @@ export async function setup(data,mode,adapter,advanced) {
       b.fillRect(-r,-r,r*2,r*2)
       b.restore()
       f.save()
-      artist(f,data.actors[a.actor],a,row)
+      const draw=artist??artists.get(a.actor)??preview
+      for (const item of a.items) item.dimensions=data.objects[item.id]
+      draw(f,data.actors[a.actor],a,row)
       f.restore()
     }
     if (mode==='cinematic') return {background:bg.toDataURL(),subject:fg.toDataURL()}

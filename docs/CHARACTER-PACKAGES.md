@@ -1,0 +1,51 @@
+# Portable character packages
+
+The standalone shot renderer accepts a humanoid model per role. All three render paths consume the same resolved measurements, hand contacts, expression cues and sampled motion. Existing inline models and channel commands keep their behavior. See [SHOT.md](SHOT.md) for the renderer requirements and a minimal shot.
+
+## Try a new character
+
+From the engine directory, save the example from SHOT.md as project/shot.json. Create a new package outside the engine, customize the dimensions and colors, and check it before rendering.
+
+```sh
+python3 shorts.py rig init project/characters/guest
+python3 shorts.py rig check project/characters/guest
+python3 shorts.py shot project/shot.json --cast lead=project/characters/guest --output preview.mp4
+```
+
+The role name must already exist in the shot. Repeat --cast for additional roles. Alternatively, a role can point to a package under the shot folder as in `"actors":{"lead":{"package":"characters/guest"}}`. Relative paths are rooted at the shot for this form, and at the current working directory for --cast. The resolved model is used in temporary render data. The original shot stays unchanged.
+
+A package contains data only. An artist can provide a custom painter explicitly with --art. Trusted painters may read the prepared model from model.rig. Keep client names, voices, purchases, licensed images and the cache in private directories. The default illustration supports movement and is useful for fitting a new model. A bespoke character needs artwork for its own silhouette and clothing.
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| character.json | Stable ID, positive revision, schema version and declared capabilities |
+| skeleton.json | Half shoulder span, half hip width, arm and forearm lengths, thigh and shin lengths, pelvis height in chest coordinates, sole offset, floor and intrinsic scale |
+| appearance.json | Palette, style information, required parts and joint overlap as a fraction of limb width |
+| hands.json | Hand scale, available poses and optional five rows of three finger segment lengths |
+| expressions.json | Mouth shapes and named expression presets with numeric face controls |
+| accessories.json | Unique attachments with placement, optional motion and gain |
+| views/*.json | front, front34, side, back34 and back, with yaw 0, 45, 90, 135 and 180 degrees |
+| assets/ | Optional paired color and outline PNGs |
+| character.lock | Optional integrity digest for a reviewed package |
+
+The combined validation schema is in tools/shot/rig.schema.json. Each top-level group corresponds to a file, except views, which contains one file for each orientation. Positive Y points down. The ground is floor units below the neutral chest. The ankle-to-hip distance must fit the leg lengths. Character height is the intrinsic performer scale. The shot scale sets the final size in world units per model unit.
+
+## Art and motion
+
+An optional view layer can use `"layers":{"body":{"color":"assets/body.png","line":"assets/body-ink.png","pivot":[65,20],"width":130}}`. Both planes are nonempty RGBA PNGs of equal dimensions, at most 4096 pixels on either axis. Register their common pivot in pixels from the upper left. Keep lighting off the base color. Layer names include head, body, sleeve, forearm, hand, thigh, shin and shoe. Thigh and shin must be supplied together. A missing layer uses the default painter. Provide a .left suffix for a distinct negative yaw variant. The opposite horizontal orientation is used when that variant is absent. Rear views are selected separately. A small angular margin prevents flicker and one frame blends adjacent registered views. The vector painter uses continuous angles.
+
+The head and body are anchored at the chest, shoes at the ankle, hands at the wrist. Limb textures run downward from their proximal pivot. The default painter uses articulated fingers when holding an object or cued to gesture. Static head art cannot animate speech by itself. Use the vector head, or an explicit painter that draws the face. A custom painter is responsible for its own layer order, pivots, garment shape and speech.
+
+On a player, optional fit uses an anchor and a positive reference length in design units. With shoulders, the ground position adjusts to keep the reference chest level. With stride, the scale adjusts to match the reference total leg length. With floor, it matches the reference floor distance. For example, `"fit":{"anchor":"stride","length":229}` lets two sets of legs use the same authored path. Enable lockFeet for horizontal support correction. A changed reach still needs a reachable target.
+
+Use `"tracks":{"hands":{"1":{"shape":"point"}}}` for a free gesture. Supported names are rest, open, point, fist, cylinder, flat, pinch, palm, shake and waist. Bound contacts retain the five-finger solver around the local grip surface. Objects can specify handPose or a grip category. The current contact primitive approximates a handle. Check prop artwork and silhouettes separately for thin or unusual shapes.
+
+A speaker can have timed mouth keys or a voice envelope. Optional words rows on a speech cue have text, start and end in seconds relative to that cue. Arabic letter groups supply an approximate mouth sequence when timed keys are absent. An offscreen cue does not animate visible mouths. In the absence of an authored gaze, a listener looks towards the current speaker. A custom emotion preset is selected by the player's emotion field.
+
+Attachment anchors include wrist, hip, neck, chest and hem. Hem defaults to the pelvis. An optional motion channel is bag, cloth, hem, jewel or fixed. Damped motion is sampled in advance from body movement and the turn rate. Attachments sharing a channel follow its track. Actors are rendered from data, with contact checks before loading a renderer. The Blender pass receives the same guides as the Canvas and WebGL paths.
+
+## Approval and regression
+
+After visual review, run `python3 shorts.py rig lock project/characters/guest`. This command creates an exclusive digest of canonical package data and declared image contents. Subsequent checks and renders reject modified locked data. Create a separate revision to make changes, review it and lock it independently. The digest excludes custom painter code, external voice and scenery. The render cache additionally considers renderer code, trusted artwork modules, assets and the resolved cast. Keep visual references for custom painters separately. Geometry checks do not prove that a sleeve was painted correctly or that a door panel left the fingers visible. Recheck those rendered frames on an artwork change.

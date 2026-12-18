@@ -10,7 +10,7 @@ from PIL import __version__ as pillow_version
 from . import cache
 from .backends import command, resolve
 from .finish import encode
-from .manifest import HERE, load
+from .manifest import HERE, load, MEDIA
 
 
 def render(req):
@@ -20,7 +20,7 @@ def render(req):
     if req.art and (not req.art.is_file() or req.art.suffix != '.mjs'):
         raise ValueError('Expected a trusted .mjs artwork module')
     req = replace(req, source=req.source.resolve(), art=req.art.resolve() if req.art else None)
-    data = load(req.source)
+    data = load(req.source,req.cast,req.art is not None)
     req.output.parent.mkdir(exist_ok=True, parents=True)
 
     def execute(current, versions):
@@ -32,15 +32,21 @@ def render(req):
             out = work/'render.mp4'
             details = cache.restore(req.cache,key,out) if key else None
             if details is None:
+                source = req.source
+                if any('rig' in item for item in data['actors'].values()):
+                    # Isolate the resolved cast from the original script and relative media.
+                    source = work/'resolved.json'
+                    media = {k:str(req.source.parent/data[k]) for k in MEDIA if k in data}
+                    source.write_text(json.dumps(data | media), encoding='utf8')
                 try:
-                    command(['node', HERE/'export.mjs',req.source,work/'timeline.jsonl'])
+                    command(['node', HERE/'export.mjs',source,work/'timeline.jsonl'])
                 except RuntimeError as exc:
                     raise ValueError(f'Motion export failed. {exc}') from exc
-                command(['node', HERE/'browser.mjs',req.source,work,mode,*([req.art] if req.art else [])])
+                command(['node', HERE/'browser.mjs',source,work,mode,*([req.art] if req.art else [])])
                 details = {'frames':round(data['duration']*data['fps']), 'duration':data['duration']}
                 if mode == 'cinematic':
                     command([os.getenv('BLENDER_PATH') or 'blender','-b','--factory-startup','--disable-autoexec',
-                             '-t','4','--python-exit-code','1','-P',HERE/'blender.py','--',req.source,work])
+                             '-t','4','--python-exit-code','1','-P',HERE/'blender.py','--',source,work])
                     details['blender'] = json.loads((work/'blender.json').read_text(encoding='utf8'))
                 encode(current,data,work,out)
                 if key:

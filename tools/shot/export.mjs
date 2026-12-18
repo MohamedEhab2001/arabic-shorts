@@ -1,5 +1,10 @@
 // Absolute-time sampler. Renderer inputs contain data only, never executable cues.
 import fs from 'node:fs'
+import {structure,fit,centers} from '../../sdk/rig/skeleton.mjs'
+import {inertia,anchored} from '../../sdk/rig/gear.mjs'
+import {act,speechTrack,gaze} from '../../sdk/rig/face.mjs'
+import {applyHands,selectGrip,handPose} from '../../sdk/rig/hands.mjs'
+import {bakeViews} from '../../sdk/rig/views.mjs'
 import {plantTrack} from './plants.mjs'
 import path from 'node:path'
 import {pathToFileURL} from 'node:url'
@@ -32,11 +37,15 @@ function origin(m,player,p) {
           player.y + (p.offset-m.floor)*player.scale]
 }
 
-function solve(m,player) {
+function solve(m,player,objects) {
+  if (m.rig && player.action.hands) {
+    player.action.handShapes=map(player.action.hands,h=>h.shape??h.kind??null)
+  }
   const p=pose(m,player.action)
   const issues=audit(m,p), [x,y]=origin(m,player,p), k=player.scale
   const world = ([a,b,c]) => [x+k*a,y+k*b,k*c]
   const points={chest:world(p.chest)}
+  if (m.rig) Object.assign(points,map(centers(m,p),world))
   for (const limb of p.limbs) {
     const {side,arm,leg,hand,graspAt}=limb, s=side===1?'L':'R'
     if (graspAt) {
@@ -52,7 +61,17 @@ function solve(m,player) {
       })
     }
   }
+  if (m.rig && player.items.length) {
+    for (const item of player.items) {
+      if (!Number.isFinite(item.scale) || item.scale<=0) issues.push('invalid prop scale')
+      const obj=objects[item.id]
+      if (item.up!=null && obj.height && item.y-obj.height < Math.max(...p.limbs.map(l=>l.arm.root[1]))+(obj.shoulderGap??0)-1e-6) {
+        issues.push('load above shoulder clearance')
+      }
+    }
+  }
   if (issues.length) throw Error(player.actor+' '+issues.join(', '))
+  if (m.rig) player.attachments=anchored(m,p).map(item=>({...item,world:world(item.at)}))
   player.points=points
   for (const prop of player.items) prop.world=world([prop.x,prop.y,prop.depth])
 }
@@ -72,6 +91,11 @@ function place(spec,players,models,obj,t) {
     const point=[(x-u)/receiver.scale+(item.x+dx)*k,(y-v)/receiver.scale+(item.y+dy)*k,item.depth*k]
     const yaw=a.yaw??0, angle=side*Math.PI/2+item.tilt, pole=[side*.6,1,-.24]
     const hand=grasp(m,side,point,obj,{yaw,angle,pole})
+    if (m.rig) {
+      const shape=selectGrip(obj)
+      handPose(m,shape)
+      hand.shape=shape
+    }
     if (reach<0 || reach>1 || a.hands?.[side]) throw Error('Invalid grip assignment')
     const rest=orient(-yaw).rotate([side*m.span*2.18,(m.arm+m.fore)*.7,m.span*1.06])
     a.hands??={}
@@ -87,7 +111,9 @@ function place(spec,players,models,obj,t) {
 }
 
 export function sampler(data,rows=[]) {
+  rows=speechTrack(rows)
   const models=map(data.actors,m=>identity({revision:1,gear:[],palette:{skin:'#dfad80',trim:'#207076'},...m}))
+  for (const model of Object.values(models)) if (model.rig) structure(model)
   const objects=data.objects??{}, command=director(models,objects)
   const [w,h]=data.view??[data.width,data.height]
   const clips=data.clips.map(clip=>({...clip,players:clip.players.map(p=>{
@@ -100,12 +126,16 @@ export function sampler(data,rows=[]) {
   function samplePlayer(p,t,time) {
     const m=models[p.actor], seconds=(p.offset??0)+t*(p.speed??1)
     const sample=p.run(seconds), action=merge(sample.action,track(p.tracks??{},t))
-    const scale=track(p.scale,t)
+    const {scale,y:base}=fit(m,p,track(p.scale,t),track(p.y,t))
     if (!(scale>0)) throw Error('Scale must be positive')
-    if (p.emotion) action.face=expression(p.emotion,action.face)
-    if (p.speaker) action.face={...action.face,...talk(rows,p.speaker,time)}
+    applyHands(m,action,objects,p)
+    if (m.rig) act(m,action,p,rows,time)
+    else {
+      if (p.emotion) action.face=expression(p.emotion,action.face)
+      if (p.speaker) action.face={...action.face,...talk(rows,p.speaker,time)}
+    }
     let x=track(p.x,t)+scale*(sample.root?.[0]??0)
-    const y=track(p.y,t)+scale*(sample.root?.[1]??0)
+    const y=base+scale*(sample.root?.[1]??0)
     if (p.advance) x+=scale*gait(action.time,action.move==='run',m).advance
     return {x,y,scale,action,sample}
   }
@@ -115,14 +145,18 @@ export function sampler(data,rows=[]) {
   }
   // Bake support corrections once per take so seeking cannot depend on playback order.
   for (const clip of clips) for (const p of clip.players) {
-    if (!p.lockFeet) continue
+    if (!p.lockFeet && !models[p.actor].rig) continue
     const start=firstFrame(clip.start)
     const length=firstFrame(clip.end)-start
     const steps=Array.from({length},(_,i)=>{
       const time=(start+i)/data.fps
       return samplePlayer(p,time-clip.start,time)
     })
-    p.locked=plantTrack(models[p.actor],steps)
+    if (p.lockFeet) p.locked=plantTrack(models[p.actor],steps)
+    if (models[p.actor].rig) {
+      p.views=bakeViews(steps.map(s=>s.action))
+      p.follow=inertia(models[p.actor],steps,data.fps)
+    }
     p.first=start
   }
   return frame=>{
@@ -134,16 +168,23 @@ export function sampler(data,rows=[]) {
     for (const p of clip.players) {
       let {x,y,scale,action,sample}=samplePlayer(p,t,time)
       if (p.locked) x=p.locked[frame-p.first]
+      if (p.views) action.view=p.views[frame-p.first]
+      if (p.follow) {
+        action.follow=p.follow[frame-p.first]
+        action.dynamic=true
+      }
       const items=[]
       if (sample.object) {
         const obj=objects[p.target]
         items.push({id:p.target,z:obj.layer,depth:obj.depth,scale:1,tilt:0,...sample.object})
       }
       players[p.actor]={actor:p.actor,x,y,scale,action,items}
+      if (models[p.actor].rig && p.speaker) players[p.actor].speaker=p.speaker
     }
     for (const spec of clip.props??[]) place(spec,players,models,objects[spec.id],t)
     const cast=clip.players.map(({actor})=>players[actor])
-    for (const a of cast) solve(models[a.actor],a)
+    gaze(cast,rows,time)
+    for (const a of cast) solve(models[a.actor],a,objects)
     const row=rows.find(r=>time>=r.t && time<r.t+r.d)
     const caption=row?.subs?.findLast(([start])=>start<=time-row.t)?.[1]??''
     return {frame,time,camera,players:cast,caption}
@@ -153,7 +194,7 @@ export function sampler(data,rows=[]) {
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   const [source,dest]=process.argv.slice(2), read=p=>JSON.parse(fs.readFileSync(p,'utf8'))
   const data=read(source)
-  const sample=sampler(data,data.speech?read(path.join(path.dirname(source),data.speech)):[])
+  const sample=sampler(data,data.speech?read(path.resolve(path.dirname(source),data.speech)):[])
   const fd=fs.openSync(dest,'wx')
   try {
     for (let i=0;i<Math.round(data.duration*data.fps);i++) {

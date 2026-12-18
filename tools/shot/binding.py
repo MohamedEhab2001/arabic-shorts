@@ -45,6 +45,8 @@ class Binding:
             for name, point in player['points'].items():
                 size = 1.7 if name == 'chest' else .53 if '.arm.' in name or '.leg.' in name else .115
                 control(('actor', actor, name), point, span * size)
+            for gear in player.get('attachments', ()):
+                control(('accessory', actor, gear['id']), gear['world'], span*.3, gear['angle'])
             for prop in player['items']:
                 obj = shot['objects'][prop['id']]
                 radius = obj.get('width', obj.get('radius', 5)*3) * prop['scale'] * scale

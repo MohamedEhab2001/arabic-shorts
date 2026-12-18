@@ -926,7 +926,7 @@ def main():
     a = ap.parse_args(None if len(sys.argv) > 1 else ["start", "--questions"])
     if a.cmd == "studio":
         return studio.run(ap, a)
-    if a.cmd == "shot":
+    if a.cmd in ("shot", "rig"):
         try:
             print(json.dumps(shot.run(a), ensure_ascii=False))
         except (ValueError, OSError, RuntimeError) as exc:

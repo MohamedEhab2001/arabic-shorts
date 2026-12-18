@@ -68,9 +68,11 @@ def validate(data):
     return data
 
 
-def load(source):
+def load(source, overrides=(), custom_art=False):
+    from .rig import resolve_roles, require_features
     root = source.resolve().parent
-    data = validate(json.loads(source.read_text(encoding='utf8')))
+    data = validate(resolve_roles(json.loads(source.read_text(encoding='utf8')), root, overrides))
+    require_features(data, custom_art)
     for k in MEDIA:
         if k not in data:
             continue

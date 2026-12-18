@@ -88,6 +88,8 @@
         "target": {"type": "string"}, "weight": {"type": "number", "minimum": 0},
         "offset": {"type": "number"}, "speed": {"type": "number"},
         "advance": {"type": "boolean"}, "tracks": {"type": "object"},
+        "fit": {"type":"object","required":["anchor","length"],"additionalProperties":false,
+          "properties":{"anchor":{"enum":["shoulders","floor","stride"]},"length":{"$ref":"#/$defs/positive"}}},
         "lockFeet": {"type": "boolean"},
         "emotion": {"type": "string"}, "options": {"type": "object"},
         "speaker": {"type": "string"}
