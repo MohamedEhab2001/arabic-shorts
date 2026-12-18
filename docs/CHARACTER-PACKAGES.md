@@ -116,3 +116,26 @@ function drawFall(c, render, model, x, floorY, scale, t, direction = 1) {
 ```
 
 For a new silhouette, measure the horizontal ankle-to-toe distance and the visible knee and palm offsets. Optional positive values in `appearance.style.fall` are `toe`, `kneeRadius` and `palmRadius`. Explicit function options take priority. The knee offset must be smaller than the ankle height. Use `q.plants` for the ground contacts. Custom shoes should apply `ankleRotation[side]` around the ankle. Cloth and bag painters can sample `gravityAngle` and `fallTime` from pose props. Confirm outline contact separately from the skeleton.
+
+## Descending stairs
+
+Use `stairs(model, seconds, {down:true, count, rise, run, period, yaw})` from
+`sdk/kinematics/travel.mjs`. Set dimensions in model units and period in
+seconds per step. The last period brings the trailing foot onto the landing.
+For a profile use 90 degrees facing right or -90 facing left. Pass the
+actual view to the solver for a near-profile shot. Place the actor at
+`root` relative to the bottom floor and render the returned action directly.
+Adding crouch or changing yaw afterwards invalidates the support calculation.
+Use `plants` for foot shadows and apply the airborne shoe's `ankleRotation`
+around the ankle. Choose a tread that fits the shoe and a stride within
+the actor's reach. Verify unusually large shoes against the visible steps.
+
+## Shared handoffs
+
+In a shot with two actors gripping a shared prop, the shot sampler adjusts
+the elbow pole around the shoulder-to-wrist axis during a low forward reach.
+It keeps the receiving hand on its authored contact and moves the releasing
+upper hand around the lower grip. Wrapped grips retain their own depth layers.
+Stage the initial presentation far enough from the torso to read clearly in
+projection. Check both sides of a transfer and the release at full speed.
+The sampler does not move the prop track to compensate for an unreachable pose.
