@@ -43,6 +43,8 @@ export async function setup(data,mode,adapter,advanced) {
   const {width:W,height:H}=data, [w,h]=data.view??[W,H]
   const bg=canvas(W,H), fg=canvas(W,H), out=canvas(W,H)
   const b=bg.getContext('2d'), f=fg.getContext('2d'), c=out.getContext('2d')
+  const lighting=data.lights?.illustration?await import('/sdk/lighting/index.mjs'):null
+  const layer=lighting?canvas(W,H).getContext('2d',{willReadFrequently:true}):null
   const plate=data.background?await image('background'):null
   const artists=new Map()
   if (!adapter) for (const [role,m] of Object.entries(data.actors)) {
@@ -54,6 +56,7 @@ export async function setup(data,mode,adapter,advanced) {
   if (adapter && !adapter.create) throw Error('Art module needs create(shot)')
   return row=>{
     const {camera,players,time}=row
+    const look=lighting?.resolveLook(data.lights,time)
     const {zoom,x,y}=camera
     for (const g of [b,f]) {
       g.resetTransform()
@@ -73,10 +76,33 @@ export async function setup(data,mode,adapter,advanced) {
       b.drawImage(plate,(w-k*plate.width)/2,(h-k*plate.height)/2,plate.width*k,plate.height*k)
     }
     for (const a of players) {
+      const model=data.actors[a.actor]
+      const draw=artist??artists.get(a.actor)??preview
+      for (const item of a.items) item.dimensions=data.objects[item.id]
+      if (look) {
+        // Isolate each actor so crossed silhouettes never borrow each other's
+        // normals. Keep the artist's full view and the original paint order.
+        const cameraMatrix=f.getTransform()
+        const {forms,feet,floor,sole,radius}=lighting.projectActor(model,a,cameraMatrix)
+        lighting.contacts(b,feet,floor,sole,radius,look.ao)
+        layer.clearRect(0,0,W,H)
+        layer.save()
+        layer.setTransform(cameraMatrix)
+        layer.imageSmoothingQuality='high'
+        draw(layer,model,a,row)
+        layer.restore()
+        const pixels=layer.getImageData(0,0,W,H)
+        layer.putImageData(lighting.lightLayer(pixels,forms,look),0,0)
+        f.save()
+        f.resetTransform()
+        f.drawImage(layer.canvas,0,0)
+        f.restore()
+        continue
+      }
       b.save()
       b.translate(a.x,a.y)
       b.scale(a.scale,a.scale)
-      const r=data.actors[a.actor].span*2.7
+      const r=model.span*2.7
       const shadow=b.createRadialGradient(0,0,0,0,0,r)
       shadow.addColorStop(0,'#1a0b09a0')
       shadow.addColorStop(1,'#27120a00')
@@ -85,15 +111,27 @@ export async function setup(data,mode,adapter,advanced) {
       b.fillRect(-r,-r,r*2,r*2)
       b.restore()
       f.save()
-      const draw=artist??artists.get(a.actor)??preview
-      for (const item of a.items) item.dimensions=data.objects[item.id]
-      draw(f,data.actors[a.actor],a,row)
+      draw(f,model,a,row)
       f.restore()
     }
+    if (look) lighting.projectPlate(b,look)
+    if (look && mode==='cinematic') {
+      // A black-backed screen layer keeps dust off the Cycles relief mesh.
+      c.fillStyle='#000'
+      c.fillRect(0,0,W,H)
+      lighting.atmosphere(c,look)
+      return {background:bg.toDataURL(),subject:fg.toDataURL(),air:out.toDataURL()}
+    }
     if (mode==='cinematic') return {background:bg.toDataURL(),subject:fg.toDataURL()}
-    if (advanced) return {frames:advanced(bg,fg,data.lights??{},time).toDataURL()}
-    c.drawImage(bg,0,0)
-    c.drawImage(fg,0,0)
+    if (advanced) {
+      const frame=advanced(bg,fg,data.lights??{},time,look)
+      if (!look) return {frames:frame.toDataURL()}
+      c.drawImage(frame,0,0)
+    } else {
+      c.drawImage(bg,0,0)
+      c.drawImage(fg,0,0)
+    }
+    if (look) lighting.atmosphere(c,look)
     return {frames:out.toDataURL()}
   }
 }

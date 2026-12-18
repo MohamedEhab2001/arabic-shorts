@@ -27,6 +27,15 @@ def validate(data):
     error = next(SCHEMA.iter_errors(data), None)
     if error:
         raise ValueError(f'{error.json_path} {error.message[:300]}')
+    tracks = data.get('lights', {}).get('illustration', {}).get('tracks', {})
+    limits = SCHEMA.schema['$defs']['illustration']['properties']
+    for name, keys in tracks.items():
+        bounds = limits[name]
+        previous = -1
+        for time, value in keys:
+            if time <= previous or not bounds['minimum'] <= value <= bounds['maximum']:
+                raise ValueError(f'Invalid lighting track {name} at {time}')
+            previous = time
     count = data['duration'] * data['fps']
     if round(count) < 1 or abs(count - round(count)) > 1e-6:
         raise ValueError('Duration must span a whole number of frames')

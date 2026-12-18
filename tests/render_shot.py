@@ -43,3 +43,37 @@ class ShotExport(unittest.TestCase):
                                 zip(rgb[::3], rgb[1::3], rgb[2::3])), 'Missing magenta logo')
             pcm = subprocess.check_output(decode + ['-f', 's16le', '-'])
             self.assertTrue(any(pcm), 'Missing audio')
+
+    def test_lighting_keeps_two_actors_and_tracks_key(self):
+        from PIL import ImageChops, ImageStat
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            common = dict(floor=410, hip=24, span=49, height=1, thigh=115,
+                          shin=114, arm=98, fore=96)
+            actors = {name: dict(common, id=name) for name in ('a', 'b')}
+            players = [dict(actor=name, x=x, y=204, scale=.29)
+                       for name, x in [('a', 85), ('b', 235)]]
+            shot = dict(version=1, width=320, height=240, fps=4, duration=.5,
+                        actors=actors, clips=[dict(start=0, end=.5, players=players)],
+                        lights=dict(illustration=dict(
+                            tracks=dict(azimuth=[[0,-75],[.25,75]]),
+                            line=.55, rim=.7, texture=.1, dust=9, haze=.02)))
+            path = root / 'lighting.json'
+            path.write_text(json.dumps(shot), encoding='utf8')
+            movie = root / 'light.mp4'
+            report = json.loads(subprocess.check_output([
+                sys.executable, 'shorts.py', 'shot', path, '--backend',
+                'light', '--strict', '--output', movie], timeout=90))
+            self.assertEqual(report['backend'], 'light')
+            raw = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', movie,
+                                           '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'])
+            size = 320*240*3
+            self.assertEqual(len(raw), 2*size)
+            frames = [Image.frombytes('RGB', (320,240), raw[i:i+size]) for i in (0,size)]
+            for x in (85,235):
+                box = (x-30,42,x+30,140)
+                crops = [frame.crop(box) for frame in frames]
+                for crop in crops:
+                    self.assertGreater(ImageStat.Stat(crop.convert('L')).stddev[0], 16)
+                change = ImageChops.difference(*crops)
+                self.assertGreater(sum(ImageStat.Stat(change).mean), 4)

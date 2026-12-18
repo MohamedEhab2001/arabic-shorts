@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont, features
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, features
 
 
 class Composite:
@@ -14,6 +14,9 @@ class Composite:
         self.w, self.h = w, h = shot['width'], shot['height']
         self.view = shot.get('view', [w,h])
         lights = shot.get('lights', {})
+        self.prelit = 'illustration' in lights
+        if self.prelit:
+            return
         angle = math.radians(lights.get('angle', 47))
         y, x = np.ogrid[:h, :w]
         x, y = (x.astype('f')+.5)/w, (y.astype('f')+.5)/h
@@ -38,6 +41,10 @@ class Composite:
         focus = min(1,max(0,(zoom-1)/.54))
         bg = bg.filter(ImageFilter.GaussianBlur(self.w*(.001+.026*focus)))
         mask = fg.getchannel('A')
+        if self.prelit:
+            bg.paste(fg, mask=mask)
+            air = Image.open(folder/'air'/name).convert('RGB')
+            return ImageChops.screen(bg, air)
         if players:
             # Project the silhouette onto the floor only for subjects with visible feet.
             foot = max((p['y']-cam['y'])*cam['zoom']*self.h/self.view[1]+self.h/2 for p in players)
