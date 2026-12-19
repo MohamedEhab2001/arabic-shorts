@@ -1,0 +1,48 @@
+name: Studio dialogue
+on:
+  push:
+    branches: [codex/dialogue-dec19-12]
+    paths: [.github/workflows/studio-dialogue.yml]
+permissions:
+  contents: read
+jobs:
+  voice:
+    if: github.repository == 'MohamedEhab2001/arabic-shorts' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install -q -r requirements.txt
+      - shell: python
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          import sys,os,time,subprocess
+          sys.path.insert(0,os.getcwd())
+          import shorts
+          open('cert.pem','w').write("-----BEGIN CERTIFICATE-----\nMIIEDTCCAnWgAwIBAgIUX35s6gYOJfw2NR6Sroc2mPj8ImgwDQYJKoZIhvcNAQEL\nBQAwFjEUMBIGA1UEAwwLU3R1ZGlvQXVkaW8wHhcNMjYxMjE5MDQxODE3WhcNMjYx\nMjIyMDQxODE3WjAWMRQwEgYDVQQDDAtTdHVkaW9BdWRpbzCCAaIwDQYJKoZIhvcN\nAQEBBQADggGPADCCAYoCggGBAJERzwtzJUXI3GVUSvQ118ZfOT+IF2rS9JqBog52\nvlw4rPOpCiiPLV7CLGHLxVNBDsyNnEmFHQGj7qwU8wKjqQ7EvWyD8NM5CYVsxacE\n9jwdmptqZmQqWbHlwHWoTt/KTq21mvdICbyTfTh53tEG7aKygcqPJEQnpUPXmFrB\nYtnmbBPctLM5Lo/KIjZGMl3rNPHDtKxVtC6nJSd1OFwiKylG0edzk/XrFNZm55M/\nfW4zDgh3b6ItjmkSV3XvhDnTXClsIZexrS0XNyr0PdbonzMZec4uiZegyBnUb+l/\ngvC5oYrB0rbOlpt0zzCYph5FuHBRCX2TBk9je6+e7swkDwzZU3prnzMMRMkXobM+\nnWhlRK4zI+acNUU1lbutK+NDliSdJjucpJ3GnRsXJPGAxiPh4Of32brR+8h+iONo\n47OS862E0V0kHaQpkAgaVM7jSZSpAx8xX4eod8ieAXKkjaf3j7iJZ0DEin09tdCd\nFCBy/rGUWTXH19ElYQuuTavevwIDAQABo1MwUTAdBgNVHQ4EFgQU8PjvwFqr7LcT\ne9U6zvq74Q7oX/owHwYDVR0jBBgwFoAU8PjvwFqr7LcTe9U6zvq74Q7oX/owDwYD\nVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAYEABn4LllHaCN065Fw3PV2/\nDUyz1JtyWoxaqMbDzGvuau2U/s1WK1Coatqc02CaefmVgkrwWcECRqW5OCayUCCD\negvW4AreVklZvvfbbwB/FfKnXg+lSjqEIOBiliC8BTiHIegFst0Rov0WUV+YSUOz\nV4DX2sTC3cIf3HEmoHkilY2Ca7p1IbmUHtAyqYUmaVccnPuCnnvEIF83HfujiUra\nAodR/7gzXfpan949Fkzfhe2Yi5uKDPh7MAcys0MDVXQFkrI5CX0Us0er7scrcqDO\nS+4URLuJ5bakWxSkr32Ou0i8HIk0s8aqYd1wZyVAVDp1k7pKWuqqcVBIyhOVECJL\nYheMHlkkI0Z6+gWLvXG1hxbTXaKWzbin70SdHFzOT5HUgSuhVExtjDidOPtWZSfr\njuHxb3wEeBcW/h5wfSrvWy822/53J4Wn13BdSpJgmsbOI9imbCVsiidqzc+Okm4T\nQ0NOcvcQdBCmSS1HUOimU/Qos07ywX65sraMNxmRBix3\n-----END CERTIFICATE-----\n")
+          for name,voice,script in [["a","Charon","حَلْو البلح يا حِلْو!\n\nهُوّ أنا لو قُلْتِلَّك، هِتِشتري مِنِّي ليه؟\n\nباخُد إيه؟\n\nمِمّم... آه، دَه يِنفَعْنِي أوي! خُد اتنين."],["b","Charon","جَرّة العَسَل؟ بِدِبِن نِحاس.\n\nبالمَصْري إيه؟\n\nوالجِنِيه ده، بِيتْوِزِن ولّا بِيتْكال؟\n\nبَسّ كِده، كِفاية."],["c","Charon","أيوه.\n\nما القَمْح اللّي جابه يِسْوَى تَمَن الجَرّة!\n\nأهِي دي بَقَى اللّي كانت نَقْصانِي! شُوف بِتْقَطّع إزّاي!\n\nأرُدّهالك؟ أُمّال إنت دَفَعْتِلّي بإيه؟"],["d","Charon","استَنّى يا ابني! المِفتاح ده جِبْتُه منِين؟\n\nإنت حَفِيد الحَلَواني؟!\n\nخُد، دَه بْتاعُه. كان سايْبُه عندي.\n\nأنا؟! دَه هُوّ اللّي عَلِّمْني!"],["e","Puck","وَسَّع يا جَدَع، وَسَّع!\n\nأهُو القَمْح يا عَمّ!"],["f","Kore","تِين وعِنَب يا حِلْو!"]]:
+              role="Older male street confectioner, warm seasoned gravelly lower voice, dry wit and comic surprise, real face to face dialogue. First line is a loud vendor call only when selling date sweets." if voice=="Charon" else "Young man carrying a load, calling out to others." if voice=="Puck" else "Female fruit seller calling out across a busy open market."
+              style="Native Cairene colloquial Egyptian Arabic. Act the dialogue naturally, brisk and expressive, not a narration. Separate paragraphs by a full second of silence, each is a distinct reply. No effects or music. "+role
+              url,body=shorts.speech_request(script,voice,style,"gemini-3.8-flash-tts")
+              for attempt in range(3):
+                  status,data=shorts._request("POST",url,body)
+                  print(name,status,flush=True)
+                  if status==200:
+                      audio=shorts.interaction_audio(data)
+                      shorts.write_wav("take.wav",audio)
+                      subprocess.run(["openssl","cms","-encrypt","-binary","-aes256","-in","take.wav","-outform","DER","-out",name+".cms","cert.pem"],check=True)
+                      os.remove('take.wav')
+                      break
+                  if status not in (429,500,503):break
+                  time.sleep(26)
+              time.sleep(9)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dialogue-takes
+          path: '*.cms'
+          retention-days: 1
+          if-no-files-found: error
