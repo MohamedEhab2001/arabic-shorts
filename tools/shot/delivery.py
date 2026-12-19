@@ -10,7 +10,7 @@ from PIL import Image
 
 from .. import usage
 from .backends import command
-from .finish import Overlay
+from .finish import Overlay, apply_post
 from .manifest import HERE, MEDIA, load
 
 
@@ -128,6 +128,15 @@ def make(opts):
         movie = work / "delivery.mp4"
         job = dict(frames=str(finish / "png"), count=count, fps=fps,
                    width=w, height=h, outputFps=30, output=str(movie))
+        if data.get("post"):
+            # Retain the original Blender archive. Transform only display copies.
+            display = work / "display"
+            display.mkdir()
+            for index in range(count):
+                name = f"{index:06d}.png"
+                with Image.open(finish / "png" / name) as frame:
+                    apply_post(frame.convert("RGB"), data["post"]).save(display / name)
+            job["frames"] = str(display)
         if "audio" in data:
             job["audio"] = str(source.parent / data["audio"])
         if data.get("labels") or data.get("logo") or data.get("captions"):

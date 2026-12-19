@@ -124,6 +124,13 @@ class Overlay:
             g.text(at,text,anchor='mm',font=font,fill='#fff1cf')
 
 
+def apply_post(frame, options):
+    from .post import grade, finish
+    if "look" in options:
+        frame = grade(frame, options["look"], options.get("strength", 1))
+    return finish(frame, **{k: options.get(k, 0) for k in ("grain", "paint", "vignette")})
+
+
 def encode(req, data, folder, output):
     w,h,fps = (data[k] for k in ('width','height','fps'))
     comp = Composite(data) if req.backend=='cinematic' else None
@@ -145,6 +152,8 @@ def encode(req, data, folder, output):
                     frame = comp.frame(folder,row) if comp else Image.open(folder/'frames'/name).convert('RGB')
                     if row['frame']!=total or frame.size!=(w,h):
                         raise ValueError('Frame sequence or dimensions mismatch')
+                    if data.get("post"):
+                        frame = apply_post(frame, data["post"])
                     overlay.apply(frame,row)
                     ff.stdin.write(frame.tobytes())
                     total += 1
