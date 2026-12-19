@@ -1,10 +1,11 @@
 // Local, data-only environment preview. Only bundled modules are visible to the page.
 import {chromium} from 'playwright'
 import fs from 'node:fs'
+import {lossless,validPNG} from './png.mjs'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
 const root=fileURLToPath(new URL('../../',import.meta.url))
-const files=['/sdk/environment/view.mjs','/sdk/environment/kit.mjs','/sdk/lighting/daylight.mjs',
+const files=['/sdk/environment/focus.mjs','/sdk/environment/view.mjs','/sdk/environment/kit.mjs','/sdk/lighting/daylight.mjs',
  '/sdk/lighting/daylight.json','/node_modules/three/build/three.module.js']
 export async function preview(world,options={}){
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,
@@ -27,18 +28,53 @@ export async function preview(world,options={}){
     const T=await import('/node_modules/three/build/three.module.js')
     const {createStage}=await import('/sdk/environment/view.mjs')
     const data=await (await fetch('/scene.json')).json()
+    globalThis.plates=new Map()
     globalThis.stage=createStage(T,document.querySelector('canvas'),data,opts)
   },options)
   return {
+   async plate(id,png,config){
+    await page.evaluate(async ([id,src,c])=>{
+     if(plates.has(id))throw Error('Duplicate plate')
+     const im=new Image();im.src=src;await im.decode()
+     const plane=stage.addActor(im,{...c,at:[0,0,0]})
+     plane.visible=false;plates.set(id,{plane,height:c.height})
+    },[id,'data:image/png;base64,'+png.toString('base64'),config])
+   },
    async add(png,config){
     await page.evaluate(async ([src,c])=>{
      const im=new Image();im.src=src;await im.decode();stage.addActor(im,c)
     },['data:image/png;base64,'+png.toString('base64'),config])
    },
-   async frame(view=world.camera,look=world.look){
-    const url=await page.evaluate(([c,p])=>stage.draw(c,p).toDataURL('image/png'),[view,look])
+   async frame(view=world.camera,look=world.look,cast=[]){
+    const url=await page.evaluate(([c,p,cast])=>{
+     for(const {plane} of plates.values())plane.visible=false
+     for(const {id,at,yaw=0} of cast){
+      const entry=plates.get(id)
+      if(!entry||entry.plane.visible||!Array.isArray(at)||at.length!==3||
+         !at.every(Number.isFinite)||!Number.isFinite(yaw))throw Error('Invalid cast placement')
+      const {plane,height}=entry
+      plane.visible=true;plane.position.set(...at);plane.position.y+=height/2
+      plane.rotation.y=yaw*Math.PI/180
+     }
+     return stage.draw(c,p).toDataURL('image/png')
+    },[view,look,cast])
     if(errors.length)throw Error(errors.join('\n'))
-    return Buffer.from(url.split(',')[1],'base64')
+    const png=Buffer.from(url.split(',')[1],'base64')
+    const {width=1280,height=720}=options
+    if(validPNG(png,width,height))return png
+    const bytes=await page.evaluate(()=>{
+     const canvas=document.querySelector('canvas'),copy=document.createElement('canvas')
+     copy.width=canvas.width;copy.height=canvas.height
+     const ctx=copy.getContext('2d')
+     ctx.drawImage(canvas,0,0)
+     const raw=ctx.getImageData(0,0,copy.width,copy.height).data
+     let binary=''
+     for(let i=0;i<raw.length;i+=16384)binary+=String.fromCharCode(...raw.subarray(i,i+16384))
+     return btoa(binary)
+    })
+    const repaired=lossless(Buffer.from(bytes,'base64'),width,height)
+    if(!validPNG(repaired,width,height))throw Error('PNG integrity check failed')
+    return repaired
    },
    close:()=>browser.close()
   }

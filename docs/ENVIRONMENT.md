@@ -1,6 +1,6 @@
 # Reusable sets
 
-The core runs in Node and a WebGL browser. Blender is optional. Keep character files, art, set recipes and baked sets in a private project. The customer archive includes a neutral procedural example. No fetch or account is required to render a local set after installation.
+The core runs in Node and a WebGL browser. Blender is optional. The engine includes three shared set recipes, eleven reusable parts and a neutral procedural example. See SETS.md for the catalog and the optional Blender build. Keep character packages in the projects that own them. No fetch or account is required to render a local set after installation.
 
 ## First render
 
@@ -22,7 +22,7 @@ The stage API in sdk/environment/view.mjs takes THREE, a canvas, a compiled worl
 
 Use world.solids as boxes for approach or contactMotion from sdk/physics. These are authored axis-aligned collision envelopes. Decorative details have no automatic collider. stageMarks(world, marks, {half, height}) checks the footprint and standing height of each performer against the bounds. Marks contain id, at and optional yaw in degrees. Check the path separately with sweepRoute.
 
-A private sets.json registry uses version 1 and a sets array. Each entry has id, a scene object containing a relative file and lowercase SHA-256 in sha256, named cameras, marks, looks and optional exports keyed by file type with the same file and sha256 fields. Call loadSet(path, id, {verifyExports:true}) in tools/environment/registry.mjs to validate local content and retrieve world, cameras, marks and looks. Rebuild from the same seed with the locked Three version and compare the JSON digest before publishing a new pack. See ENVIRONMENT-ASSETS.md for optional CC0 textures.
+A sets.json registry uses version 1 and a sets array. Each entry has id, a scene object containing a relative file and lowercase SHA-256 in sha256, named cameras, marks, looks and optional exports keyed by file type with the same file and sha256 fields. Call loadSet(path, id, {verifyExports:true}) in tools/environment/registry.mjs to validate local content and retrieve world, cameras, marks and looks. Rebuild from the same seed with the locked Three version and compare the JSON digest before publishing a new pack. See ENVIRONMENT-ASSETS.md for optional CC0 textures.
 
 ## Interchange
 

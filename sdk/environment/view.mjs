@@ -1,6 +1,8 @@
 import {daylight,sunVector} from '../lighting/daylight.mjs'
 import {checkCamera} from './kit.mjs'
 
+import {focusPass} from './focus.mjs'
+
 export function validateWorld(w){
  if(w?.version!==1||!Array.isArray(w.meshes)||!w.meshes.length||!Array.isArray(w.lights)||!Array.isArray(w.solids))
    throw TypeError('Expected a compiled set')
@@ -113,7 +115,7 @@ export function createStage(T,canvas,data,{width=1280,height=720,shadowSize=1536
    renderer.shadowMap.needsUpdate=true
    return plane
  }
- let previous
+ let previous,post
  function draw(view=world.camera,period=world.look){
    checkCamera(view)
    const p=daylight(period)
@@ -134,11 +136,12 @@ export function createStage(T,canvas,data,{width=1280,height=720,shadowSize=1536
    if(hasActors)renderer.shadowMap.needsUpdate=true
    sky.position.copy(camera.position)
    renderer.render(scene,camera)
+   if(view.optics){post??=focusPass(T,renderer,width,height);post.run(scene,camera,view.optics)}
    return canvas
  }
  function dispose(){
    scene.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()})
-   sun.shadow.dispose();renderer.dispose()
+   post?.dispose();sun.shadow.dispose();renderer.dispose()
  }
  return {draw,addActor,dispose,renderer,scene,camera}
 }
