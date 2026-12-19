@@ -15,6 +15,7 @@ def files():
     yield "docs/ACTORS.md"
     yield "docs/PROJECTS.md"
     yield "docs/PERFORMANCE.md"
+    yield "docs/QUALITY.md"
     yield "docs/DYNAMICS.md"
     yield "docs/FILM.md"
     yield "docs/SIMULATION.md"
@@ -28,11 +29,12 @@ def files():
     yield "docs/SHOT.md"
     yield "docs/CHARACTER-PACKAGES.md"
     groups = {
-        "sdk/performance": "acting.mjs contact.mjs index.mjs movement.mjs",
-        "sdk/lighting": "air.mjs contact.mjs index.mjs material.mjs projection.mjs shot.mjs surface.mjs",
+        "sdk/quality": "reference.mjs space.mjs visibility.mjs anatomy.mjs replay.mjs gate.mjs",
+        "sdk/performance": "acting.mjs contact.mjs index.mjs movement.mjs weight.mjs",
+        "sdk/lighting": "ground.mjs posed.mjs air.mjs contact.mjs index.mjs material.mjs projection.mjs shot.mjs surface.mjs",
         "sdk/mesh": "bend.mjs fabric.mjs hand.mjs limb.mjs proxy.mjs skin.mjs texture.mjs trace.mjs volume.mjs",
         "sdk/rig": "face.mjs gear.mjs hands.mjs illustration.mjs layers.mjs skeleton.mjs views.mjs",
-        "tools/shot": """__init__.py advanced.mjs backends.py binding.py blender.py browser.mjs cache.py
+        "tools/shot": """__init__.py quality.mjs advanced.mjs backends.py binding.py blender.py browser.mjs cache.py
         canvas.mjs delivery.py export.mjs finish.py manifest.py mesh.mjs mesh.py pipeline.py plants.mjs probe.mjs rig.py rig.schema.json schema.json""",
         "tools/blender": "comp.py",
         "tools/lookdev": "bench.py depth.py example.json relief.py spec.py",

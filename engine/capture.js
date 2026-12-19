@@ -1,6 +1,7 @@
 // Usage: node engine/capture.js <timeline.json> <out.mp4> [--fps 30] [--stills 1.5,10,20 --stills-dir dir]
 //        [--voice voice.wav]      lip sync: mouths of characters marked lipsync follow this track (same timing as the video)
 //        [--motion-blur 3]        light motion blur: draws 3 moments inside each frame (half-frame shutter) and blends them
+//        [--verify-frames]        require identical bytes from independent pages (SHORTS_VERIFY_FRAMES=1)
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
@@ -13,6 +14,7 @@ const ROOT = path.resolve(__dirname, "..");
 const args = process.argv.slice(2);
 const opt = (name, def) => { const i = args.indexOf("--" + name); return i >= 0 ? args[i + 1] : def; };
 const [tlPath, outPath] = args;
+const verifyFrames = args.includes("--verify-frames") || process.env.SHORTS_VERIFY_FRAMES === "1";
 const fpsOption = opt("fps", null);
 const stills = opt("stills", null);
 const stillsDir = opt("stills-dir", path.dirname(outPath || "."));
@@ -32,7 +34,21 @@ function serve(resource) {
   });
 }
 
-(async () => {
+// Each sample is drawn by a distinct browser context. Keep the first two
+// contexts warm. On disagreement use fresh contexts, each with one vote.
+async function verifyFrame(sample, time) {
+  const votes = [];
+  for (let i = 0; i < 7; i++) {
+    const bytes = await sample(i);
+    if (!Buffer.isBuffer(bytes) || !bytes.length) throw Error("Invalid capture at " + time);
+    if (votes.some(previous => bytes.equals(previous))) return bytes;
+    votes.push(bytes);
+  }
+  throw Error("Frame did not reproduce at " + time + "s after 7 independent captures");
+}
+module.exports = {verifyFrame};
+
+if (require.main === module) (async () => {
   const tl = JSON.parse(fs.readFileSync(tlPath, "utf8"));
   const tier = opt("performance", null);
   const report = opt("report", null);
@@ -132,7 +148,7 @@ function serve(resource) {
         }
       }
       const session = await page.context().newCDPSession(page);
-      return async (time) => {
+      const draw = async (time, metrics) => {
         const start = performance.now();
         if (failure) throw failure;
         await page.evaluate(([t, thumb]) => window.renderAt(t, thumb), [time, args.includes("--thumbnail")]);
@@ -142,21 +158,50 @@ function serve(resource) {
         const { data } = await session.send("Page.captureScreenshot", options);
         if (failure) throw failure;
         if (report) {
-          const end = performance.now();
-          renderMs.push(drawn-start);
-          captureMs.push(end-drawn);
-          times.push(end-start);
+          metrics.render += drawn-start;
+          metrics.capture += performance.now()-drawn;
         }
         return Buffer.from(data, "base64");
       };
+      return {draw, page};
     };
-    const capture = await Promise.all(Array.from({ length: workers }, startPage));
+    const checks = {verified:0, extraDraws:0};
+    const worker = async () => {
+      const first = await startPage();
+      if (measure) return;
+      const second = verifyFrames ? await startPage() : null;
+      return async time => {
+        const metrics = {render:0, capture:0};
+        const start = performance.now();
+        async function independent(index) {
+          if (index < 2) return (index ? second : first).draw(time, metrics);
+          checks.extraDraws++;
+          const fresh = await startPage();
+          try { return await fresh.draw(time, metrics); }
+          finally {
+            pages.splice(pages.indexOf(fresh.page), 1);
+            await fresh.page.evaluate(() => window.disposeStyle());
+            await fresh.page.close();
+          }
+        }
+        const bytes = verifyFrames ? await verifyFrame(independent, time) : await first.draw(time, metrics);
+        if (verifyFrames) checks.verified++;
+        if (report) {
+          renderMs.push(metrics.render);
+          captureMs.push(metrics.capture);
+          times.push(performance.now()-start);
+        }
+        return bytes;
+      };
+    };
+    const capture = await Promise.all(Array.from({ length: workers }, worker));
     if(measure)return;
     const setupMs = performance.now()-started;
     function saveReport(encoder) {
       if (!report) return;
       const sorted = [...times].sort((a,b)=>a-b);
       fs.writeFileSync(report, JSON.stringify({tier,workers,encoder,device:deviceInfo,setupMs,
+        verification:verifyFrames ? checks : undefined,
         elapsedMs:performance.now()-started, sampleMs:times,renderMs,captureMs,
         p95:sorted[Math.ceil(sorted.length*.95)-1]}, null, 2));
     }
@@ -182,7 +227,7 @@ function serve(resource) {
     }
 
     const cache = args.includes("--thumbnail") ? null : require("./frame-cache").openCache(
-      opt("cache-dir", null), tl, {fps, blurN, browser:browser.version()});
+      opt("cache-dir", null), tl, {fps, blurN, browser:browser.version(), verified:verifyFrames || undefined});
     const total = Math.ceil(tl.duration * fps);
     const t0 = Date.now();
     async function* frames() {
@@ -203,8 +248,11 @@ function serve(resource) {
     }
     // Average each group of shutter samples, then retain one image per frame.
     const blur = blurN > 1 ? ["-vf", `tmix=frames=${blurN},select=eq(mod(n\\,${blurN})\\,${blurN - 1}),setpts=N/(${fps}*TB)`] : [];
-    const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(fps * blurN), "-c:v", "mjpeg", "-i", "-",
-      ...blur, ...encoder.args, "-pix_fmt", "yuv420p", "-r", String(fps), outPath], { stdio: ["pipe", "inherit", "inherit"] });
+    const deterministic = verifyFrames && encoder.name === "libx264";
+    const decode = deterministic ? ["-cpuflags", "0", "-threads", "1", "-filter_threads", "1"] : [];
+    const encode = deterministic ? ["-x264-params", "asm=0", "-threads", "1"] : [];
+    const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", ...decode, "-f", "image2pipe", "-framerate", String(fps * blurN), "-c:v", "mjpeg", "-i", "-",
+      ...blur, ...encoder.args, ...encode, "-pix_fmt", "yuv420p", "-r", String(fps), outPath], { stdio: ["pipe", "inherit", "inherit"] });
     try {
       await Promise.all([
         once(ff, "close").then(([code, signal]) => {

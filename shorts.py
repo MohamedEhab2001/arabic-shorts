@@ -887,6 +887,8 @@ def main():
             b.add_argument("--archive", type=Path, help="New directory for linear EXRs and display PNGs")
             b.add_argument("--lookdev", type=Path, help="Local JSON grade and effects")
             b.add_argument("--frames", type=Path, help="Prepainted shot plates from 000000.png")
+            b.add_argument("--quality-check", action="store_true",
+                           help="Check every sampled shot pose before Blender and save .quality.json")
             b.add_argument("--art", type=Path, help="Trusted artwork module for the shot")
             b.add_argument("--cast", action="append", default=[], metavar="ROLE=DIRECTORY")
             b.add_argument("--no-originality", "--legacy", dest="no_originality", action="store_true", help="skip the originality and style checks (re-render of an episode made before them)")
@@ -941,7 +943,7 @@ def main():
             except (ValueError, OSError, RuntimeError) as exc:
                 ap.error(str(exc))
             return print(json.dumps(result, ensure_ascii=False))
-        if a.output or a.archive or a.lookdev or a.frames or a.art or a.cast:
+        if a.output or a.archive or a.lookdev or a.frames or a.art or a.cast or a.quality_check:
             ap.error("Shot delivery options require --backend blender")
     if a.cmd == "studio":
         return studio.run(ap, a)

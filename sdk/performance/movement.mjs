@@ -1,3 +1,4 @@
+import {weightResponse} from './weight.mjs'
 import {clamp} from '../kinematics/skeleton.mjs'
 import {gait,pose,orient} from '../kinematics/integrity.mjs'
 import {pinned,support} from './contact.mjs'
@@ -17,14 +18,18 @@ export function transfer(m,a,c){
   const step=['walk','run','stairs','turn'].includes(kind)
   const phase=c.phase??(a.move?gait(a.time??t,a.move==='run',m).phase:t/(c.period??.65))
   const lift=kind==='lift'?unit(c.load??.45):0
-  const effort=lift*(smooth(t/.5)-smooth((t-c.duration*.8)/.6))
-  const stop=kind==='brake'?pulse(t-.19,.2):0
+  const {compression,recoil,effort}=weightResponse(m,c)
+  const stop=kind==='brake'?compression:0
   const shift=step?-cos(2*PI*(phase-.185))*(kind==='run'?.36:1):0
   const crouch=['rise','sit','reach'].includes(kind)?pulse(t-c.duration*.37,.32*c.duration):0
-  let next=tilt(a,{spine:k*(stop*16-effort*11+crouch*8),roll:shift*4*k,neck:k*(-stop*10+effort*6)})
+  let next=tilt(a,{spine:k*(stop*18-effort*9+crouch*8+compression*lift*7-recoil*2.5),roll:shift*4*k,neck:k*(-stop*12+effort*8+recoil*3)})
+  if(lift>0){
+    next.face={...a.face,brow:(a.face?.brow??0)-k*(effort*3+compression*2),
+      tilt:(a.face?.tilt??0)+k*(.09*compression-.054*effort+.043*recoil)}
+  }
   if(!a.feet&&!locked(a)){
     const length=m.thigh+m.shin
-    next.drop=(a.drop??0)+k*length*(.072*stop+.065*effort+.026*crouch)
+    next.drop=(a.drop??0)+k*length*(.087*stop+.065*effort+.026*crouch+.024*compression*lift+.012*recoil)
     if(step&&!a.move)next.shift=(a.shift??0)+k*m.hip*.3*shift
   }
   return next
@@ -117,16 +122,27 @@ const response={
 export function follow(m,a,c){
   const follow={...a.follow}
   const t=c.time,run=a.move==='run',phase=c.phase??(a.move?gait(a.time??t,run,m).phase:t*.8)
-  const velocity=(a.drive??1)*(a.move?(run?1:.54):c.kind==='stairs'?.32:.055)
+  const speed=(a.drive??1)*(a.move?(run?1:.54):c.kind==='stairs'?.32:.055)
+  const velocity=(c.kind==='brake'&&!a.move?0:speed)*(c.kind==='brake'?1-smooth(t/c.duration):1)
   const force=c.impulse??({turn:-1.25,brake:1.4,lift:c.load??.4,fall:1.2,rise:.6,react:.54}[c.kind]??0)
   const age=Math.max(0,t-(c.impact??c.beat??(c.kind==='turn'?c.duration*.4:0)))
+  // The tip lags the clasp. Use the continuous gait phase even as the cue
+  // clock resets. An absolute time sample never depends on playback order.
+  const rate=Math.sqrt(229/(m.thigh+m.shin))
+  const tipAge=Math.max(0,age-.085/rate)
+  const turn=c.kind==='turn'?sin(PI*unit(a.turnPhase??t/c.duration))**2:0
+  const flutter=.72*sin(phase*2*PI-1.88)+.28*sin(phase*4*PI-.57)
+  const wave=force*sin(15*tipAge*rate)*exp(-4*tipAge*rate)
+  follow.ripple=clamp((follow.ripple??0)+c.intensity*(flutter*velocity+.74*wave-.61*turn),-1,1)
   for(const [name,[hz,decay,size,limit]] of Object.entries(response)){
-    const lag=2*PI*hz*age
-    const ring=force*sin(lag)*exp(-decay*age)
+    const elapsed=age*rate
+    const lag=2*PI*hz*elapsed
+    const ring=force*sin(lag)*exp(-decay*elapsed)
     const oscillation=sin(phase*2*PI-hz*.63)
     const drift=velocity*(.59*oscillation+(name==='cloth'?-.61:.08))
-    const value=(follow[name]??0)+size*(drift+ring)*c.intensity
+    const value=(follow[name]??0)+size*(drift+ring+(name==='bag'?.39*turn:name==='hem'?.45*follow.ripple:0))*c.intensity
     follow[name]=clamp(value,-limit,limit)
   }
+  follow.heave=follow.bag
   return {...a,dynamic:true,follow}
 }

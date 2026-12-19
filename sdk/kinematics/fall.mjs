@@ -30,23 +30,39 @@ export function fall(m,t,{
  const catchAngle=acos(clamp((.88*R+palmRadius-restHeight)/P,.25,.63))
  const rate=2.62/brace,scale=catchAngle/(cosh(rate*brace)-1)
  const speed=scale*rate*sinh(rate*brace)
- // Inverted pendulum up to the catch. The forearms dissipate the remaining
- // angular momentum as a spring. The fall never rotates through the floor.
- const pitch=u=>u<=brace?scale*(cosh(rate*u)-1):
-   spring(u-brace,catchAngle,min(79*rad,catchAngle+15*rad),speed,10,21)
-     -5*rad*ramp(u,.79,.98)
+ // The second palm adds damping progressively, leaving both wrist anchors
+ // and angular momentum at first contact unchanged. Settle at the rise pose.
+ const rest=min(79*rad,catchAngle+15*rad)
+ const recoil=u=>spring(u-brace,catchAngle,rest,speed,10,21)
+ function pitch(u){
+   if(u<=brace)return scale*(cosh(rate*u)-1)
+   const damping=exp(-6*max(0,u-second)*ramp(u,second,.68))
+   const braced=rest+(recoil(u)-rest)*damping-5*rad*ramp(u,.79,.98)
+   return mix(braced,recoil(1)-5*rad,ramp(u,.93,1))
+ }
  const ankle=a=>[toe-toe*cos(a)+A*sin(a),-A*cos(a)-toe*sin(a)]
  const limit=a=>acos(clamp((ankle(a)[1]+kneeRadius)/S,-1,1))
  const contactA=pitch(kneeTime),contactShin=limit(contactA)
  const kneeAnchor=at(ankle(contactA),-S,-contactShin)
+ const initialY=-A-S*cos(13*rad)-T*cos(16*rad)
+ const impactY=kneeAnchor[1]-T*cos(bend)
  function body(u){
    const angle=pitch(u),a=ankle(angle)
-   const h=clamp(u/kneeTime,0,1)
-   const shin=mix(13*rad,limit(angle),(cosh(2.55*h)-1)/(cosh(2.55)-1))
-   const knee=u<kneeTime?at(a,-S,-shin):kneeAnchor
    // Short hip recoil ends when the second knee joins the first.
    const thigh=u<kneeTime?(16+3*ramp(u,.04,.21)-6*ramp(u,.21,kneeTime))*rad:
      spring(min(.09,u-kneeTime),13*rad,8*rad,0,39,38)
+   // Roll over the toe, then drop the pelvis under constant acceleration.
+   // Solve g from the rig's drop distance and the available flight time.
+   // Constrain the shin to the planted boot instead of stretching the leg.
+   let knee=kneeAnchor
+   if(u<kneeTime){
+     const h=u/kneeTime
+     const roll=mix(13*rad,limit(angle),(cosh(2.55*h)-1)/(cosh(2.55)-1))
+     const flight=max(0,(u-release)/(kneeTime-release))
+     const y=mix(initialY,impactY,flight*flight)+T*cos(thigh)
+     const shin=acos(clamp((a[1]-min(y,-kneeRadius))/S,-1,1))
+     knee=at(a,-S,-mix(roll,shin,ramp(u,release,.26)))
+   }
    const center=at(knee,-T,thigh)
    return {angle,center,knee,thigh,shoulder:add(center,rotate([0,-P],angle))}
  }
