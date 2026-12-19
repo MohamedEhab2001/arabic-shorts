@@ -1,0 +1,69 @@
+name: Minya Orus narration
+on:
+  push:
+    branches: [codex/minya-orus-1219]
+    paths: [.github/workflows/minya-orus.yml]
+permissions:
+  contents: read
+jobs:
+  voice:
+    if: github.repository == 'MohamedEhab2001/arabic-shorts' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install -q -r requirements.txt
+      - name: Narrate with Orus
+        shell: python
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          import sys,os
+          sys.path.insert(0,os.getcwd())
+          import shorts
+          scripts={"Minya":"إزّاي تروح المِنْيا، من غير ما تخرج من الجيزة؟\nفي مركز الصَّفّ في الجيزة، فيه قرية اسمها المِنْيا! غير مدينة المِنْيا اللي في الصعيد.\nولو طِلِعنا ع الشَّرقية، هتلاقي مِنْيا القَمْح.\nركّز في آخِر حرف بقى. في الدقهلية فيه مِنْيِة النَّصر، ومِنْيِة سَمَنّود. وفي كفر الشيخ، مِنْيِة المُرشِد. وفي الفَيّوم، مِنْيِة الحِيط.\nطب إيه حكاية التاء المربوطة دي؟\nمحمّد رَمزي بيحكي في القاموس الجُغرافي، إنّ مِنيا القمح نفسها، اتكتبت في جدول المِساحة القديم، مِنْيَة القَمْح، بالتاء المربوطة!\nطب والمِنيا بتاعة الصعيد؟ اسمها بالقبطي كان تْمُوني. ومن معاني كلمة مُوني، البيت أو المَسْكَن.\nبس تَشابُه الأسامي لوحده، ما يِثبِتش إنّ أصلها واحد.\nفاتنا مكان؟ اكتب اسمه ومحافظته!"}
+          style="Natural Egyptian Arabic. Warm, curious Cairo storyteller. Conversational, around 47 seconds, brief pauses between place names. Say the text only."
+          for name,text in scripts.items():
+              url,body=shorts.speech_request(text,"Orus",style,"gemini-3.8-flash-tts")
+              status,data=shorts._request("POST",url,body)
+              if status!=200:
+                  sys.exit(f"Speech generation failed: HTTP {status}")
+              samples=shorts.interaction_audio(data)
+              print(len(samples)/shorts.SR)
+              shorts.write_wav(f"{name}.wav",samples)
+      - name: Encrypt narration
+        run: |
+          cat > cert.pem <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIEATCCAmmgAwIBAgIUMzzj5wIraD7So1NEO8iapbbD7EcwDQYJKoZIhvcNAQEL
+          BQAwEDEOMAwGA1UEAwwFTWlueWEwHhcNMjYxMjE5MjA0NzM2WhcNMjYxMjIyMjA0
+          NzM2WjAQMQ4wDAYDVQQDDAVNaW55YTCCAaIwDQYJKoZIhvcNAQEBBQADggGPADCC
+          AYoCggGBANSA938HUP0qgXKJ7nA9hzcO4kA2TdZP90/Jg9svxuY5LXj8rFnpsTzg
+          u3/SttRt3ASek1dFHMaDQNJ1H4hB8YS5kjx6juHBsRgiBkBpJT3IFUxkEKOQVfwl
+          MSIQsUGfuZRuelNtlB6iFPxNP5E6cGvetUKEUs0HB3OFvowTcO7+kERWh0W/buK/
+          XxGxrjrkC6mmSwbQuKDSF8MKd4JQGJHPJdp6ciGsl+IUCVzW3OxyGv0SewUwyDUk
+          xqkLtVTEqV8yihxNcj0hsY1VU65OgbqHuWxHZFVTt37Bck+Bm8ZKzHeYxlcJ8eP6
+          jUxQVbhW/alqElpfriYCXZLdTv+Yx3mVBnPKMQe2cV+YXwzAfv8muvwlO0v6MO/H
+          VPZXxOIvN+FS6hMX3UB3rCEvE1qnvk/70mctRT3UL8uE0J898N3/k1lt8sVgjz9u
+          TjXwvEG5L+Fq8ecwKcZOsOEnSFsfq9PHNsEFL9rsrE0o//9zuHaNeBcS6yA7pNBG
+          J1sjrd2hMQIDAQABo1MwUTAdBgNVHQ4EFgQUnReC9FC9Y5j+kFrE4+ZEWPZdHhAw
+          HwYDVR0jBBgwFoAUnReC9FC9Y5j+kFrE4+ZEWPZdHhAwDwYDVR0TAQH/BAUwAwEB
+          /zANBgkqhkiG9w0BAQsFAAOCAYEAGGybmm0C7HqBxwO96yDu0TuwA0rQpwDcC8FG
+          qrl5ldGyJfip6I3cQYfPljW2OJ7XLEazdojohHY40CSS6oegkFCmqW1n9IVpqQGo
+          vSYnlQyd06M2wc6/ZGEN8GT6GT7QfoUWY8EX2qn1+9BOiuvs0sM3DGaBZn5QriRd
+          iDpwxUNQmIGQd2CnMgQIpmUnmm2uzPIg1o3Yldf6eO/5d1CwEu3464+eaD3+D5B7
+          1XdoEJFvHuvtL6vGybfEGUyKRCZ6sCqnsxQfo08ujG2zOHbNM3S74oMBzTRRkuVV
+          hSXJN969UN8PeK8LWN1MLzaEB2ZIDvOqoBSeBOgWwzvQNgf2WzE243fO+QmWcdG1
+          TvuQ0Mv7iX5OsCxsNe8f+V44mA+FRTC2pkmf0YPpLCnuExFMnsSxjOiyQllcXiQb
+          7W8CBP3rZefXonevA9Tqy2fiRFb07aZ3hoPZstU4rzPghfVRcE4yWtczPZPTpFtX
+          j+RsEliBSeTCnFCAdENDwKn++SCJ
+          -----END CERTIFICATE-----
+          CERT
+          for n in Minya; do openssl cms -encrypt -binary -aes256 -in "$n.wav" -outform DER -out "$n.cms" cert.pem; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minya-voice
+          path: '*.cms'
+          retention-days: 1
