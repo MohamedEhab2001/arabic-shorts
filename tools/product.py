@@ -16,6 +16,7 @@ def files():
     yield "docs/PROJECTS.md"
     yield "docs/PERFORMANCE.md"
     yield "docs/QUALITY.md"
+    yield "docs/REGRESSION.md"
     yield "docs/DYNAMICS.md"
     yield "docs/FILM.md"
     yield "docs/SIMULATION.md"
@@ -40,7 +41,7 @@ def files():
         "sdk/environment": "kit.mjs view.mjs focus.mjs marks.mjs glb.mjs",
         "tools/environment": "render.mjs png.mjs example.mjs assets.py registry.mjs",
         "sdk/physics": "travel.mjs contact.mjs",
-        "sdk/quality": "reference.mjs space.mjs visibility.mjs anatomy.mjs replay.mjs gate.mjs",
+        "sdk/quality": "stress.mjs reference.mjs space.mjs visibility.mjs anatomy.mjs replay.mjs gate.mjs",
         "sdk/performance": "acting.mjs contact.mjs index.mjs movement.mjs weight.mjs",
         "sdk/lighting": "daylight.json daylight.mjs match.mjs ground.mjs posed.mjs air.mjs contact.mjs index.mjs material.mjs projection.mjs shot.mjs surface.mjs",
         "sdk/mesh": "bend.mjs fabric.mjs hand.mjs limb.mjs proxy.mjs skin.mjs texture.mjs trace.mjs volume.mjs",
@@ -50,7 +51,7 @@ def files():
         "tools/blender": "comp.py",
         "tools/lookdev": "environment.py scatter.py paint.py measure.py bench.py depth.py example.json relief.py spec.py",
         "sdk/kinematics": "art-direction.mjs balance.mjs behavior.mjs carrier.mjs digits.mjs director.mjs dynamics.mjs expression.mjs fall.mjs follow.mjs index.mjs integrity.mjs interaction.mjs objects.mjs profile.mjs skeleton.mjs speech.mjs strike.mjs transition.mjs travel.mjs",
-        "tools": """prop_pass.py calibrate.py project.py voice_policy.py voice_compare.py actor_lab.py rubble.mjs liquid.py water.py sound.py copywriting.py whisper_words.py authoring.py channels.py cues.py character.html character.py components.py covers.py
+        "tools": """regression.py benchmark_frames.py prop_pass.py calibrate.py project.py voice_policy.py voice_compare.py actor_lab.py rubble.mjs liquid.py water.py sound.py copywriting.py whisper_words.py authoring.py channels.py cues.py character.html character.py components.py covers.py
         elevenlabs.py episode_animation.py episode_check.py extensions.py identity-preview.html
         library.js media.py onboarding.py originality.py photos.py plan.html product.py publisher.py
         start.py storytelling.py style_check.py usage.py workspace.py""",
