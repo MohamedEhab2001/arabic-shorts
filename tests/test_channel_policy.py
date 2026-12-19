@@ -41,6 +41,14 @@ class PolicyTest(TestCase):
             guard({'channel':'a'},'animated-maps')
         guard({'channel':'other'},'ink-pop')
 
+    def test_two_cinematic_channels_share_no_mutable_values(self):
+        sibling = self.root/'channels'/'d'
+        sibling.mkdir()
+        (sibling/'production.json').write_text(json.dumps(dict(channel='d',profile='cinematic')))
+        policy('a')['format'][0] = 2
+        self.assertEqual(policy('a')['format'],[1080,1920,30])
+        self.assertEqual(policy('d')['format'],[1080,1920,30])
+
     def test_locked(self):
         for key in ['strict','channel','profile','format','style','backend']:
             with self.assertRaises(ValueError):
@@ -80,3 +88,12 @@ class PolicyTest(TestCase):
         data=dict(actors={'lead':actor},clips=[dict(players=[dict(actor='lead',speaker='lead')])])
         with self.assertRaisesRegex(ValueError,'static head'):
             require_features(data)
+
+    def test_changed_profile_in_same_process(self):
+        p = self.root/'channels/a/production.json'
+        old = policy('a')
+        other = policy('b')
+        p.write_text(json.dumps(dict(channel='a', profile='cinematic',daylight='night')))
+        self.assertEqual(policy('a')['daylight'],'night')
+        self.assertEqual(old['daylight'],'morning')
+        self.assertEqual(other,policy('b'))

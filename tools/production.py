@@ -1,4 +1,5 @@
 """Opt-in policies for independent channels. No changes to unconfigured projects."""
+from copy import deepcopy
 import json
 import os
 from pathlib import Path
@@ -21,7 +22,7 @@ CREATIVE = {'look', 'daylight'}
 def policy(channel, episode=None, scene=None):
     folder = channels.data_root() / 'channels' / channels.slug(channel)
     path = folder / 'production.json'
-    if path.is_symlink():
+    if folder.is_symlink() or path.is_symlink():
         raise ValueError('Linked production policy')
     if not path.exists():
         return None
@@ -33,7 +34,7 @@ def policy(channel, episode=None, scene=None):
         raise ValueError('Wrong channel or profile')
     if set(cfg) - {'profile', 'channel', 'style', 'format', *CREATIVE}:
         raise ValueError('Unknown channel policy field')
-    result = {'strict': True, **PROFILES[name], **cfg}
+    result = {'strict': True, **deepcopy(PROFILES[name]), **cfg}
     if name == 'maps' and result['style'] != 'animated-maps':
         raise ValueError('Map style is locked')
     if name != 'cinematic':
@@ -132,11 +133,19 @@ def produce(channel, scene, output):
         qa = channels.read(work/'quality.json')
         if not qa['passed'] or qa['checked'] != count or qa['samples'] != count*len(data['clips'][0]['players']):
             raise ValueError('Incomplete motion evidence')
+        clip = data['clips'][0]
+        carrying = clip.get('props') or any('target' in p for p in clip['players'])
+        if qa['checks']['hands'] != qa['samples']*2 or qa['critical']:
+            raise ValueError('Missing hand checks or critical issue')
+        if carrying and not (qa['checks']['grips'] and qa['checks']['pairs']):
+            raise ValueError('No grip or collision evidence for held prop')
         command(['node',HERE/'browser.mjs',work/'resolved.json',work,'stage'])
         command(['node',HERE/'stage.mjs',work,world])
         evidence = channels.read(work/'stage.json')
         if evidence['frames'] != count or evidence['plates'] != qa['samples']:
             raise ValueError('Incomplete stage evidence')
+        if evidence['mode'] != 'automatic' or not evidence['solids'] or evidence['lighting'] != cfg['daylight']:
+            raise ValueError('Missing direction, bounds or light evidence')
         movie = work/'out.mp4'
         encode(Request(source,movie,backend='advanced',strict=True),data,work,movie)
         streams = json.loads(command(['ffprobe','-v','error','-count_frames','-show_streams','-of','json',movie]))['streams']
