@@ -92,6 +92,23 @@ def prepare(data, config):
     return validate(data)
 
 
+def bind_artwork(data, root):
+    """Only local transparent PNG artwork can be bound to a prop."""
+    import base64
+    from PIL import Image
+    for item in data.get('objects',{}).values():
+        if 'artwork' not in item:
+            continue
+        src = Path(item['artwork'])
+        path = (root / src).resolve()
+        if src.is_absolute() or not path.is_relative_to(root) or path.suffix.lower() != '.png':
+            raise ValueError('Prop artwork must stay in the scene')
+        with Image.open(path) as img:
+            if img.format != 'PNG' or img.mode != 'RGBA' or max(img.size)>4096 or not img.getchannel('A').getbbox():
+                raise ValueError('Expected visible RGBA prop artwork')
+        item['artwork'] = 'data:image/png;base64,' + base64.b64encode(path.read_bytes()).decode('ascii')
+
+
 def produce(channel, scene, output):
     root = (channels.data_root() / 'channels' / channels.slug(channel)).resolve()
     scene, output = scene.resolve(), output.resolve()
@@ -114,6 +131,7 @@ def produce(channel, scene, output):
     if any(p.is_symlink() for p in source.parent.rglob("*")):
         raise ValueError("Linked scene asset")
     data = prepare(load(source), cfg)
+    bind_artwork(data,source.parent)
     for field in MEDIA:
         if field in data:
             data[field] = str((source.parent/data[field]).resolve())

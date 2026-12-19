@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {preview} from '../environment/render.mjs'
 import {sweepRoute} from '../../sdk/physics/travel.mjs'
-import {planShots,viewAt,obstruction} from '../../sdk/direction/index.mjs'
+import {planShots,viewAt,obstruction,screen} from '../../sdk/direction/index.mjs'
 import {validPNG} from '../environment/png.mjs'
 const [work,file]=process.argv.slice(2)
 const read=name=>JSON.parse(fs.readFileSync(path.join(work,name+'.json'),'utf8'))
@@ -41,6 +41,36 @@ const samples=rows.map((row,i)=>{
  }
  return {cast,view}
 })
+// Widen an entire shot once. Per-frame lens changes would pump during a reach.
+const framing=[]
+for(const shot of plan.shots){
+ let expansion=1,corners=0
+ for(let i=shot.source;i<shot.source+shot.frames;i++){
+  const {cast,view}=samples[i],p=rows[i].players[shot.subject]
+  const mark=actors[shot.subject],plane=cast[shot.subject],angle=plane.yaw*Math.PI/180
+  const model=data.actors[p.actor],u=mark.size/((model.floor+model.span*3.5)*p.scale)
+  for(const item of p.items){
+   const obj=data.objects[item.id]
+   if(!obj.artwork)continue
+   const c=Math.cos(item.tilt),s=Math.sin(item.tilt)
+   for(const x of [-obj.width,obj.width])for(const y of [-obj.height,0]){
+    const dx=(item.world[0]-p.x+(x*c-y*s)*item.scale*p.scale)*u
+    const dy=(item.world[1]-p.y+(x*s+y*c)*item.scale*p.scale)*u
+    const at=[plane.at[0]+dx*Math.cos(angle),plane.at[1]+mark.size*.07-dy,plane.at[2]-dx*Math.sin(angle)]
+    const point=screen(view,at,width/height)
+    expansion=Math.max(expansion,Math.abs(point.x-.5)/.445,Math.abs(point.y-.5)/.405)
+    corners++
+   }
+  }
+ }
+ if(expansion>1.8)throw Error('Reblock held prop for shot at '+shot.source)
+ if(expansion>1)for(let i=shot.source;i<shot.source+shot.frames;i++){
+  const v=samples[i].view
+  v.fov=360/Math.PI*Math.atan(Math.tan(v.fov*Math.PI/360)*expansion)
+  v.mm/=expansion
+ }
+ framing.push({source:shot.source,corners,expansion})
+}
 const job=await preview(world,{width,height,shadowSize:2048})
 const out=path.join(work,'frames')
 fs.mkdirSync(out)
@@ -59,5 +89,5 @@ try{
   fs.writeFileSync(path.join(out,name),image,{flag:'wx'})
  }
 }finally{await job.close()}
-fs.writeFileSync(path.join(work,'stage.json'),JSON.stringify({frames,plates,solids:solids.length,
+fs.writeFileSync(path.join(work,'stage.json'),JSON.stringify({frames,plates,framing,solids:solids.length,
  lighting:data.lights.illustration.daylight,mode:plan.mode,shots:plan.shots}),{flag:'wx'})

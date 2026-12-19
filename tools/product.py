@@ -52,7 +52,7 @@ def files():
         "tools/blender": "comp.py",
         "tools/lookdev": "environment.py scatter.py paint.py measure.py bench.py depth.py example.json relief.py spec.py",
         "sdk/kinematics": "art-direction.mjs balance.mjs behavior.mjs carrier.mjs digits.mjs director.mjs dynamics.mjs expression.mjs fall.mjs follow.mjs index.mjs integrity.mjs interaction.mjs objects.mjs profile.mjs skeleton.mjs speech.mjs strike.mjs transition.mjs travel.mjs",
-        "tools": """production.py regression.py benchmark_frames.py prop_pass.py calibrate.py project.py voice_policy.py voice_compare.py actor_lab.py rubble.mjs liquid.py water.py sound.py copywriting.py whisper_words.py authoring.py channels.py cues.py character.html character.py components.py covers.py
+        "tools": """sequence.py production.py regression.py benchmark_frames.py prop_pass.py calibrate.py project.py voice_policy.py voice_compare.py actor_lab.py rubble.mjs liquid.py water.py sound.py copywriting.py whisper_words.py authoring.py channels.py cues.py character.html character.py components.py covers.py
         elevenlabs.py episode_animation.py episode_check.py extensions.py identity-preview.html
         library.js media.py onboarding.py originality.py photos.py plan.html product.py publisher.py
         start.py storytelling.py style_check.py usage.py workspace.py""",
