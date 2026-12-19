@@ -1,0 +1,5 @@
+{
+  "api": 1,
+  "kind": "component",
+  "description": "Animated place-name tour with coordinate pins, region signs and a running example count"
+}
