@@ -14,7 +14,7 @@ import {orient, gait, identity, plus, sub, solve as chain} from '../../sdk/kinem
 import {ramp} from '../../sdk/kinematics/dynamics.mjs'
 import {projectHand} from '../../sdk/kinematics/digits.mjs'
 import {grasp} from '../../sdk/kinematics/objects.mjs'
-import {reachGrip} from '../../sdk/kinematics/director.mjs'
+import {bindLoad,reachGrip} from '../../sdk/kinematics/director.mjs'
 import {expression} from '../../sdk/kinematics/expression.mjs'
 
 const record = v => v && typeof v === 'object' && !Array.isArray(v)
@@ -41,6 +41,15 @@ function origin(m,player,p) {
 }
 
 function solve(m,player,objects,inspect) {
+  // Rebind after performance, yaw and pose tracks have moved the shoulders.
+  // The corrected pivot is also the source for the exported world position.
+  for (const item of player.items) {
+    const target=objects[item.id]
+    if (item.up==null || !target.contact) continue
+    const bound=bindLoad(m,player.action,item,target)
+    player.action=bound.action
+    Object.assign(item,bound.object)
+  }
   if (m.rig && player.action.hands) {
     player.action.handShapes=map(player.action.hands,h=>h.shape??h.kind??null)
   }

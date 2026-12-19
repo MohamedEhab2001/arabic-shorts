@@ -22,6 +22,9 @@ function inspect(model,pose,player,errors){
     const at=d=>[item.x+Math.sin(item.tilt)*d,item.y-Math.cos(item.tilt)*d,item.depth]
     volumes[key]={a:at(r),b:at(height*item.scale-r),r}
     for(const side of [-1,1])pairs.push({a:side+'/shoulder',b:key})
+    if(item.up!=null&&data.objects[item.id].contact){
+      for(const a of ['torso','-1/upper','1/upper','-1/fore','1/fore'])pairs.push({a,b:key})
+    }
   }
   actors.push({id:player.actor,model,pose,volumes,pairs,issues:errors.map(code=>({code}))})
 }

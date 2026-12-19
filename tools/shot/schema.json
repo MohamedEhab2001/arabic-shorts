@@ -58,6 +58,7 @@
     "illustration": {
       "type": "object", "additionalProperties": false,
       "properties": {
+        "daylight": {"enum":["morning","noon","sunset","night"]},
         "key": {"type": "number", "minimum": 0, "maximum": 4},
         "fill": {"type": "number", "minimum": 0, "maximum": 2},
         "azimuth": {"type": "number", "minimum": -36000, "maximum": 36000},

@@ -38,3 +38,22 @@ blender -b --disable-autoexec room.blend --python-exit-code 1 -P tools/lookdev/b
 ```
 
 Use the same set and plate with --engine eevee and a new output path to compare. Adjust grid resolution with --step in source pixels. Always inspect the result. The method creates a shallow relief in camera space. It cannot infer the hidden side of an actor, make a free camera orbit possible or guarantee contact. Rebuild for a changed pose or camera. The default browser path and renderer dependencies stay unchanged.
+
+## Device-specific measurements
+
+Use a trusted Blender file with packed textures. The launcher uses Python 3.11 or later. It looks for Blender on PATH or in the default Windows installation directory. Set BLENDER_BIN to use another installation.
+
+```sh
+python tools/lookdev/measure.py study.blend --out results --device cpu
+python tools/lookdev/measure.py study.blend --out results --device gpu --backend OPTIX --match RTX
+```
+
+Omit the last two switches for automatic GPU selection. Explicit GPU runs fail if the requested Cycles device is unavailable. A fresh folder retains the device inventory, render, measured timings and source file hash. Compare equal resolution, sample count, Blender version and scene. The default target is a median of six seconds per frame. Change it with `--target-seconds`. GPU selection indicates the configured Cycles device. It does not measure utilization, encoding, or another render engine.
+
+## Shared daylight and matching
+
+Set `lights.illustration.daylight` in a shot to morning, noon, sunset or night. The bundled Canvas shot renderer then shades the background and isolated actor with the selected look and adds a ground projection. Explicit numeric illustration fields or tracks take precedence. Use an albedo plate to avoid grading a painted shadow twice. For independent renderer integrations, use daylight(), gains() and sunVector() in sdk/lighting/daylight.mjs. Set `transmission` in a custom lightLayer call to evaluate direct visibility per pixel given a scene receiver and its blockers from sunlight(). Set `protectProps` on projectPose to honor a front-facing painted bag when the rig anchor is deeper than the outer garment.
+
+The optional tools/lookdev/paint.py reads the same preset values in Blender. It builds a Cycles material from the selected UV image, preserving alpha. The vector and Cycles shaders have distinct responses.
+
+To measure the color of adjacent shadow regions pass separate straight-alpha unlit, lit and mask images to matchLighting in sdk/lighting/match.mjs. Use nearby surfaces under the same light, excluding specular highlights. A paired albedo image compensates for differences in pigments. The default threshold requires CIE76 below 10 in D65 Lab and sufficient coverage per actor. Report both raw and normalized differences. Inspect the final frames as well, since these samples do not rate the whole image.

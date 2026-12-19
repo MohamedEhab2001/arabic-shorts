@@ -30,8 +30,32 @@ export function surface(image,forms,normalMap) {
   if(normalMap && (normalMap.width!==w||normalMap.height!==h||normalMap.data.length!==n*4))throw Error('normal map dimensions')
   const nx=new Float32Array(n),ny=new Float32Array(n),z=new Float32Array(n).fill(-Infinity)
   const owner=new Uint16Array(n)
-  for(const [id,{a,b,r,h:ry=r}] of forms.entries()){
+  // Seed the foremost prop at each pixel. Keep its order during the
+  // capsule pass so a rear leg cannot hide a nearer arm or a clasp.
+  // A shallow bevel retains detail on the front of a flat prop.
+  for(const [id,{a,r,face,order}] of forms.entries()){
+    if(!face)continue
+    const {flat,inv:[u,v,s,t],rx,ry,depth}=face
+    const sx=Math.hypot(u,v),sy=Math.hypot(s,t)
+    const x0=Math.max(0,Math.floor(a[0]-rx)),x1=Math.min(w,Math.ceil(a[0]+rx))
+    const y0=Math.max(0,Math.floor(a[1]-ry)),y1=Math.min(h,Math.ceil(a[1]+ry))
+    for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
+      const i=y*w+x
+      if(!data[i*4+3]||forms[owner[i]-1]?.order>order)continue
+      const dx=x+.5-a[0],dy=y+.5-a[1],fx=dx*u+dy*v,fy=dx*s+dy*t
+      const d=flat?fx**6+fy**6:fx*fx+fy*fy
+      if(d>=1)continue
+      const k=flat?.20+.34*d:.64
+      nx[i]=k*(fx*u/sx+fy*s/sy)
+      ny[i]=k*(fx*v/sx+fy*t/sy)
+      z[i]=depth+(flat?.08:.32)*r*Math.sqrt(1-d)
+      owner[i]=id+1
+    }
+  }
+  const barrier=forms.some(f=>f.face)?owner.slice():null
+  for(const [id,{a,b,r,h:ry=r,face,order}] of forms.entries()){
     if(!(r>0&&ry>0&&[...a,...b,r,ry].every(Number.isFinite)))throw Error('invalid volume')
+    if(face)continue
     const dx=(b[0]-a[0])/r,dy=(b[1]-a[1])/ry,dz=(b[2]??0)-(a[2]??0)
     const length=dx*dx+dy*dy||1
     const x0=Math.max(0,Math.floor(Math.min(a[0],b[0])-r)),x1=Math.min(w,Math.ceil(Math.max(a[0],b[0])+r))
@@ -45,7 +69,10 @@ export function surface(image,forms,normalMap) {
         const fx=u-t*dx,fy=v-t*dy,d=fx*fx+fy*fy
         if(d>=1)continue
         const front=Math.sqrt(1-d),depth=(a[2]??0)+t*dz+.46*r*front
-        if(depth<=z[i])continue
+        if(barrier?.[i]){
+          if(order<=forms[barrier[i]-1].order)continue
+          if(owner[i]!==barrier[i]&&depth<=z[i])continue
+        }else if(depth<=z[i])continue
         const k=.75/Math.sqrt(.56*d+1-d)
         nx[i]=fx*k;ny[i]=fy*k;z[i]=depth;owner[i]=id+1
       }
