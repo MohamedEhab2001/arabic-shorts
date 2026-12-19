@@ -5,6 +5,7 @@
   "additionalProperties": false,
   "required": ["version", "width", "height", "fps", "duration", "actors", "clips"],
   "properties": {
+    "post": {"type": "object", "additionalProperties": false, "properties": {"look": {"enum": ["golden", "comedy", "desert", "mystery", "moonlight", "drama", "magic", "natural"]}, "grain": {"type": "number", "minimum": 0, "maximum": 1}, "paint": {"type": "number", "minimum": 0, "maximum": 1}, "vignette": {"type": "number", "minimum": 0, "maximum": 1}, "strength": {"type": "number", "minimum": 0, "maximum": 1}}},
     "version": {"const": 1},
     "width": {"$ref": "#/$defs/dimension"},
     "height": {"$ref": "#/$defs/dimension"},

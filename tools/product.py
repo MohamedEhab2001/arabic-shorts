@@ -31,6 +31,7 @@ def files():
     yield "docs/DIRECTION.md"
     yield "docs/ENVIRONMENT-ASSETS.md"
     yield "docs/SHOT.md"
+    yield "docs/POST.md"
     yield "docs/CHARACTER-PACKAGES.md"
     groups = {
         "library/sets": "index.mjs yard.mjs temple.mjs river.mjs build.mjs blend.py",
@@ -44,7 +45,7 @@ def files():
         "sdk/lighting": "daylight.json daylight.mjs match.mjs ground.mjs posed.mjs air.mjs contact.mjs index.mjs material.mjs projection.mjs shot.mjs surface.mjs",
         "sdk/mesh": "bend.mjs fabric.mjs hand.mjs limb.mjs proxy.mjs skin.mjs texture.mjs trace.mjs volume.mjs",
         "sdk/rig": "face.mjs gear.mjs hands.mjs illustration.mjs layers.mjs skeleton.mjs views.mjs",
-        "tools/shot": """__init__.py quality.mjs advanced.mjs backends.py binding.py blender.py browser.mjs cache.py
+        "tools/shot": """post.py post_audio.py master.py __init__.py quality.mjs advanced.mjs backends.py binding.py blender.py browser.mjs cache.py
         canvas.mjs delivery.py export.mjs finish.py manifest.py mesh.mjs mesh.py pipeline.py plants.mjs probe.mjs rig.py rig.schema.json schema.json""",
         "tools/blender": "comp.py",
         "tools/lookdev": "environment.py scatter.py paint.py measure.py bench.py depth.py example.json relief.py spec.py",

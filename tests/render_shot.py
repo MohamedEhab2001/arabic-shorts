@@ -43,6 +43,14 @@ class ShotExport(unittest.TestCase):
                                 zip(rgb[::3], rgb[1::3], rgb[2::3])), 'Missing magenta logo')
             pcm = subprocess.check_output(decode + ['-f', 's16le', '-'])
             self.assertTrue(any(pcm), 'Missing audio')
+            data['post'] = dict(look='moonlight', grain=.01, vignette=.25)
+            source.write_text(json.dumps(data), encoding='utf8')
+            cmd[-1] = decode[-1] = root / 'graded.mp4'
+            result = json.loads(subprocess.check_output(cmd, timeout=90))
+            self.assertEqual(result['cache'], 'miss')
+            graded = subprocess.check_output(decode + ['-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'])
+            self.assertEqual(len(graded), len(rgb))
+            self.assertNotEqual(graded, rgb)
 
     def test_lighting_keeps_two_actors_and_tracks_key(self):
         from PIL import ImageChops, ImageStat
