@@ -48,3 +48,53 @@ With no adapter, the output is an unskinned rig preview. A trusted ES module exp
 The optional audio file is trimmed or padded to the shot duration. Supply speech as a JSON array of timed rows with t, d, r (speaker), subs (relative seconds and text pairs) and voice with rate, env and optional keys as described by the kinematics speech sampler. Set speaker on each participating player. Offscreen rows never animate mouths. Enable captions and provide a licensed Arabic font with a RAQM-enabled Pillow build for Arabic. A transparent logo appears at top left. Centered labels stay in view coordinates independently of the camera. Export produces a local H.264 MP4 with AAC when audio is present. There is no external voice request or publication step.
 
 See [character packages](CHARACTER-PACKAGES.md) for data-only casting, registered layers, gestures, validation and revision locks.
+
+## Optional Blender finish
+
+To finish a v1 character shot from the example above, install Blender 4.3 or
+newer and point `BLENDER_PATH` at its executable if needed. The command below
+uses the normal shot sampler and CPU Canvas artist, then sends assembled plates
+to Blender for compositing. All inputs stay local.
+
+```sh
+python3 shorts.py make shot.json --backend blender --output cut.mp4 --archive cut-masters
+```
+
+The manifest supplies the original dimensions, sample rate, duration, audio,
+speech and captions. A directory argument selects its `shot.json`. This
+operation does not call TTS or prepare channel publishing files. The usual
+`make episodes/<id>` command retains its existing behavior. Blender remains
+optional for that command and for light shots.
+
+* Use `--cast ROLE=DIRECTORY` and `--art trusted.mjs` for local character art.
+  To finish a prerendered sequence instead, use `--frames DIR` with a matching
+  manifest. Supply contiguous whole-scene PNGs from `000000.png`, one per
+  source frame. Omit `--cast` and `--art`. A manifest with empty actors and
+  empty player lists can provide just the clip boundaries and timed overlays.
+* Use `--lookdev FILE` to pass a JSON look to the compositor. For example,
+  `{"grade":{"transform":"Standard","contrast":1.04,"saturation":1.06},"effects":{"bloom":0.1,"grain":0.008,"vignette":0.13,"ca":0.4},"seed":17}`.
+* The optional archive is a new directory with display-transformed 16-bit
+  PNGs, scene-linear multilayer EXRs and frame timings in `blender.json`.
+  Without it the compositor skips EXRs and releases its temporary PNGs.
+  Captions, labels and logos go on top of the finished image during encoding.
+* Final delivery uses H.264 CRF 17, YUV 4:2:0, 30 fps and AAC when a recording
+  is provided. Portrait sources fit 1080 × 1920. Other sources fit
+  1920 × 1080. Padding preserves proportions. Choose a fresh output filename.
+  By default the movie and usage report use the manifest stem.
+* In `cut.usage.json`, each `shots[].render_seconds` is the sum of measured
+  Blender frame times for the clip containing those frame start times.
+  `elapsed_seconds` includes preparation, browser drawing, startup and encoding.
+  These are local timing measurements. No token comparison is inferred.
+
+### Hip bags in character art
+
+For a cross-body bag set `anchor` to `hip`, `motion` to `bag` and `side` to
+−1 or 1 in the gear specification. The optional three-number `position`
+sets the resting centre in actor coordinates. Use a consistent side and
+lateral position. The built-in illustrator draws the strap and bag together.
+For custom artwork call `suspension(item, angle, rise, inset)` from
+`sdk/kinematics/carrier.mjs` on the attached item. Give the vertical rise
+and inward inset of the strap fastening in design units, and swing in
+radians. Draw the strap from `root` to `anchor`. Translate to `at`, rotate
+by `angle` and apply `width` horizontally to the bag. Keep the coat artwork
+free of a baked strap. A fixed hip accessory retains its previous placement.

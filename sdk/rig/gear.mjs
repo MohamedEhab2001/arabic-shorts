@@ -1,3 +1,4 @@
+import {suspension} from '../kinematics/carrier.mjs'
 import {bake} from '../kinematics/follow.mjs'
 import {wrap,attach} from '../kinematics/integrity.mjs'
 
@@ -38,13 +39,19 @@ export function inertia(model,samples,fps) {
   })
 }
 
-export function placement(p,{gear,at,z,side}) {
+export function placement(p,item) {
+  let {gear,at,z,side}=item
   let angle=gear.motion && gear.motion!=='fixed' ? p.props.follow?.[gear.motion]??0 : 0
   if (gear.motion==='bag' || gear.motion==='cloth') angle-=p.props.gravityAngle??0
   if (gear.anchor==='neck' || gear.anchor==='chest') at=at.map((v,i)=>v+p.chest[i])
   if (gear.anchor==='wrist') {
     const {tip,joint}=p.limbs.find(l=>l.side===side).arm
     angle+=Math.atan2(joint[0]-tip[0],tip[1]-joint[1])
+  }
+  if(item.mount){
+    const gearScale=item.mount.scale
+    const bag=suspension(item,angle,22*gearScale,16*gearScale)
+    return {id:gear.id,z,...bag}
   }
   return {id:gear.id,at,z,angle}
 }
