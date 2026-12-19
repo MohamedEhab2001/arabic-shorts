@@ -936,11 +936,21 @@ def main():
     prod.add_argument("channel")
     prod.add_argument("scene", type=Path)
     prod.add_argument("--output", required=True, type=Path)
+    seq = sub.add_parser("sequence", help="Join verified cinematic takes")
+    seq.add_argument("channel")
+    seq.add_argument("manifest", type=Path)
+    seq.add_argument("--output", required=True, type=Path)
     extensions.register(sub)
     onboarding.register(sub)
     sub.add_parser("maps", help="Inspect animated-maps presets").add_argument("action", choices=["capabilities"])
     storytelling.register(sub)
     a = ap.parse_args(None if len(sys.argv) > 1 else ["start", "--questions"])
+    if a.cmd == "sequence":
+        from tools.sequence import assemble
+        try:
+            return print(json.dumps(assemble(a.channel, a.manifest, a.output)))
+        except (KeyError, ValueError, OSError, RuntimeError, TypeError) as exc:
+            ap.error(str(exc))
     if a.cmd == "produce":
         from tools.production import produce
         try:

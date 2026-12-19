@@ -19,3 +19,15 @@ Place a v1 shot.json containing a single continuous clip next to scene.json unde
     python3 shorts.py produce traveler channels/traveler/scene.json --output channels/traveler/take.mp4
 
 Use paths relative to the current directory. For external projects set SHORTS_PROJECT and use absolute paths. The set name is relative to its assets folder. The beat lengths must sum to the frame count. Marks are in metres and match player order. The start of each player's track is its mark. Single-actor lateral motion is tracked. Use one or two performers at constant scale. Validate travel against stage bounds. Inspect the MP4 and the accompanying usage report before approving it. A zero check count denotes no coverage for that check. Object art, foreground visibility, anatomy aesthetics, voice identity, multi-scene editing and final approval still require editorial review. The policy covers managed production and native builds. Low-level diagnostic tools remain available and do not confer approval.
+
+## Assemble cinematic takes
+
+Run `python shorts.py sequence CHANNEL /path/to/channel/list.json --output /path/to/channel/review.mp4`.
+The ordered list is `{"channel":"CHANNEL","takes":[{"scene":"one/scene.json","movie":"one.mp4"},{"scene":"two/scene.json","movie":"two.mp4"}]}`.
+Paths inside the list are channel-relative. Keep each produce receipt beside its movie.
+Use frame-trimmed lossless audio per shot with an exact 48 kHz sample count.
+Sequence validates receipts, stream layout, frame counts, timestamps and keyframes at joins.
+It copies H.264 picture and encodes concatenated source audio once. Use trusted unchanged
+take folders. Receipts are consistency checks and do not authenticate the source files.
+For a held object specify an optional scene-relative RGBA PNG in its artwork field.
+Automatic framing allows room for the speaking subject's prop over the shot.

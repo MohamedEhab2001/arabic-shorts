@@ -54,7 +54,7 @@ export async function setup(data,mode,adapter,advanced) {
   if (!adapter) for (const [role,m] of Object.entries(data.actors)) {
     if (!m.rig) continue
     const {packageArtist}=await import('/sdk/rig/layers.mjs')
-    artists.set(role,await packageArtist(m))
+    artists.set(role,await packageArtist(m,data.objects))
   }
   const artist=adapter?.create?await adapter.create(data):null
   if (adapter && !adapter.create) throw Error('Art module needs create(shot)')

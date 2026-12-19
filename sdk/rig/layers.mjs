@@ -54,7 +54,10 @@ function registered(c,m,p,item,layer,images) {
   for (const key of ['color','line']) c.drawImage(images.get(layer[key]),-pivot[0],-pivot[1])
 }
 
-export async function packageArtist(m) {
+export async function packageArtist(m,objects={}) {
+  const props=await loadImages(Object.fromEntries(Object.entries(objects)
+    .filter(([,o])=>typeof o.artwork==='string'&&o.artwork.startsWith('data:image/png;base64,'))
+    .map(([id,o])=>[id,o.artwork])))
   const images=await loadImages(m.rig.images)
   const paint=Object.fromEntries(Object.entries(illustration).map(([slot,fallback])=>[slot,(c,m,p,item)=>{
     const view=(slot==='head'?p.props.view?.head:p.props.view)??{name:'front'}
@@ -121,8 +124,11 @@ export async function packageArtist(m) {
       g.scale(item.scale,item.scale)
       const obj=item.dimensions??{}
       const w=obj.width??obj.radius??12, h=obj.height??32
-      g.fillStyle=obj.color??'#c38b40'
-      g.fillRect(-w,obj.height?-h:-h/2,2*w,h)
+      if(props.has(item.id))g.drawImage(props.get(item.id),-w,-h,2*w,h)
+      else{
+        g.fillStyle=obj.color??'#c38b40'
+        g.fillRect(-w,obj.height?-h:-h/2,2*w,h)
+      }
       g.restore()
     }}))
     render(c,player.x,player.y,player.scale/model.height,{...player.action,noShadow:true},items)
