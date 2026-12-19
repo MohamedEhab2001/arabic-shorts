@@ -629,6 +629,8 @@ def render_paths(ep, variant, placeholder):
 
 def build_variant(ep_dir, ep, variant, placeholder, model, fps, stills=None, sfx_on=True, motion_blur=1, batch_tts=None, word_sync=True, music=True, workers=1, piper_model=None,
                   provider=None, narration=None, scene_starts=None, pilot=False):
+    from tools.production import guard as production_guard
+    production_guard(ep, ep.get("_profile", {}).get("style"))
     revision = None
     if stills is None or not placeholder:
         revision = onboarding.guard(ep, pilot)
@@ -930,11 +932,21 @@ def main():
     product.register(sub)
     from tools import shot
     shot.register(sub)
+    prod = sub.add_parser("produce", help="Render a policy-checked cinematic scene")
+    prod.add_argument("channel")
+    prod.add_argument("scene", type=Path)
+    prod.add_argument("--output", required=True, type=Path)
     extensions.register(sub)
     onboarding.register(sub)
     sub.add_parser("maps", help="Inspect animated-maps presets").add_argument("action", choices=["capabilities"])
     storytelling.register(sub)
     a = ap.parse_args(None if len(sys.argv) > 1 else ["start", "--questions"])
+    if a.cmd == "produce":
+        from tools.production import produce
+        try:
+            return print(json.dumps(produce(a.channel, a.scene, a.output), ensure_ascii=False))
+        except (KeyError, ValueError, OSError, RuntimeError) as exc:
+            ap.error(str(exc))
     if a.cmd == "make":
         if a.backend == "blender":
             from tools.shot.delivery import make

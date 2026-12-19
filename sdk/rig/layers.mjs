@@ -1,3 +1,4 @@
+import {placement} from './gear.mjs'
 import {performer} from '../kinematics/profile.mjs'
 import {textureRows,paintTexture} from '../mesh/texture.mjs'
 import {illustration} from './illustration.mjs'
@@ -40,10 +41,15 @@ function registered(c,m,p,item,layer,images) {
     const overlap=width*(m.rig.appearance.overlap??.09)
     sy=(Math.hypot(x,y)+overlap)/Math.max(1,image.height-pivot[1])
   } else if (slot==='hand') c.rotate(limb.hand.angle)
-  else if (slot==='shoe') c.rotate(p.props.ankleRotation?.[item.side]??0)
+  else if (slot==='shoe') {
+    const reach=Math.abs(p.dir.s)
+    const turn=reach<.2?item.side:Math.sign(p.dir.s)
+    c.rotate((limb.foot.plant?0:limb.foot.pitch*reach*turn)+(p.props.ankleRotation?.[item.side]??0))
+    sx*=turn*(.61+.46*reach)
+  }
   else if (slot==='head') c.rotate(p.face.tilt??0)
-  if (item.side===-1) sx=-sx
-  if (item.flip) sx=-sx
+  if (slot!=='shoe' && item.side===-1) sx=-sx
+  if (item.flip && slot!=='shoe') sx=-sx
   c.scale(sx,sy)
   for (const key of ['color','line']) c.drawImage(images.get(layer[key]),-pivot[0],-pivot[1])
 }
@@ -52,11 +58,34 @@ export async function packageArtist(m) {
   const images=await loadImages(m.rig.images)
   const paint=Object.fromEntries(Object.entries(illustration).map(([slot,fallback])=>[slot,(c,m,p,item)=>{
     const view=(slot==='head'?p.props.view?.head:p.props.view)??{name:'front'}
+    if(slot==='accessory'){
+      const key='gear.'+item.gear.id
+      const layers=m.rig.views[view.name].layers??{}
+      const layer=(view.left&&layers[key+'.left'])||layers[key]
+      if(!layer)return fallback(c,m,p,item)
+      const {at,angle,anchor,root,width}=placement(p,item)
+      if(anchor){
+        c.beginPath();c.moveTo(...root);c.lineTo(...anchor)
+        c.strokeStyle=m.palette.strap??m.palette.trim;c.lineWidth=m.span*.16;c.stroke()
+      }
+      const scale=layer.width/images.get(layer.color).width
+      c.translate(at[0],at[1]);c.rotate(angle)
+      c.scale(scale*(width??1)*(view.left&&!layers[key+'.left']?-1:1),scale)
+      for(const name of ['color','line'])c.drawImage(images.get(layer[name]),-layer.pivot[0],-layer.pivot[1])
+      return
+    }
     function planesFor(frame) {
       const layers=m.rig.views[frame.name].layers??{}
       const names=slot==='leg'?['thigh','shin']:[slot]
       const pair=slot==='leg'?['thigh','shin']:['sleeve','forearm']
-      const plane=name=>(frame.left && layers[name+'.left'])||layers[name]
+      const plane=name=>{
+        if(name==='head' && p.face.open>.08){
+          const pose=p.face.round>.45?'round':p.face.open>.44?'tall':'mid'
+          const key='head.'+pose
+          if(layers[key])return layers[key]
+        }
+        return (frame.left && layers[name+'.left'])||layers[name]
+      }
       const diameter=Math.max(...pair.map(name=>plane(name)?.width??0))
       return names.map(name=>{
         const left=frame.left && layers[name+'.left']

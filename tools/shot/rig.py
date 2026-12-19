@@ -145,7 +145,8 @@ def textures(root, bundle):
     for view in bundle['views'].values():
         for slot, layer in view.get('layers', {}).items():
             base = slot.removesuffix('.left')
-            if base not in ('head','body','sleeve','forearm','hand','thigh','shin','shoe') or layer['color'] == layer['line']:
+            accessories = {'gear.'+a['id'] for a in bundle['accessories']}
+            if base not in accessories and base not in ('head.mid','head.tall','head.round','head','body','sleeve','forearm','hand','thigh','shin','shoe') or layer['color'] == layer['line']:
                 raise ValueError(f'Invalid artwork pair for {slot}')
             dimensions = []
             for channel in ('color','line'):
@@ -191,7 +192,10 @@ def require_features(data, custom_art=False):
                 need.add('talk')
                 slots = {slot for v in bundle['views'].values() for slot in v.get('layers',{})}
                 if not custom_art and slots & {'head','head.left'}:
-                    raise ValueError('A static head cannot speak. Use the vector head or a trusted face painter.')
+                    for view in bundle['views'].values():
+                        layers = view.get('layers',{})
+                        if 'head.left' in layers or ('head' in layers and not {'head.mid','head.tall','head.round'} <= set(layers)):
+                            raise ValueError('A static head cannot speak. Use the vector head or a trusted face painter.')
             if p.get('tracks',{}).get('yaw'):
                 need.add('turn')
             missing = need - set(bundle['character']['capabilities'])
