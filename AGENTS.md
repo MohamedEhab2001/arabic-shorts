@@ -14,3 +14,7 @@
 - Check with `python3 shorts.py check <episode-dir>`. Preview with `python3 shorts.py stills <episode-dir> --variant egy --placeholder --at 0,1,2`. Placeholder timing is estimated. Inspect the result before paid narration.
 - For code changes run `npm test`. For renderer changes also run `npm run test:render`. Keep generated output, credentials and API keys out of commits.
 - Read the generated usage report after rendering. When matching authoring logs exist, follow docs/USAGE.md. Report missing comparisons explicitly and never invent token counts.
+
+## Channel production
+- Check channels/<slug>/production.json under the active project before planning. Resolve settings per channel and never copy an SDK into a project. Reuse set geometry and collision bounds from the active assets directory.
+- For cinematic channels run shorts.py produce for each directed scene. Inspect the generated .usage.json and the rendered picture, including silhouettes, eye count, contact and clothing. A preview, independent shot, or legacy episode export cannot certify a cinematic scene. Stop on missing capabilities. See docs/CHANNEL-PRODUCTION.md.

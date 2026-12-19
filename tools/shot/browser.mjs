@@ -47,7 +47,16 @@ try {
     const {setup}=await import('/engine/canvas.mjs')
     const adapter=art?await import('/art/'+encodeURIComponent(art)):null
     const advanced=mode==='advanced'?(await import('/engine/advanced.mjs')).makeAdvanced(await import('/three'),data.width,data.height):null
-    window.paint=await setup(data,mode,adapter,advanced)
+    if(mode==='stage'){
+      const size=Math.max(data.width,data.height)
+      const draw=await setup({...data,width:size,height:size},'cinematic',null,null)
+      window.paint=row=>Object.fromEntries(row.players.map((a,i)=>{
+        const span=(data.actors[a.actor].floor+data.actors[a.actor].span*3.5)*a.scale*1.4
+        const camera={x:a.x,y:a.y-.45*span,zoom:size/span}
+        const {subject}=draw({...row,players:[a],camera})
+        return ['plate'+i,subject]
+      }))
+    }else window.paint=await setup(data,mode,adapter,advanced)
   },{data,mode,art:plugin?path.basename(plugin):null})
   const input=createInterface({input:fs.createReadStream(path.join(work,'timeline.jsonl')),crlfDelay:Infinity})
   for await (const line of input) {

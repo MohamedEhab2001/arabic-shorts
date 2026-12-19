@@ -40,6 +40,15 @@ export async function preview(world,options={}){
      plane.visible=false;plates.set(id,{plane,height:c.height})
     },[id,'data:image/png;base64,'+png.toString('base64'),config])
    },
+   async updatePlate(id,png){
+    await page.evaluate(async ([id,src])=>{
+     const entry=plates.get(id)
+     if(!entry)throw Error('Unknown plate')
+     const image=new Image();image.src=src;await image.decode()
+     const map=entry.plane.material.map
+     map.image=image;map.needsUpdate=true
+    },[id,'data:image/png;base64,'+png.toString('base64')])
+   },
    async add(png,config){
     await page.evaluate(async ([src,c])=>{
      const im=new Image();im.src=src;await im.decode();stage.addActor(im,c)
