@@ -1,0 +1,6 @@
+{
+ "morning":{"azimuth":-61,"elevation":24,"key":1.09,"fill":0.69,"color":[1,0.83,0.58],"shadow":[0.72,0.84,1],"bounceColor":[1,0.64,0.39],"bounce":0.16,"rimColor":[1,0.82,0.55],"rim":0.62,"softness":0.34,"sky":[0.35,0.73,0.85],"horizon":[1,0.84,0.57],"haze":0.046,"sunEnergy":4.25,"sunAngle":4},
+ "noon":{"azimuth":34,"elevation":67,"key":1.19,"fill":0.8,"color":[1,0.97,0.88],"shadow":[0.77,0.86,1],"bounceColor":[1,0.7,0.41],"bounce":0.23,"rimColor":[1,0.97,0.82],"rim":0.43,"softness":0.21,"sky":[0.16,0.55,0.83],"horizon":[0.78,0.91,0.91],"haze":0.026,"sunEnergy":5.8,"sunAngle":2},
+ "sunset":{"azimuth":73,"elevation":15,"key":1.46,"fill":0.64,"color":[1,0.57,0.27],"shadow":[0.76,0.69,0.96],"bounceColor":[1,0.39,0.14],"bounce":0.2,"rimColor":[1,0.59,0.21],"rim":0.93,"softness":0.34,"sky":[0.51,0.3,0.55],"horizon":[1,0.51,0.2],"haze":0.069,"sunEnergy":5.2,"sunAngle":6},
+ "night":{"azimuth":-46,"elevation":38,"key":0.72,"fill":0.51,"color":[0.54,0.8,1],"shadow":[0.59,0.72,1],"bounceColor":[0.9,0.42,0.27],"bounce":0.11,"rimColor":[0.53,0.88,1],"rim":0.68,"softness":0.28,"sky":[0.047,0.086,0.22],"horizon":[0.23,0.39,0.61],"haze":0.036,"sunEnergy":1.32,"sunAngle":5}
+}

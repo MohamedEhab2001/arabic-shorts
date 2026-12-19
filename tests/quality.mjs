@@ -95,3 +95,13 @@ const cut=qualityGate({frames:2})
 cut.frame(0,[dressed(-50)])
 cut.frame(1,[dressed(50)],{cut:true})
 requirePass(cut.report())
+
+import './physical-walk.mjs'
+import './physical-contact.mjs'
+import './physical-load.mjs'
+
+import './stylized-match.mjs'
+import './stylized-day.mjs'
+import './stylized-contact.mjs'
+import './env-kit.mjs'
+import './env-glb.mjs'

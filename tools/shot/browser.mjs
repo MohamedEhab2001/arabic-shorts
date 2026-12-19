@@ -17,6 +17,7 @@ for (const k of ['background','logo','font']) {
 function moduleFile(url) {
   if (url==='/three') return path.join(root,'node_modules/three/build/three.module.js')
   if (media.has(url)) return media.get(url)
+  if (url==='/sdk/lighting/daylight.json') return path.join(root,'sdk/lighting/daylight.json')
   if (!url.endsWith('.mjs')) return null
   const dirs={'/engine/':here,'/sdk/':path.join(root,'sdk')}
   if (plugin) dirs['/art/']=path.dirname(path.resolve(plugin))

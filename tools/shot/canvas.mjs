@@ -45,6 +45,10 @@ export async function setup(data,mode,adapter,advanced) {
   const b=bg.getContext('2d'), f=fg.getContext('2d'), c=out.getContext('2d')
   const lighting=data.lights?.illustration?await import('/sdk/lighting/index.mjs'):null
   const layer=lighting?canvas(W,H).getContext('2d',{willReadFrequently:true}):null
+  const preset=data.lights?.illustration?.daylight
+  const sky=preset?await import('/sdk/lighting/daylight.mjs'):null
+  const casting=preset?await import('/sdk/lighting/ground.mjs'):null
+  const scratch=preset?canvas(W,H):null
   const plate=data.background?await image('background'):null
   const artists=new Map()
   if (!adapter) for (const [role,m] of Object.entries(data.actors)) {
@@ -56,7 +60,9 @@ export async function setup(data,mode,adapter,advanced) {
   if (adapter && !adapter.create) throw Error('Art module needs create(shot)')
   return row=>{
     const {camera,players,time}=row
-    const look=lighting?.resolveLook(data.lights,time)
+    const options=lighting?.resolveLook(data.lights,time)
+    const look=preset?{...sky.daylight(preset),...Object.fromEntries(
+      Object.entries(options).filter(([,value])=>value!==undefined))}:options
     const {zoom,x,y}=camera
     for (const g of [b,f]) {
       g.resetTransform()
@@ -75,6 +81,10 @@ export async function setup(data,mode,adapter,advanced) {
       const [pw,ph]=data.backgroundSize??[w,h], k=Math.max(pw/plate.width,ph/plate.height)
       b.drawImage(plate,(w-k*plate.width)/2,(h-k*plate.height)/2,plate.width*k,plate.height*k)
     }
+    if (preset) {
+      const raw=b.getImageData(0,0,W,H)
+      b.putImageData(sky.shadePlate(raw,look),0,0)
+    }
     for (const a of players) {
       const model=data.actors[a.actor]
       const draw=artist??artists.get(a.actor)??preview
@@ -91,6 +101,7 @@ export async function setup(data,mode,adapter,advanced) {
         layer.imageSmoothingQuality='high'
         draw(layer,model,a,row)
         layer.restore()
+        if (preset) casting.groundShadow(b,layer.canvas,scratch,floor,look,.3)
         const pixels=layer.getImageData(0,0,W,H)
         layer.putImageData(lighting.lightLayer(pixels,forms,look),0,0)
         f.save()

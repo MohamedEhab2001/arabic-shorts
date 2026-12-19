@@ -26,18 +26,23 @@ def files():
     yield "tools/studio/preflight.mjs"
     yield "docs/KINEMATICS.md"
     yield "docs/LOOKDEV.md"
+    yield "docs/ENVIRONMENT.md"
+    yield "docs/ENVIRONMENT-ASSETS.md"
     yield "docs/SHOT.md"
     yield "docs/CHARACTER-PACKAGES.md"
     groups = {
+        "sdk/environment": "kit.mjs view.mjs marks.mjs glb.mjs",
+        "tools/environment": "render.mjs example.mjs assets.py registry.mjs",
+        "sdk/physics": "travel.mjs contact.mjs",
         "sdk/quality": "reference.mjs space.mjs visibility.mjs anatomy.mjs replay.mjs gate.mjs",
         "sdk/performance": "acting.mjs contact.mjs index.mjs movement.mjs weight.mjs",
-        "sdk/lighting": "ground.mjs posed.mjs air.mjs contact.mjs index.mjs material.mjs projection.mjs shot.mjs surface.mjs",
+        "sdk/lighting": "daylight.json daylight.mjs match.mjs ground.mjs posed.mjs air.mjs contact.mjs index.mjs material.mjs projection.mjs shot.mjs surface.mjs",
         "sdk/mesh": "bend.mjs fabric.mjs hand.mjs limb.mjs proxy.mjs skin.mjs texture.mjs trace.mjs volume.mjs",
         "sdk/rig": "face.mjs gear.mjs hands.mjs illustration.mjs layers.mjs skeleton.mjs views.mjs",
         "tools/shot": """__init__.py quality.mjs advanced.mjs backends.py binding.py blender.py browser.mjs cache.py
         canvas.mjs delivery.py export.mjs finish.py manifest.py mesh.mjs mesh.py pipeline.py plants.mjs probe.mjs rig.py rig.schema.json schema.json""",
         "tools/blender": "comp.py",
-        "tools/lookdev": "bench.py depth.py example.json relief.py spec.py",
+        "tools/lookdev": "environment.py scatter.py paint.py measure.py bench.py depth.py example.json relief.py spec.py",
         "sdk/kinematics": "art-direction.mjs balance.mjs behavior.mjs carrier.mjs digits.mjs director.mjs dynamics.mjs expression.mjs fall.mjs follow.mjs index.mjs integrity.mjs interaction.mjs objects.mjs profile.mjs skeleton.mjs speech.mjs strike.mjs transition.mjs travel.mjs",
         "tools": """prop_pass.py calibrate.py project.py voice_policy.py voice_compare.py actor_lab.py rubble.mjs liquid.py water.py sound.py copywriting.py whisper_words.py authoring.py channels.py cues.py character.html character.py components.py covers.py
         elevenlabs.py episode_animation.py episode_check.py extensions.py identity-preview.html

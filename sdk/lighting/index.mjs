@@ -30,7 +30,7 @@ export function lightLayer(image,forms,o={},normalMap) {
   const opacity=(x,y)=>x<0||y<0||x>=w||y>=h?1:data[4*(y*w+x)+3]/255
   const floorColor=o.bounceColor??[1,.53,.24],bounce=o.bounce??.13
   const ao=o.ao??.32
-  const shade=ao>0?contactField(w,h,z,owner,Math.max(1,Math.round(Math.min(w,h)*(o.contactRadius??.016)))):null
+  const shade=ao>0?contactField(w,h,z,owner,Math.max(1,Math.round(Math.min(w,h)*(o.contactRadius??.016))),forms):null
   if(shade)soften(shade,image,scratch)
   const mask=projectors(o,w,h)
   const brush=(o.texture??0)>0?paper(forms,o.seed):null
@@ -44,7 +44,7 @@ export function lightLayer(image,forms,o={},normalMap) {
     const x=i%w,y=(i-x)/w
     const nz=Math.sqrt(Math.max(0,1-nx[i]*nx[i]-ny[i]*ny[i]))
     const facing=nx[i]*lx+ny[i]*ly+nz*lz
-    const pass=mask?mask(x+.5,y+.5):1
+    const pass=(mask?mask(x+.5,y+.5):1)*(o.transmission?clamp(o.transmission(x+.5,y+.5,z[i])):1)
     const lit=pass*smooth(.5+(facing-threshold)/(2*half))
     const direct=key*lit*(.69+.31*clamp(facing))
     const reflected=bounce*clamp(ny[i])*(1-.65*lit)
