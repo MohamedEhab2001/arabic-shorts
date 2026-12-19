@@ -27,12 +27,17 @@ def files():
     yield "docs/KINEMATICS.md"
     yield "docs/LOOKDEV.md"
     yield "docs/ENVIRONMENT.md"
+    yield "docs/SETS.md"
+    yield "docs/DIRECTION.md"
     yield "docs/ENVIRONMENT-ASSETS.md"
     yield "docs/SHOT.md"
     yield "docs/CHARACTER-PACKAGES.md"
     groups = {
-        "sdk/environment": "kit.mjs view.mjs marks.mjs glb.mjs",
-        "tools/environment": "render.mjs example.mjs assets.py registry.mjs",
+        "library/sets": "index.mjs yard.mjs temple.mjs river.mjs build.mjs blend.py",
+        "sdk/direction": "index.mjs",
+        "tools/direction": "plan.mjs play.mjs example.json",
+        "sdk/environment": "kit.mjs view.mjs focus.mjs marks.mjs glb.mjs",
+        "tools/environment": "render.mjs png.mjs example.mjs assets.py registry.mjs",
         "sdk/physics": "travel.mjs contact.mjs",
         "sdk/quality": "reference.mjs space.mjs visibility.mjs anatomy.mjs replay.mjs gate.mjs",
         "sdk/performance": "acting.mjs contact.mjs index.mjs movement.mjs weight.mjs",

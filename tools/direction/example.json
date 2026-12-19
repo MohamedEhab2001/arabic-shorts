@@ -1,0 +1,15 @@
+{
+ "fps":24,"frames":144,"shotCount":5,
+ "actors":[
+  {"id":"guest","at":[-0.62,0,0],"size":1.95,"eyes":1.64,"look":1},
+  {"id":"guard","at":[0.62,0,0],"size":1.99,"eyes":1.65,"look":-1}
+ ],
+ "script":"A visitor asks about a missing delivery. The guard explains. The visitor reacts, asks about payment, and the guard raises an eyebrow.",
+ "beats":[
+  {"speaker":"guest","action":"question","frames":32},
+  {"speaker":"guard","action":"line","frames":38},
+  {"speaker":"guard","listener":"guest","action":"reaction","frames":26},
+  {"speaker":"guest","action":"answer","frames":26},
+  {"speaker":"guest","listener":"guard","action":"reaction","frames":22}
+ ]
+}
