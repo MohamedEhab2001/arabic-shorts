@@ -97,3 +97,10 @@ class PolicyTest(TestCase):
         self.assertEqual(policy('a')['daylight'],'night')
         self.assertEqual(old['daylight'],'morning')
         self.assertEqual(other,policy('b'))
+
+    def test_distribution_has_stage_and_no_accounts(self):
+        from tools.product import files
+        paths = set(files())
+        self.assertTrue({'tools/production.py', 'tools/shot/stage.mjs',
+                         'docs/CHANNEL-PRODUCTION.md'} <= paths)
+        self.assertFalse(any(p.startswith('channels/') for p in paths))
