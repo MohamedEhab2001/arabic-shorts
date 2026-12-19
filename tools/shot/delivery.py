@@ -35,11 +35,15 @@ def shot_times(clips, fps, count, frames):
     return result
 
 
-def plates(opts, data, source, work, count):
+def plates(opts, data, source, work, count, quality=None):
     media = {k: str(source.parent / data[k]) for k in MEDIA if k in data}
     resolved = work / "resolved.json"
     resolved.write_text(json.dumps(data | media), encoding="utf8")
-    command(["node", HERE / "export.mjs", resolved, work / "timeline.jsonl"])
+    timeline = work / "timeline.jsonl"
+    if quality:
+        command(["node", HERE / "quality.mjs", resolved, quality, timeline])
+    else:
+        command(["node", HERE / "export.mjs", resolved, timeline])
     if not opts.frames:
         art = [opts.art.resolve()] if opts.art else []
         command(["node", HERE / "browser.mjs", resolved, work, "light", *art])
@@ -91,10 +95,14 @@ def make(opts):
     w, h = (1080, 1920) if data["width"] < data["height"] else (1920, 1080)
     output = (opts.output or source.with_suffix(".mp4")).absolute()
     sidecar = output.with_suffix(".usage.json")
+    quality = output.with_suffix(".quality.json") if opts.quality_check else None
     archive = opts.archive.absolute() if opts.archive else None
     if (output.suffix.lower() != ".mp4" or output.exists() or sidecar.exists()
             or output.is_symlink() or sidecar.is_symlink()):
         raise ValueError("Choose an unused .mp4 path and usage sidecar")
+    if quality and (quality.exists() or quality.is_symlink() or archive == quality
+                    or archive and quality in archive.parents):
+        raise ValueError("Choose an unused .quality.json sidecar separate from the archive")
     if archive and (archive.exists() or archive.is_symlink() or archive in output.parents
                     or archive in (output, sidecar) or output in archive.parents
                     or sidecar in archive.parents):
@@ -105,7 +113,7 @@ def make(opts):
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp, tempfile.TemporaryDirectory(
             dir=archive.parent if archive else tmp) as render_tmp:
         work, finish = Path(tmp), Path(render_tmp) / "finish"
-        input_dir = plates(opts, data, source, work, count)
+        input_dir = plates(opts, data, source, work, count, quality)
         tool = HERE.parent / "blender" / "comp.py"
         argv = [os.getenv("BLENDER_PATH") or "blender", "-b", "--factory-startup",
                 "--disable-autoexec", "-t", "4", "--python-exit-code", "1", "-P", tool,
@@ -134,6 +142,8 @@ def make(opts):
                       pixel_format=encoded["format"], crf=encoded["crf"],
                       timing_scope="Blender frames per clip, excluding startup and encoding",
                       shots=shots, elapsed_seconds=round(time.perf_counter() - started, 3))
+        if quality:
+            report["quality"] = str(quality)
         if archive:
             finish.rename(archive)
         movie.rename(output)

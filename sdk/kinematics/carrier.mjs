@@ -11,7 +11,11 @@ export function carrier(m,p,gear){
  const reach=side*Math.sign(p.dir.c||1)
  const around=reach*m.span*.84*far*front
  const offset=p.chest[0]*.095
- const at=[x+around+offset,y,z]
+ // The top fastening follows the moving shoulder and the bag follows
+ // the fastening. Keep the bob in actor units and cap strap extension.
+ const bounce=p.props?.follow?.heave??0
+ const lift=Math.min(.12,bounce*bounce*.64)*m.span
+ const at=[x+around+offset,y-lift,z]
  const root=[p.chest[0]-side*m.span*.78*p.dir.c,p.chest[1]-m.span*.08]
  // A strap crosses whichever face of the torso is visible. When the bag
  // goes behind the hip the end wraps away at the coat edge.

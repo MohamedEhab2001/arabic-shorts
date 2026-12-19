@@ -30,11 +30,11 @@ function pelvis(m,base,a){
   return {...a,rig:{...a.rig,pelvisYaw:from+weight*(a.rig.pelvisYaw-from)}}
 }
 function climb(m,a,c){
-  if(c.kind!=='stairs'||c.down||!a.feet||locked(a)||support(a,c))return a
+  if(c.kind!=='stairs'||!a.feet||locked(a)||support(a,c))return a
   const length=m.thigh+m.shin
   const slack=Object.entries(a.feet).map(([side,[x,y,z]])=>
     Math.sqrt(Math.max(0,(.994*length)**2-(x-side*m.hip)**2-z*z))-(y-(m.pelvisY??146)))
-  const raise=Math.max(0,Math.min(...slack,a.drop??0,.13*length))*c.intensity
+  const raise=Math.max(0,Math.min(...slack,a.drop??0,(c.down?.063:.13)*length))*c.intensity
   return {...a,drop:(a.drop??0)-raise,feet:Object.fromEntries(Object.entries(a.feet).map(([s,[x,y,z]])=>[s,[x,y+raise,z]]))}
 }
 export function perform(m,action,cue={}){

@@ -40,12 +40,14 @@ function origin(m,player,p) {
           player.y + (p.offset-m.floor)*player.scale]
 }
 
-function solve(m,player,objects) {
+function solve(m,player,objects,inspect) {
   if (m.rig && player.action.hands) {
     player.action.handShapes=map(player.action.hands,h=>h.shape??h.kind??null)
   }
   const p=pose(m,player.action)
-  const issues=audit(m,p), [x,y]=origin(m,player,p), k=player.scale
+  // The quality collector runs the same audit through anatomy and retains all
+  // failing frame numbers. Ordinary exports still fail on the first bad pose.
+  const issues=inspect?[]:audit(m,p), [x,y]=origin(m,player,p), k=player.scale
   const world = ([a,b,c]) => [x+k*a,y+k*b,k*c]
   const points={chest:world(p.chest)}
   if (m.rig) Object.assign(points,map(centers(m,p),world))
@@ -73,7 +75,8 @@ function solve(m,player,objects) {
       }
     }
   }
-  if (issues.length) throw Error(player.actor+' '+issues.join(', '))
+  if (inspect) inspect(m,p,player,issues)
+  else if (issues.length) throw Error(player.actor+' '+issues.join(', '))
   if (m.rig) player.attachments=anchored(m,p).map(item=>({...item,world:world(item.at)}))
   player.points=points
   for (const prop of player.items) prop.world=world([prop.x,prop.y,prop.depth])
@@ -160,7 +163,7 @@ function place(spec,players,models,obj,t) {
   }
 }
 
-export function sampler(data,rows=[]) {
+export function sampler(data,rows=[],inspect) {
   rows=speechTrack(rows)
   const models=map(data.actors,m=>identity({revision:1,gear:[],palette:{skin:'#dfad80',trim:'#207076'},...m}))
   for (const model of Object.values(models)) if (model.rig) structure(model)
@@ -270,7 +273,7 @@ export function sampler(data,rows=[]) {
       player.action=next
     }
     gaze(cast,rows,actorTime)
-    for (const a of cast) solve(models[a.actor],a,objects)
+    for (const a of cast) solve(models[a.actor],a,objects,inspect)
     const row=rows.find(r=>time>=r.t && time<r.t+r.d)
     const caption=row?.subs?.findLast(([start])=>start<=time-row.t)?.[1]??''
     return {frame,time,camera,players:cast,caption}
