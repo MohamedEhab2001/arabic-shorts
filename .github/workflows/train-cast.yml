@@ -41,7 +41,7 @@ jobs:
           CERT
           python - <<'PY'
           import urllib.request as u, urllib.error, os, json, base64, time, subprocess, zipfile
-          lines=[["Orus","أخوك هيتسجن ظلم. وشريط واحد يقدر يبرّئه.\n\nعصابة خبّت الشريط في المحطة. وآخر قطر خلاص هيتحرّك.\n\nقدّامك خمس خزن، ومعندكش وقت تفتح غير واحدة."],["Charon","اسمعني كويس. رقم الخزنة أكبر من خمستاشر."],["Fenrir","ماتضيّعش وقتك. الشريط في خزنة رقمها زوجي."],["Puck","الرقم مش مهم. افتح خزنة لونها أحمر."],["Orus","بس فيه تفصيلة محدّش فيهم قالهالك. واحد في التلاتة مخبر سرّي.\n\nهو الوحيد اللي قال الحقيقة. هتصدّق مين وتفتح أنهي خزنة؟"],["Orus","لو الرقم أكبر من خمستاشر، يبقى سبعتاشر أو تسعتاشر أو عشرين.\n\nأول اتنين لونهم أحمر، والعشرين زوجي. يعني اتنين صادقين! مستحيل.\n\nفاضل اتناشر وأربعتاشر. الاتنين زوجي، يبقى آدم صادق."],["Orus","بس اتناشر حمرا. لو اخترتها، رامي كمان هيبقى صادق.\n\nافتح أربعتاشر! الشريط معاك. الحق أخوك!"]]
+          lines=[["Orus","بس فيه تفصيلة محدّش فيهم قالهالك. واحد في التلاتة مخبر سرّي.\n\nهو الوحيد اللي قال الحقيقة. هتصدّق مين وتفتح أنهي خزنة؟\n\n\nلو الرقم أكبر من خمستاشر، يبقى سبعتاشر أو تسعتاشر أو عشرين.\n\nأول اتنين لونهم أحمر، والعشرين زوجي. يعني اتنين صادقين! مستحيل.\n\nفاضل اتناشر وأربعتاشر. الاتنين زوجي، يبقى آدم صادق."],["Fenrir","ماتضيّعش وقتك. الشريط في خزنة رقمها زوجي."]]
           with zipfile.ZipFile("audio.zip","w") as z:
             for i,(voice,words) in enumerate(lines):
               msg="Speak ONLY the following Egyptian Arabic lines naturally in a Cairo accent. Cinematic mystery, understated tension, clear brisk delivery. Read ALL paragraphs to the end. Pause for one second at each paragraph. No other words.\n"+words
@@ -51,7 +51,7 @@ jobs:
                 try:
                   data=json.load(u.urlopen(req,timeout=90))
                   pcm=base64.b64decode(data['candidates'][0]['content']['parts'][0]['inlineData']['data'])
-                  z.writestr(str(i)+'.pcm',pcm)
+                  z.writestr(str([4,2][i])+'.pcm',pcm)
                   print(i,len(pcm)/48000,flush=True)
                   break
                 except urllib.error.HTTPError as exc:
@@ -59,7 +59,7 @@ jobs:
                   if exc.code not in (429,500,503) or attempt: break
                   time.sleep(62)
                 except Exception as exc: print(type(exc).__name__)
-              if i<6: time.sleep(24)
+              if i<1: time.sleep(64)
           subprocess.run(['openssl','cms','-encrypt','-binary','-aes256','-in','audio.zip','-outform','DER','-out','voice.cms','recipient.crt'],check=True)
           PY
       - uses: actions/upload-artifact@v4
