@@ -1,0 +1,6 @@
+.godot/
+renders/
+*.import
+*.uid
+__pycache__/
+meshy/*.png
