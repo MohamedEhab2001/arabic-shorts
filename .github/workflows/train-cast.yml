@@ -41,7 +41,7 @@ jobs:
           CERT
           python - <<'PY'
           import urllib.request as u, urllib.error, os, json, base64, time, subprocess, zipfile
-          lines=[["Orus","بس فيه تفصيلة محدّش فيهم قالهالك. واحد في التلاتة مخبر سرّي.\n\nهو الوحيد اللي قال الحقيقة. هتصدّق مين وتفتح أنهي خزنة؟\n\n\nلو الرقم أكبر من خمستاشر، يبقى سبعتاشر أو تسعتاشر أو عشرين.\n\nأول اتنين لونهم أحمر، والعشرين زوجي. يعني اتنين صادقين! مستحيل.\n\nفاضل اتناشر وأربعتاشر. الاتنين زوجي، يبقى آدم صادق."],["Fenrir","ماتضيّعش وقتك. الشريط في خزنة رقمها زوجي."]]
+          lines=[["Orus","لو الرقم أكبر من خمستاشر، يبقى سبعتاشر أو تسعتاشر أو عشرين. أول اتنين لونهم أحمر، والعشرين زوجي. يعني اتنين صادقين! مستحيل. فاضل اتناشر وأربعتاشر. الاتنين زوجي، يبقى آدم صادق."]]
           with zipfile.ZipFile("audio.zip","w") as z:
             for i,(voice,words) in enumerate(lines):
               msg="Speak ONLY the following Egyptian Arabic lines naturally in a Cairo accent. Cinematic mystery, understated tension, clear conversational delivery, warm low voice with precise consonants, slight urgency. Read ALL paragraphs to the end. Pause for one second at each paragraph. No other words.\n"+words
@@ -51,7 +51,7 @@ jobs:
                 try:
                   data=json.load(u.urlopen(req,timeout=90))
                   pcm=base64.b64decode(data['candidates'][0]['content']['parts'][0]['inlineData']['data'])
-                  z.writestr(str([4,2][i])+'.pcm',pcm)
+                  z.writestr(str(5)+'.pcm',pcm)
                   print(i,len(pcm)/48000,flush=True)
                   break
                 except urllib.error.HTTPError as exc:
@@ -59,9 +59,9 @@ jobs:
                   for item in json.loads(exc.read()).get('error',{}).get('details',[]):
                     for v in item.get('violations',[]): print(v.get('quotaId',''),flush=True)
                   if exc.code not in (429,500,503) or attempt: break
-                  time.sleep(62)
+                  break
                 except Exception as exc: print(type(exc).__name__)
-              if i<1: time.sleep(25)
+              pass
           subprocess.run(['openssl','cms','-encrypt','-binary','-aes256','-in','audio.zip','-outform','DER','-out','voice.cms','recipient.crt'],check=True)
           PY
       - uses: actions/upload-artifact@v4
