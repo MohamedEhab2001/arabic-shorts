@@ -1,0 +1,69 @@
+name: Last photo Egyptian cast
+on:
+  push:
+    branches: [codex/last-photo-voices-1220]
+    paths: ['.github/workflows/last-photo.yml']
+permissions: {}
+jobs:
+  cast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Voice only
+        env:
+          API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          cat > recipient.crt <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIECzCCAnOgAwIBAgIUIw8MdsiaLSq3NdEyigOmOY4wBvAwDQYJKoZIhvcNAQEL
+          BQAwFTETMBEGA1UEAwwKbGFzdC1waG90bzAeFw0yNjEyMjAwMTI2NDlaFw0yNjEy
+          MjMwMTI2NDlaMBUxEzARBgNVBAMMCmxhc3QtcGhvdG8wggGiMA0GCSqGSIb3DQEB
+          AQUAA4IBjwAwggGKAoIBgQCvpk+Uyn+vLpX2jChTIpcrPV6AnCbNGBfk8degtI2s
+          WJn/SVEhYLyXn3prT870Eu4vJWHIvYsrwS1vpmPsUDmm2NQ8VNKerJ6DYy6nmb6z
+          o1mJv/S0xGA8byEC4g/F2qeb25Eldhovyb0Bma8xjH+DDKK6wvHUHsG9WvNgSCIw
+          X25veaHbcgXJfFxXO5nzvf1tCS477mX/Jasd4PWr2T8JTwkkBvHz7w9ale9fKEkg
+          oX+Hp8pFXj+aAPoxn08NAfK9bX7h6WuXjueMpeMknOLA6RmjBgGhovb+LhVy3Pm6
+          mwElH6gnNTHk+cG9MMX4en7Vuk5plMAvVXkq/7dCPqj0HL3ZZ6a8keeQ1OsT9Xdd
+          6drtUb0OlkFJOm8d9LedNNZ6Gi4ygslU4mRrSYliHL1Q+8BtPxgMcmO2EAszzodu
+          ePlXmREuNPZVQ16u06Jp2OBQh7gBkUtOtUPpA8j/9P5gJaX28+sCIugdsrcTMb3g
+          L+JsCmcgzgpZfLMPfG+7p8sCAwEAAaNTMFEwHQYDVR0OBBYEFG0A0/YeDGxfPPd5
+          +u+xspd1u/mIMB8GA1UdIwQYMBaAFG0A0/YeDGxfPPd5+u+xspd1u/mIMA8GA1Ud
+          EwEB/wQFMAMBAf8wDQYJKoZIhvcNAQELBQADggGBAEW8Ecz6rV6nySALp6P1Kd3A
+          WcXIbVCnULwO2Pk6DFkd4HKW3Jf03XJJrWi3FbW7rxQ90pPYQydMjTqhr1bsazx+
+          GDFdp64HKqIenoPye2U2qsKvxcWFp7y3EPCkEuqPPe9HyF/TZUZ9ZSLVrluZ1Ks1
+          kQp2HT5kn8e6Z5OI6olpsEKhkQa2z0qS6YlOoU2PzkNLfaq5YTNVk6Vef+MhYp31
+          jvJs9vBTFR2iRxhhJvMd61E9SN5IynAKfTplwmll1PFzQR3wb9LsIH/TgK2TnZ6e
+          RKIhEFthtNdz7Vy5kHKifEEtw82iJft/eAiQvyCZOq2VLPKZT87vL7VTklicWYN/
+          xtvto5R6bsVhNziKq9T9uiT84anqaAr3oRODrrW4yt2KrEb2IQD3Pff23g+Bfa94
+          jloBnBnAl9uCrzkhRcGnvTur06swy5qPKhv727N89Lk1BIcoZItz9yfGTQL5oiFh
+          33Egwu14UWAIzfbpyHo2q9dlAuvsmSvhYwiHSo9Z+Q==
+          -----END CERTIFICATE-----
+          CERT
+          python - <<'PY'
+          import urllib.request as u, urllib.error, os, json, base64, time, subprocess, zipfile
+          lines=[["Orus","الحرامي اتصوّر وهو بيسرق بس وشّه مش في الصورة!\n\nجناح سبعة، قبل الفرح بنص ساعة عقد العروسة اختفى.\n\nمن ساعة ما حطّته هنا تلاتة بس دخلوا الجناح."],["Puck","أنا وصلّت القهوة وخرجت. العقد كان لسه في علبته."],["Fenrir","أنا كنت بصوّر الفستان. حتى بصّ، دي آخر صورة."],["Charon","أنا دخلت بعد ما المصوّر مشي. العلبة كانت فاضية."],["Orus","المحقّق بصّ للصورة وقال واحد فيكم كدّاب.\n\nقدّامك سبع ثواني. مين سرق العقد؟"],["Orus","المدير. بصّ في مراية التسريحة.\n\nالإيد اللي بترفع العقد في كُمّها خطّين، وفيها خاتم.\n\nنفس الخاتم المشروخ اللي في إيد المدير.\n\nقال دخل بعد المصوّر ما مشي. أمّال إزاي طلع في صورته؟\n\nإنت قفشته من الخاتم ولّا من الكُمّ؟"]]
+          with zipfile.ZipFile("audio.zip","w") as z:
+            for i,(voice,words) in enumerate(lines):
+              msg="Speak ONLY the following Egyptian Arabic lines naturally in a Cairo accent. Cinematic mystery, understated tension, clear brisk delivery. A distinct half second pause between paragraphs. No other words.\n"+words
+              body={"contents":[{"parts":[{"text":msg}]}],"generationConfig":{"responseModalities":["AUDIO"],"speechConfig":{"voiceConfig":{"prebuiltVoiceConfig":{"voiceName":voice}}}}}
+              req=u.Request('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent',data=json.dumps(body).encode(),headers={'x-goog-api-key':os.environ['API_KEY'],'Content-Type':'application/json'})
+              for attempt in range(2):
+                try:
+                  data=json.load(u.urlopen(req,timeout=90))
+                  pcm=base64.b64decode(data['candidates'][0]['content']['parts'][0]['inlineData']['data'])
+                  z.writestr(str(i)+'.pcm',pcm)
+                  print(i,len(pcm)/48000,flush=True)
+                  break
+                except urllib.error.HTTPError as exc:
+                  print(i,exc.code,flush=True)
+                  if exc.code not in (429,500,503) or attempt: break
+                  time.sleep(45)
+                except Exception as exc: print(type(exc).__name__)
+              if i<5: time.sleep(19)
+          subprocess.run(['openssl','cms','-encrypt','-binary','-aes256','-in','audio.zip','-outform','DER','-out','voice.cms','recipient.crt'],check=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: photo-cast
+          path: voice.cms
+          retention-days: 1
