@@ -1,0 +1,20 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حارة النحاس | مقارنة</title>
+<style>
+body{background:#121827;color:#ffe6ac;text-align:center;font:16px Arial;margin:1em auto;max-width:1440px}h1{font-size:24px}main{display:flex;direction:ltr;gap:8px;padding:8px}a{flex:1;color:white;text-decoration:none;min-width:0}img{display:block;width:100%;margin:12px 0;border-radius:6px}button{background:#f6c061;color:#1c2030;border:0;border-radius:5px;padding:10px;margin:3px;cursor:pointer}p{line-height:1.6}small{color:#a1cbd7}
+</style>
+<h1>حارة النحاس · نفس الكادر بثلاث إضاءات وخامات</h1>
+<p>اختار صورتين للمقارنة أو افتح أي صورة بالحجم الكامل.</p>
+<div dir="ltr"><button onclick="pair('ABC')">A + B + C</button><button onclick="pair('AB')">A / B</button><button onclick="pair('AC')">A / C</button><button onclick="pair('BC')">B / C</button></div>
+<main></main><small>لو الصور لسه ما ظهرتش، شغّل render.py من فولدر المشروع.</small>
+<script>
+function pair(keys){
+ const main=document.querySelector('main');main.replaceChildren();
+ for(const label of ['A-Low-Poly','B-Toon','C-Twilight']){
+ if(!keys.includes(label[0]))continue;
+ let link=document.createElement('a'),pic=new Image();
+ link.textContent=label;link.target='_blank';pic.alt=label;
+ pic.src=link.href='renders/'+label+'.png';link.append(pic);main.append(link);
+ }}
+ pair('ABC')
+</script></html>

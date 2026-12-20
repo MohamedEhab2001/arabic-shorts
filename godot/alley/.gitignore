@@ -1,0 +1,6 @@
+.godot/
+assets/*_dungeon_texture.png
+renders/
+*.uid
+*.import
+__pycache__/

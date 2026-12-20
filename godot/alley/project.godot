@@ -1,0 +1,14 @@
+config_version=5
+
+[application]
+config/name="Brass Quarter | Cairo look test"
+run/main_scene="res://street.tscn"
+[display]
+window/size/viewport_width=1080
+window/size/viewport_height=1920
+window/size/window_width_override=450
+window/size/window_height_override=800
+window/stretch/mode="viewport"
+[rendering]
+renderer/rendering_method="forward_plus"
+anti_aliasing/quality/msaa_3d=2
