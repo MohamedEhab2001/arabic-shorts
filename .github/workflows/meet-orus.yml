@@ -1,0 +1,71 @@
+name: Meet Yaish Orus narration
+on:
+  push:
+    branches: [codex/meet-yaish-orus-20261220]
+    paths: ['.github/workflows/meet-orus.yml']
+permissions: {}
+jobs:
+  cast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Voice only
+        env:
+          API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          cat > recipient.crt <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIID/zCCAmegAwIBAgIUeBtaDCmFul1jTJhX0TakEWsT2AswDQYJKoZIhvcNAQEL
+          BQAwDzENMAsGA1UEAwwETWVldDAeFw0yNjEyMjAxNzM4MDdaFw0yNjEyMjMxNzM4
+          MDdaMA8xDTALBgNVBAMMBE1lZXQwggGiMA0GCSqGSIb3DQEBAQUAA4IBjwAwggGK
+          AoIBgQDWL9uzPen7ivHEVdGtcSptSY9qosvNgLQrI0VcpNJoQrdiSF5OFiSG/uIB
+          9G+P9Rc/ey+3bvxUoKhhWZN6mRXjVAjSbZisjXlqNuAlCa8BvlDQbYne6hChon69
+          /uZTCiPTY32FaJI7s0i/8JUnE5OgcoAf38DkOULIafPu/QcodgK6hh/EmNSUB780
+          1aqTHVRlatvnPpj4QPJraoRIoXN5ejx2zfY88Ju7+azcEXmGYrebzTxv8QP4fEAW
+          UID94QNsSIbdkq1d2YESSkyuqcasQhPW8xMofENnPE53VOBCiLGG2dmpn2dS2E8i
+          Uf8zlW+qUx3zAlpcBLjiiAqgz3wf/xL7AuJ0LiWnOuBMoowHTNfzgKhevkDbQPIj
+          QAqygGwQqQMgYHp0MMSOMeJWET9C23oBjfAnUG5sYZ/5BL/VUFDA4/HqR2SMDdEq
+          LFWfC+ct9k4H/7DBk2Y48clhGIqrNYj/qW4f7sjW9W18qYzTmR2zcJIC2vPWMMsa
+          iV2t1esCAwEAAaNTMFEwHQYDVR0OBBYEFCxY7KgoRC2pGgwhztLNKWIRVjzkMB8G
+          A1UdIwQYMBaAFCxY7KgoRC2pGgwhztLNKWIRVjzkMA8GA1UdEwEB/wQFMAMBAf8w
+          DQYJKoZIhvcNAQELBQADggGBAEf0OUBSQmLHtrYzTzAEfv3LYT+uO67f3aCV1eKj
+          xQQu9yX/DweV4h8E11X6N3rvbiudNyE3t/vGUuAf4g/IGNEhUPSsJoHidGJ+OI+e
+          I8B3lRNnS/nZ0labTG2Nzk4Di3enjhpWIlmw9XW323rYHwlkqKPR/lSztP+M47N2
+          sRD0jjOBvOUMQ5fbtoKmAemtZcSzUkc2gw3kShDKIiTopGCwKVpm/0L+w7dvgm9P
+          AYkxBmunZZG6NLgvOskwfrHfPGAySIAbXPx9kl8ZU+Ur/JgmBrDWx4S4w8ja1THH
+          YSZkftGd+It5QugfF335x4rF6Qrv2Hp7NFj3y/eKKAYoEP1m2D7/qgNeuFi8jtLp
+          cPVrbol/6i0q55rXN4tfTqVMo/m5MDjL/fBtwkM8yJu+3V/GJixLijvTr1Cmipsn
+          pD+Mb20Rqpst6ZXuc0pfXErK9qzlhoF2o9qVa5SkNDlfvI8Jh+jJRBnqJyWKTWny
+          /qR7+zkJHPsfw9UYzRKgkgexXw==
+          -----END CERTIFICATE-----
+          CERT
+          python - <<'PY'
+          import urllib.request as u, urllib.error, os, json, base64, time, subprocess, zipfile
+          lines=[["Orus","مَيِّت يِعيش؟! أيوه، في الدَّقَهليّة قرية اسمها مِيت يِعيش!\nطب ليه في مصر بلاد كتير اسمها بيبدأ بمِيت؟\nمِيت عُقبة في الجيزة، ومِيت يِزيد في الشَّرقيّة، ومِيت غَمر في الدَّقَهليّة.\nخُد مِيت غَمر مثلًا. من أكتر من تَمَانميت سنة، الجُغرافي الإدريسي وصف قرية فيها سوق ومتاجر.\nعارف كتب اسمها إزّاي؟ مِنْيَة غَمر!\nوفي سِجِلّ سنة ألف ومِيتين وتَمانية وعشرين هِجري، بنلاقيها باسم مِيت غَمر.\nومحمد رَمزي وثّق في القاموس الجُغرافي إنّ كلمة مِنْيَة اتغيّرت مع الوقت لمِيت في أسامي قرى كتير.\nمِنْيَة يِزيد بقت مِيت يِزيد. ومِنْيَة عُقبة، هي مِيت عُقبة.\nطب والقرية اللي بدأنا بيها؟ كان اسمها مِنْيَة يِعيش! يعني الحكاية مالهاش دعوة بالموت.\nوإنت عندك مِيت إيه؟ اكتب اسمها ومحافظتها!"]]
+          with zipfile.ZipFile("audio.zip","w") as z:
+            for i,(voice,words) in enumerate(lines):
+              msg="Speak ONLY the following Egyptian Arabic lines naturally in a Cairo accent. Curious and engaging Egyptian storyteller, playful first question then warm confident conversational pace. Pronounce the village prefix as Meet (long ee), and Minyet for the old name. Read ALL paragraphs to the end. Pause for half a second at each paragraph. No other words.\n"+words
+              body={"contents":[{"parts":[{"text":msg}]}],"generationConfig":{"responseModalities":["AUDIO"],"speechConfig":{"voiceConfig":{"prebuiltVoiceConfig":{"voiceName":voice}}}}}
+              req=u.Request('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent',data=json.dumps(body).encode(),headers={'x-goog-api-key':os.environ['API_KEY'],'Content-Type':'application/json'})
+              for attempt in range(1):
+                try:
+                  data=json.load(u.urlopen(req,timeout=90))
+                  pcm=base64.b64decode(data['candidates'][0]['content']['parts'][0]['inlineData']['data'])
+                  z.writestr(str(0)+'.pcm',pcm)
+                  print(i,len(pcm)/48000,flush=True)
+                  break
+                except urllib.error.HTTPError as exc:
+                  print(i,exc.code,flush=True)
+                  for item in json.loads(exc.read()).get('error',{}).get('details',[]):
+                    for v in item.get('violations',[]): print(v.get('quotaId',''),flush=True)
+                  if exc.code not in (429,500,503) or attempt: break
+                  break
+                except Exception as exc: print(type(exc).__name__)
+              pass
+          subprocess.run(['openssl','cms','-encrypt','-binary','-aes256','-in','audio.zip','-outform','DER','-out','voice.cms','recipient.crt'],check=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: meet-orus
+          path: voice.cms
+          retention-days: 1
