@@ -1,0 +1,71 @@
+name: Map Quiz Orus narration
+on:
+  push:
+    branches: [codex/mapquiz-five-orus-20261220]
+    paths: ['.github/workflows/mapquiz-orus.yml']
+permissions: {}
+jobs:
+  cast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Voice only
+        env:
+          API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          cat > recipient.crt <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIEBTCCAm2gAwIBAgIUVyNgiQXcmH7iR2qG7N1jeWKUIwgwDQYJKoZIhvcNAQEL
+          BQAwEjEQMA4GA1UEAwwHTWFwUXVpejAeFw0yNjEyMjAxODM0MTdaFw0yNjEyMjMx
+          ODM0MTdaMBIxEDAOBgNVBAMMB01hcFF1aXowggGiMA0GCSqGSIb3DQEBAQUAA4IB
+          jwAwggGKAoIBgQCofAPPT1JcrefzK0qQ19WkOu2t46MpCqkgSF9BJegnGxhGXsnF
+          bQ1LnNADBG8snjQ5J9deruPWqGL+GQbXiL6QsvI/Mu6u0iEwUGC3OIlI9uaNpFzt
+          yRmFhJvX5w2tZO7JSWdP52KYfpgN5PPoux9PZBHOzVmKZnOiOevV+11dlqVpQ5hu
+          akR72AUWDITikMEPbIURcftyP6w4/S+/PVGubNGgEg2Id58yHX9HkpusZCTGiCVr
+          68T+anduHWHk27CHNRygEjIa/VlKEGzRH14MM1aIR60nVe5+zHy92T4ldAhVAbh8
+          9pJd8VJKsnO76UF0+bEhXf/1jkpAVEODHlMd3w9arIB6b8mGroTQfYx0/66tXS8w
+          oFrbSrrkgwlE+yU9hmTRgu0iOd0Wn5UQfxAyML3j15Kfk5X1rWCUJYoeChrvsozH
+          ow/dqda8ePe6o8DpLtfRSRJv7o6wsdnWtrcvjGEbGteNnFNmZpLN+ee+jAGmKUPA
+          UyK5J8e4ALA9TN8CAwEAAaNTMFEwHQYDVR0OBBYEFPPlpU89oL79vPmRolNaZf2J
+          f0fHMB8GA1UdIwQYMBaAFPPlpU89oL79vPmRolNaZf2Jf0fHMA8GA1UdEwEB/wQF
+          MAMBAf8wDQYJKoZIhvcNAQELBQADggGBAGUNR7bfsjmaJ4VtJRLuUKwLmlocM7FN
+          ivPnbmDT4/qSZF6o/VZKWWQpjRsUTciZ1IPX6igq8fp7CkirMWOoIBi0VP97dbfw
+          sIhnodUI5V8M6L2LdnyVkKxLIuc+qyuC5M3tQm/Ts++Vu+bJq6J5Wz2JvKPYitjm
+          2Mt+rmyO7SAgtJ9UAkHKhVpzkhLFtBwjVatt/Lo2u8HplEbsaZ2z8e2Hk41zoyI/
+          uSxunsLwQoMA1tiShA0UeBvlfgi123gOUYI9UcgC01/pkdl3yluVsAUz7EhKj+U6
+          vn1LKOaY4xI4gestUiI0wCw6ZmTSJCsqPhnNhE9upZZy4WAaASLqDy1+g4aB4RQ0
+          GDTLOC9ZZBGuObRUQdpdlxRadtutzPqtemjWaS661aR6nRT93fHNDlysLM9dGNYI
+          NYjRBMbTAUk1QGC0U2SUmD/crEdSJiktrD9wl/JqjssTEKVsAmEqfa73L0boF20k
+          lkeF8kFVChJUUpPYQ8vzv9crccFwvyEZnw==
+          -----END CERTIFICATE-----
+          CERT
+          python - <<'PY'
+          import urllib.request as u, urllib.error, os, json, base64, time, subprocess, zipfile
+          lines=[["Orus","مين أكبر في المساحة؟ الجزائر، ولّا جْرِينلاند؟\nاختار بسرعة… قبل ما أغيّر الخريطة!\nشايف جْرِينلاند ضخمة إزّاي؟\nالخريطة دي اسمها مِرْكاتور. وكل ما تقرّب من القُطب، المساحات بتبان أكبر.\nطب نجرّب خريطة بتحافظ على المساحات.\nركّز في اللّون الأزرق…\nأيوه! الجزائر أكبر، بحوالي عشرة في المِيَّة!\nطب لو رجّعنا الخريطة الأولى… هتصدّق عينك؟"],["Orus","مين فيهم أبعد ناحية الغرب؟ القاهرة ولّا إسطنبول؟\nثبّت اختيارك، وخلّي الشمال فوق.\nدلوقتي ارسم خط من القاهرة واطلع لفوق على طول.\nشوفت؟ الخط عَدّى على يمين إسطنبول!\nالقاهرة عند واحد وتلاتين درجة شرق تقريبًا، وإسطنبول عند تسعة وعشرين.\nيعني إسطنبول هي اللي غرب القاهرة.\nكنت هتختارها من الأول؟"],["Orus","إنت في الرياض. مين أقرب لك؟ جدّة، ولّا مدينة الكويت؟\nخُد تلات ثواني، وبلاش تحسبها بالعربية.\nهنقيس المسافة جوًّا من وسط كل مدينة.\nلجدّة، حوالي تَمَنمية وخمسين كيلو.\nولمدينة الكويت، حوالي خُمسمية وخمسة وتلاتين بس!\nيعني العاصمة اللي برّه السعودية أقرب لك بحوالي تلتُميت كيلو.\nخَمّنت صح؟"],["Orus","لفّيت خريطة بلد عربية. تعرف دي أنهي بلد؟\nهديك تلميح. ركّز في المثلّث الصغيّر ده.\nلو رجّعنا الشمال لفوق… عرفتها؟\nأيوه، دي مصر! والمثلّث ده سينا.\nبُصّ على الميّه حوالين طرفها. خليج السويس ناحية الغرب، وخليج العَقَبة ناحية الشرق.\nطب لو لفّيتها تاني، هتعرفها في ثانية؟"],["Orus","لو كتبت صِفر، صِفر في الخريطة… هتلاقي نفسك على جزيرة، ولّا في الميّه؟\nتعالى نمشي على خط الاستوا.\nوننزّل خط جرينتش من فوق.\nاتقابلوا فين؟ في المحيط الأطلسي، قُبالة ساحل أفريقيا!\nوالأغرب إن النقطة دي ليها لَقب. نَل آيلَند، يعني جزيرة الصفر.\nبس الجزيرة دي خيالية… مفيش أرض هناك!"]]
+          with zipfile.ZipFile("audio.zip","w") as z:
+            for i,(voice,words) in enumerate(lines):
+              msg="Speak ONLY the following Egyptian Arabic lines naturally in a Cairo accent. Curious and engaging Egyptian storyteller, playful first question then warm confident conversational pace. Fast and clear Egyptian quiz, warm playful challenge, then reveal the answer. Read ALL paragraphs to the end. Pause for half a second at each paragraph. No other words.\n"+words
+              body={"contents":[{"parts":[{"text":msg}]}],"generationConfig":{"responseModalities":["AUDIO"],"speechConfig":{"voiceConfig":{"prebuiltVoiceConfig":{"voiceName":voice}}}}}
+              req=u.Request('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent',data=json.dumps(body).encode(),headers={'x-goog-api-key':os.environ['API_KEY'],'Content-Type':'application/json'})
+              for attempt in range(1):
+                try:
+                  data=json.load(u.urlopen(req,timeout=90))
+                  pcm=base64.b64decode(data['candidates'][0]['content']['parts'][0]['inlineData']['data'])
+                  z.writestr(str(i)+'.pcm',pcm)
+                  print(i,len(pcm)/48000,flush=True)
+                  break
+                except urllib.error.HTTPError as exc:
+                  print(i,exc.code,flush=True)
+                  for item in json.loads(exc.read()).get('error',{}).get('details',[]):
+                    for v in item.get('violations',[]): print(v.get('quotaId',''),flush=True)
+                  if exc.code not in (429,500,503) or attempt: break
+                  break
+                except Exception as exc: print(type(exc).__name__)
+              time.sleep(21)
+          subprocess.run(['openssl','cms','-encrypt','-binary','-aes256','-in','audio.zip','-outform','DER','-out','voice.cms','recipient.crt'],check=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mapquiz-orus
+          path: voice.cms
+          retention-days: 1
