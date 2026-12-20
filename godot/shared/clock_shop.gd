@@ -103,20 +103,20 @@ func _ready():
     box(self,Vector3(0,2,-2),Vector3(10,5,.14),"12404b")
     for i in range(-9,10):
         box(self,Vector3(i*.52,2,-1.91),Vector3(.027,4,.03),"22545b")
-    for y in [.6,1.23,2.47,3.42]:
+    for y in [.6,1.23,2.73,3.68]:
         box(self,Vector3(0,y,-1.78),Vector3(9,.08,.37),OAK)
         box(self,Vector3(0,y+.025,-1.585),Vector3(9,.018,.027),BRASS)
     for i in range(-5,6):
         var x=i*.785
         var r=.246+.042*cos(i*3.)
-        box(self,Vector3(x,1.82,-1.77),Vector3(.46,.98,.19),OAK)
-        box(self,Vector3(x,1.71,-1.655),Vector3(.36,.71,.06),DARK)
-        var pivot=group(self,Vector3(x,1.98,-1.58))
-        box(pivot,Vector3(0,-.25,0),Vector3(.015,.50,.019),BRASS)
-        disk(pivot,Vector3(0,-.49,0),.089,.036,BRASS)
+        box(self,Vector3(x,1.95,-1.77),Vector3(.46,1.24,.19),OAK)
+        box(self,Vector3(x,1.84,-1.655),Vector3(.36,.97,.06),DARK)
+        var pivot=group(self,Vector3(x,2.24,-1.58))
+        box(pivot,Vector3(0,-.39,0),Vector3(.015,.78,.019),BRASS)
+        disk(pivot,Vector3(0,-.78,0),.089,.036,BRASS)
         swings.append(pivot)
-        dial(self,Vector3(x,2.09,-1.49),r,i+6)
-        dial(self,Vector3(x+.23,2.89,-1.60),.32,i+17)
+        dial(self,Vector3(x,2.35,-1.49),r,i+6)
+        dial(self,Vector3(x+.23,3.15,-1.60),.32,i+17)
         for j in 3:
             var height=.27+.18*abs(sin(i+j))
             box(self,Vector3(x+j*.15-.13,.65+height/2,-1.69),Vector3(.134,height,.195),["ac4836","2e6972","c97c37"][j])
