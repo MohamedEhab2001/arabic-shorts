@@ -41,7 +41,7 @@ lights_and_shadows/directional_shadow/size={1024 if small else 4096}
 def run(*args):
     r=subprocess.run([godot,'--audio-driver','Dummy','--path',project,*args],capture_output=True)
     log=(r.stdout+r.stderr).decode(errors='replace')
-    if r.returncode or 'ERROR:' in log or ('--import' not in args and 'LUCK_OK' not in log):
+    if r.returncode or 'SCRIPT ERROR:' in log or 'ERROR:' in log or ('--import' not in args and 'LUCK_OK' not in log):
         print(log.encode('ascii','replace').decode()[:3000])
         sys.exit('Godot capture failed')
     if '--import' not in args: print(log.strip()[-200:])
@@ -70,5 +70,5 @@ if a.proof or a.stills:sys.exit()
 if any(not (frames/f'{n:05}.jpg').exists() for n in range(count)):sys.exit('Missing frames')
 movie=out/('Luck-preview.mp4' if small else 'Luck-04.mp4')
 subprocess.run(['ffmpeg','-y','-loglevel','error','-framerate',str(fps),'-i',frames/'%05d.jpg','-i',track,
-    '-frames:v',str(count),'-c:v','libx264','-crf','15','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-movflags','+faststart',movie],check=True)
+    '-t',str(count/fps),'-c:v','libx264','-crf','15','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-movflags','+faststart',movie],check=True)
 print(movie)

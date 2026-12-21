@@ -8,6 +8,9 @@ permissions:
 jobs:
   frames:
     timeout-minutes: 12
+    strategy:
+      matrix:
+        part: [0,1,2,3,4,5,6,7]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,10 +26,9 @@ jobs:
           export GODOT_BIN="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
           chmod +x "$GODOT_BIN"
           cd "$GITHUB_WORKSPACE"
-          python3 -c "import json;json.dump(dict(lines=[[3*i,3*i+.2,3*i+2.8,'H'] for i in range(20)],length=62,subs=[],mouth=[[.4]]*20),open('episodes/04/cut.json','w'))"
-          xvfb-run -a python3 episodes/04/render.py --stills
+          xvfb-run -a python3 episodes/04/render.py --proof --part ${{ matrix.part }}
       - uses: actions/upload-artifact@v4
         with:
-          name: check
-          path: episodes/04/renders/frames/
+          name: luck-${{ matrix.part }}
+          path: episodes/04/renders/draft/
           retention-days: 1

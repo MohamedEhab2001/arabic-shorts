@@ -39,9 +39,10 @@ var z
 var current=""
 var now=0.
 var cue=0
-var sub=0
+
 var sample_ids={}
 var keylight
+var token_piece
 var ballprop
 var packet
 var ticker
@@ -198,6 +199,7 @@ func cafe():
         for side in [-1,1]:
             box(board,Vector3(i*.097-.25,.03,side*.116),Vector3(.083,.012,.199),IVORY if i%2 else INK)
             if i%3: cyl(board,Vector3(i*.097-.25,.056,side*.165),.066,.042,RED if side<0 else IVORY)
+    token_piece=cyl(board,Vector3.ZERO,.066,.049,GOLD)
     cup=mug(g,Vector3(.521,.851,.666))
     kettle=person(g,"driver",TEAL,"b96243",HAIR)
     kettle.root.scale=Vector3.ONE*.88
@@ -221,7 +223,7 @@ func shop():
             bottle(g,Vector3(i*.428,y+.052,-1.857),[MINT,RED,"b888ff","57aaff",GOLD][(i+j*3+10)%5])
     for i in range(-3,4):
         box(g,Vector3(i*1.284+.642,1.664,-1.971),Vector3(.081,3.56,.465),BRASS)
-    plaque(g,Vector3(0,2.535,-1.522),3.78,"عم بركة محفوظ لتجارة الحظوظ",.231,"272044")
+    plaque(g,Vector3(0,2.535,-1.522),3.49,"عم بركة محفوظ لتجارة الحظوظ",.214,"272044")
     label(g,Vector3(0,2.183,-1.474),"بيع   •   شراء   •   استبدال",.122,GOLD)
     light(g,Vector3(-1.43,1.672,-1.32),2.4,2.6)
     g.get_child(-1).light_color=Color("47ffee")
@@ -268,11 +270,11 @@ func flashbacks():
         box(g,Vector3(.151+side*.797,.311,.431),Vector3(.087,.604,.607),INK)
         rod(g,Vector3(.152+side*.871,.753,.824),Vector3(.152+side*.871,1.02,.824),.033,IVORY)
     rod(g,Vector3(-.719,1.02,.824),Vector3(1.023,1.02,.824),.035,IVORY)
-    box(g,Vector3(-.891,1.579,-.526),Vector3(.842,.633,.161),IVORY)
-    box(g,Vector3(-.891,1.579,-.428),Vector3(.752,.521,.041),DARK)
-    var last=Vector3(-1.209,1.576,-.388)
+    box(g,Vector3(-.771,1.579,-.526),Vector3(.842,.633,.161),IVORY)
+    box(g,Vector3(-.771,1.579,-.428),Vector3(.752,.521,.041),DARK)
+    var last=Vector3(-1.089,1.576,-.388)
     for i in 20:
-        var pt=Vector3(-1.209+.031*i,1.576+.181*sin(i*2.)*exp(-.193*pow(i-10.,2.)),-.388)
+        var pt=Vector3(-1.089+.031*i,1.576+.181*sin(i*2.)*exp(-.193*pow(i-10.,2.)),-.388)
         if i:rod(g,last,pt,.018,MINT)
         last=pt
     heart=ball(g,Vector3.ZERO,Vector3.ONE*.048,MINT,1.)
@@ -399,9 +401,9 @@ func hand(a,i):
     return a.arms[i][2].to_global(Vector3(0,-.102,0))
 
 func lift(a,i,amount):
-    arm(a,i,-.49*amount,(i*2-1)*.34,-1.99*amount)
+    arm(a,i,-.81*amount,(i*2-1)*.12,-2.64*amount)
     phone.visible=true
-    phone.position=hand(a,i)+Vector3(0,.068,.012)
+    phone.position=hand(a,i)+Vector3(0,.052,-.045)
     phone.rotation=Vector3(.1,1.33,0)
 
 func norm(x,a,c):return clampf((x-a)/(c-a),0.,1.)
@@ -424,7 +426,7 @@ func opening(u):
         play(h,Vector3(x,0,.933),1.26-1.44*blend_progress(u,.501,.757),"run" if u<.47 else "idle","happy" if u<.493 else "shock",-.333,-.055)
         if u>.475:arm(h,1,-1.36,.37,-.364)
         if u<.49:shoot(1,Vector3(x+.28,1.046,.797),Vector3(.93,.332,4.43),u*.21)
-        elif u<.721:shoot(2,Vector3(.033,1.,.67),Vector3(-.89,.259,4.),.19*norm(u,.49,.72))
+        elif u<.721:shoot(2,Vector3(.214,1.,.67),Vector3(-.61,.259,4.38),.104*norm(u,.49,.72))
         else:shoot(3,h.head.global_position-Vector3.UP*.185,Vector3(-.313,.113,2.15),.16*norm(u,.72,1.))
     elif u<.28:
         play(h,Vector3.ZERO,0.,"idle","shock",0,.31)
@@ -453,14 +455,14 @@ func opening(u):
 func find_paper(u):
     stage("home")
     var fall=blend_progress(u,.395,.692) if cue==2 else 1.
-    parcel.position=Vector3(.436-.27*fall,2.216-2.024*fall+.143*sin(PI*norm(u,.69,.8)),.031*fall-.821*(1.-fall))
+    parcel.position=Vector3(.225-.139*fall,2.216-2.024*fall+.143*sin(PI*norm(u,.69,.8)),.031*fall-.821*(1.-fall))
     parcel.rotation.z=.733*sin(PI*fall)
     boxlid.rotation.x=-2.04*blend_progress(fall,.85,1.)
     play(h,Vector3(-.365,0,.095),.814 if cue==2 else .121,"idle","focus" if fall<.45 else "shock",-.106,(-.391+.864*fall) if cue==2 else .261-.566*blend_progress(u,.26,.54)*int(cue==4))
     if cue==2:
         arm(h,1,-2.589+2.31*fall,.258,-.256)
-        if u<.539:shoot(7,Vector3(.12,1.313,-.211),Vector3(-.745,.421,4.182),u*.22)
-        else:shoot(8,Vector3(.11,parcel.position.y+.227,-.129),Vector3(.34,.484,2.27),.146*fall)
+        if u<.539:shoot(7,Vector3(.034,1.313,-.211),Vector3(-.745,.421,4.596),u*.22)
+        else:shoot(8,Vector3(-.06,maxf(.671,parcel.position.y+.137),-.129),Vector3(.34,.484,3.15),.146*fall)
     else:
         arm(h,1,-.89,.045,-1.33)
         paper.visible=true
@@ -474,6 +476,7 @@ func find_paper(u):
 
 func coffee(u):
     stage("cafe")
+    token_piece.position=Vector3(-.206+.293*blend_progress(u,.031,.368) if cue==5 else .087,.069,-.088)
     var drop=0. if cue==5 else (blend_progress(u,.04,.501) if cue==6 else 1.)
     act(kettle,now,Vector3(-1.7,.027,0),.955,"sit","happy","",-.366)
     play(d,Vector3(.56,.017,0),-.812,"sit","shock" if cue==6 else "sad",.363-.51*blend_progress(u,.16,.51),.163*drop)
@@ -487,7 +490,7 @@ func coffee(u):
     paper.position=hand(h,1)+Vector3(.069,.11,.042)
     paper.rotation=Vector3(.046,.982,.125)
     paper.scale=Vector3.ONE*.427
-    if cue==5:shoot(11,Vector3((x+.506)/2,1.029,0),Vector3(-.252,.352,4.31),u*.19)
+    if cue==5:shoot(11,Vector3((x+.506)/2,1.029,0),Vector3(-.252,.352,5.22),u*.207)
     elif cue==6:shoot(12,d.head.global_position-Vector3.UP*.184,Vector3(-.668,.162,2.264),.122*u)
     else:
         arm(h,0,-.663,-1.177*sin(PI*u),-.677)
@@ -503,8 +506,8 @@ func bazaar(u):
         return
     if cue==14 and u>.304:
         stage("school")
-        play(h,Vector3(-.56,-.094,0),.428,"sit","focus",.208,.25)
-        play(z,Vector3(.56,-.094,0),-.55,"sit","happy",-.222+.867*blend_progress(u,.56,.74),.427-.535*blend_progress(u,.56,.74))
+        play(h,Vector3(-.56,-.052,0),.428,"sit","focus",.208,.25)
+        play(z,Vector3(.56,-.052,0),-.55,"sit","happy",-.222+.867*blend_progress(u,.56,.74),.427-.535*blend_progress(u,.56,.74))
         arm(h,1,-1.032,.33,-.574)
         arm(z,0,-1.064,-.27,-.619)
         school.visible=u>.667
@@ -523,7 +526,7 @@ func bazaar(u):
     arm(b,1,-.85,.269,-1.021)
     play(h,Vector3(-.721,0,.321),.847,"idle","shock" if cue in [10,11,14] else "focus",-.349,-.049)
     play(d,Vector3(-1.528,0,.082),.594,"idle","sad",-.137,.118)
-    if cue==8:shoot(15,Vector3(.052,1.839,-.49),Vector3(.336,.446,5.44),.155*norm(u,.53,1.))
+    if cue==8:shoot(15,Vector3(0,1.842,-.49),Vector3(.16,.446,6.52),.091*norm(u,.53,1.))
     elif cue==9:
         if u<.57:shoot(16,Vector3(-.13,1.145,-.152),Vector3(.704,.44,4.392),.189*u)
         else:shoot(17,Vector3(.771,1.299,-.03),Vector3(.529,.219,2.499),.143*u)
@@ -537,21 +540,22 @@ func bazaar(u):
         if u<.441:shoot(21,h.head.global_position-Vector3.UP*.163,Vector3(.436,.082,2.372))
         else:shoot(22,Vector3(.209,1.056,-.027),Vector3(-.21,1.178,1.553),u*.194)
     elif cue==14:
-        if u<.147:shoot(23,Vector3(.12,1.375,.106),Vector3(0,.189,2.328))
+        if u<.147:shoot(23,Vector3(.12,1.375,.106),Vector3(0,.189,2.99))
         else:shoot(25,h.head.global_position,Vector3(.453,.043,1.918),.168*norm(u,.147,.304))
 
 func memory(u):
     stage("ward")
     play(h,Vector3(-.312,.969,.427),0.,"idle","sad",0.,0.,.462)
     h.root.rotation.z=PI/2
-    h.root.position.x=.262
+    h.root.position.x=.276
+    h.root.position.y=1.092
     h.head.rotation.x=-.465
     for eye in h.eyes:eye[0].scale.y=.076
     play(d,Vector3(.592,0,-.287),-.793,"idle","sad",-.197,.36)
     arm(d,0,-1.028,-.245,-.568)
     tear2.visible=true
     tear2.position=Vector3(-.12,-.092,.247)
-    heart.position=Vector3(-1.209+.62*fposmod(now*1.12,1.),1.567,-.365)
+    heart.position=Vector3(-1.089+.62*fposmod(now*1.12,1.),1.567,-.365)
     shoot(28,Vector3(.014,1.273,.189),Vector3(-.608,1.034,4.282),.198*u)
 
 func family(u):
@@ -562,8 +566,8 @@ func family(u):
     var hug=blend_progress(now,cut.lines[16][2]-.41,cut.lines[16][2]+.416)*(1.-blend_progress(now,cut.lines[17][0]+.469,cut.lines[17][0]+1.261))
     var answer=blend_progress(now,cut.lines[17][0]+.614,cut.lines[17][0]+1.569)
     var stop=1.-blend_progress(u,.012,.32) if cue==15 else 0.
-    play(d,Vector3(-.447+.215*hug,0,.071),.93,"idle","sad",-.238,.146*hug)
-    play(h,Vector3(.416-.225*hug+.126*answer+.371*stop,0,.262),-.979+1.341*answer+1.879*stop,"idle","shock" if answer>.424 else "sad",.249-.428*answer,.17*hug)
+    play(d,Vector3(-.447+.18*hug,0,.071-.132*hug),.93,"idle","sad",-.238,.146*hug)
+    play(h,Vector3(.416-.176*hug+.126*answer+.371*stop,0,.262+.171*hug),-.979+1.341*answer+1.879*stop,"idle","shock" if answer>.424 else "sad",.249-.428*answer,.17*hug)
     arm(d,1,-1.502-.21*hug,.086,-.343-.524*hug)
     arm(d,0,-1.338*hug,-.365,-.944*hug)
     arm(h,0,-1.543*hug,-.182,-.841*hug)
@@ -571,6 +575,12 @@ func family(u):
     if cue>=16:
         tear.visible=true
         tear.position=Vector3(.125,-.069-.123*hug,.248)
+    if hug>.03:
+        h.body.rotation.x=.015+.117*hug
+        d.body.rotation.x=.015+.087*hug
+        h.head.rotation.y+=.989*hug
+        d.head.rotation.y-=.406*hug
+        for eye in h.eyes:eye[0].scale.y=1.-.889*hug
     if answer>.01:lift(h,1,answer)
     if cue==15 and u<.429:shoot(26,Vector3(.132,1.172,0),Vector3(.671,.276,3.834),.117*u)
     elif cue==15:shoot(27,d.head.global_position-Vector3.UP*.149,Vector3(.398,.13,2.263),.088*u)
@@ -606,8 +616,8 @@ func finale(u):
     rope.scale.y=delta_pos.length()
     rope.quaternion=Quaternion(Vector3.UP,delta_pos.normalized())
     if cue==17:shoot(31,Vector3(-.214,1.351,.244),Vector3(.236,.137,2.655),.136*u)
-    elif u<.343:shoot(32,Vector3(.768,1.496,-.258),Vector3(.331,.081,2.235),.136*u)
-    else:shoot(33,Vector3(.264,1.213,0),Vector3(.055,.134,5.172),.187*blend_progress(u,.52,1.))
+    elif u<.55:shoot(32,Vector3(.768,1.496,-.258),Vector3(.331,.081,2.59),.103*u)
+    else:shoot(33,Vector3(.327,1.248,0),Vector3(.055,.134,5.42),.137*blend_progress(u,.52,1.))
 
 func draw_time(t):
     now=t
@@ -632,6 +642,8 @@ func draw_time(t):
     if current=="shop":
         for i in motes.size():
             motes[i].position=Vector3(.92+.34*cos(i+t*2),1.32+fposmod(i*.354+t*.544,1.27),.319*sin(i+t*2))
+    var ratio=get_viewport().get_visible_rect().size.x/1080.
+    caption.position.y=(1502 if cue in [1,2,3,11,13,16] else 1420)*ratio
     var words=""
     var color=IVORY
     for part in cut.subs:
