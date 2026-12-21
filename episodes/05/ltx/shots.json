@@ -1,0 +1,23 @@
+[
+  {
+    "id": "01-tomb",
+    "start": 0.375,
+    "seconds": 2,
+    "seed": 25101,
+    "prompt": "A single continuous shot of two distinct stylized Egyptian toy figures. The tomb door on the left is already swinging open. The young pharaoh in a striped blue and gold headdress springs forward from the sarcophagus and briefly grabs the orange hoodie at chest height. The young man on the right opens his eyes wide in surprise, recoils one step to the right and raises both hands as the pharaoh lets go. Warm torchlight and a small puff of gold dust. Keep the two faces separate. The camera gently pushes in."
+  },
+  {
+    "id": "02-alley",
+    "start": 25.65,
+    "seconds": 4,
+    "seed": 25102,
+    "prompt": "A continuous smooth full body tracking shot in a sunlit Egyptian alley. The young pharaoh in blue and gold on the left and his friend in an orange hoodie on the right walk side by side toward screen right, taking natural alternating steps with planted feet, slight weight shifts and opposite arm swings. The pharaoh glances up at the shops. His friend turns toward him with a puzzled expression. Background pedestrians continue past the fruit stalls. The camera tracks alongside them at a constant distance with both pairs of shoes in frame."
+  },
+  {
+    "id": "03-hug",
+    "start": 39.04,
+    "seconds": 3,
+    "seed": 25103,
+    "prompt": "One steady medium wide shot inside the Egyptian potion shop. The young pharaoh on the left in the blue striped headdress and the older shopkeeper on the right in purple with round glasses and red fez recognize one another with delighted smiles. They step closer, turn their heads slightly to opposite sides, and wrap their arms around each other's shoulders in a quick friendly hug. Hold for a beat, then gently separate. Their hands stay visible and rest against the fabric. The colorful bottle shelves remain still."
+  }
+]

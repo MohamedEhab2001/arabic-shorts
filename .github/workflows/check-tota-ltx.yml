@@ -1,0 +1,50 @@
+name: Tota local workflow validation
+on:
+  push:
+    branches: [godot]
+    paths: ['.github/workflows/check-tota-ltx.yml','episodes/05/ltx/**']
+permissions:
+  contents: read
+jobs:
+  schemas:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/checkout@v4
+        with:
+          repository: Comfy-Org/ComfyUI
+          ref: v0.49.0
+          path: ci-comfy
+          persist-credentials: false
+      - run: python -m pip install --quiet torch==2.11.0 torchvision==0.26.0 torchaudio==2.11.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install --quiet -r ci-comfy/requirements.txt imageio-ffmpeg huggingface-hub
+      - run: python episodes/05/ltx/smoke.py ci-comfy
+      - if: failure()
+        run: Get-Content comfy.log -Tail 35 -ErrorAction SilentlyContinue
+  godot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          curl -fsSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          unzip -q godot.zip
+          chmod +x Godot_v4.8-stable_linux.x86_64
+          xvfb-run -a python3 episodes/05/ltx/refs.py ./Godot_v4.8-stable_linux.x86_64 bench
+          mkdir samples
+          for path in bench/refs/*; do
+            for frame in 0000 0024 0048; do cp "$path/$frame.png" "samples/$(basename "$path")-$frame.png"; done
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clean-refs
+          path: samples
+          retention-days: 1
