@@ -15,7 +15,7 @@ jobs:
           persist-credentials: false
       - name: Record approved episode
         env:
-          PICKUPS: '4,5,15,17,19'
+          PICKUPS: '4,19'
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMENEI_API_KEY: ${{ secrets.GEMENEI_API_KEY }}
         run: python3 episodes/04/record.py
