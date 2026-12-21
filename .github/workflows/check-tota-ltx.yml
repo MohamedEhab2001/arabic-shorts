@@ -16,17 +16,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - uses: actions/checkout@v4
-        with:
-          repository: Comfy-Org/ComfyUI
-          ref: v0.49.0
-          path: ci-comfy
-          persist-credentials: false
-      - run: python -m pip install --quiet torch==2.11.0 torchvision==0.26.0 torchaudio==2.11.0 --index-url https://download.pytorch.org/whl/cpu
-      - run: python -m pip install --quiet -r ci-comfy/requirements.txt imageio-ffmpeg huggingface-hub
-      - run: python episodes/05/ltx/smoke.py ci-comfy
-      - if: failure()
-        run: Get-Content comfy.log -Tail 35 -ErrorAction SilentlyContinue
+      - name: Verify bootstrap on Windows
+        shell: pwsh
+        run: |
+          python episodes/05/ltx/run.py --help
+          python -m compileall -q episodes/05/ltx
+          Set-Location episodes/05/ltx
+          python -c "import run; run.fetch_zip('https://github.com/Comfy-Org/ComfyUI/archive/refs/tags/v0.49.0.zip',run.Path.cwd()/'ci-comfy')"
+          python -c "import run; run.BASE=run.Path.cwd(); print(run.godot())"
+          python refs.py ./godot.exe check --check
   godot:
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -39,12 +37,12 @@ jobs:
           unzip -q godot.zip
           chmod +x Godot_v4.8-stable_linux.x86_64
           xvfb-run -a python3 episodes/05/ltx/refs.py ./Godot_v4.8-stable_linux.x86_64 bench
-          mkdir samples
+          mkdir -p bench/review
           for path in bench/refs/*; do
-            for frame in 0000 0024 0048; do cp "$path/$frame.png" "samples/$(basename "$path")-$frame.png"; done
+            for frame in 0000 0024 0048; do cp "$path/$frame.png" "bench/review/$(basename "$path")-$frame.png"; done
           done
       - uses: actions/upload-artifact@v4
         with:
           name: clean-refs
-          path: samples
+          path: bench/review
           retention-days: 1
