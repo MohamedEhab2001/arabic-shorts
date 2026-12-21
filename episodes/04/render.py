@@ -37,7 +37,7 @@ window/vsync/vsync_mode=0
 renderer/rendering_method="gl_compatibility"
 anti_aliasing/quality/msaa_3d=2
 lights_and_shadows/directional_shadow/size={1024 if small else 4096}
-''')
+''',encoding='utf-8')
 def run(*args):
     r=subprocess.run([godot,'--audio-driver','Dummy','--path',project,*args],capture_output=True)
     log=(r.stdout+r.stderr).decode(errors='replace')
@@ -45,10 +45,10 @@ def run(*args):
         print(log.encode('ascii','replace').decode()[:3000])
         sys.exit('Godot capture failed')
     if '--import' not in args: print(log.strip()[-200:])
+count=round(json.loads((here/'cut.json').read_text(encoding='utf-8'))['length']*fps)
 run('--headless','--import')
 run('--headless','--quit-after','200','--','check','48','-1')
 if a.check:sys.exit()
-count=round(json.loads((here/'cut.json').read_text())['length']*fps)
 if not (a.proof or a.stills):
     if not shutil.which('ffmpeg'):sys.exit('FFmpeg required on PATH')
     package=(here/'soundtrack.enc').read_bytes()
