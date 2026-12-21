@@ -16,7 +16,7 @@ godot=shutil.which(a.godot.strip('"'))
 if not godot:sys.exit('Set GODOT_BIN to Godot 4.8.')
 small=a.preview or a.proof
 fps=24 if small else 48
-w,h=(360,640) if small else (1080,1920)
+w,h=(432,768) if small else (1080,1920)
 frames=out/('draft' if small else 'frames')
 for d in [project,frames]:d.mkdir(exist_ok=True,parents=True)
 prev=here.parent/'03'

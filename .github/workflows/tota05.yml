@@ -1,4 +1,4 @@
-name: Tota 05 animation review
+name: Tota 05 final cut
 on:
   push:
     branches: [godot]

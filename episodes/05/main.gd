@@ -71,8 +71,8 @@ func crypt_set():
     box(sarc,Vector3(0,1.08,-.48),Vector3(1.104,2.16,.238),SUN)
     box(sarc,Vector3(0,1.08,-.338),Vector3(.974,2.034,.078),LAPIS)
     for s in [-1,1]:
-        box(sarc,Vector3(.536*s,1.079,.004),Vector3(.094,2.17,.914),BRASS)
-        for j in 10:box(sarc,Vector3(.53*s,.144+.204*j,.47),Vector3(.086,.163,.026),TEAL if j%2 else GOLD)
+        box(sarc,Vector3(.536*s,1.079,-.267),Vector3(.094,2.17,.401),BRASS)
+        for j in 10:box(sarc,Vector3(.53*s,.144+.204*j,-.056),Vector3(.086,.163,.026),TEAL if j%2 else GOLD)
     lid=group(sarc,Vector3(-.59,0,.501))
     box(lid,Vector3(.59,1.09,0),Vector3(1.18,2.18,.135),SUN)
     box(lid,Vector3(.59,1.08,.067),Vector3(1.036,2.019,.053),LAPIS)
@@ -120,13 +120,13 @@ func crypt_scene(u):
     var jump=beat05(1,.07,.56)
     var springback=sin(PI*jump)
     var recoil=jump-.19*sin(PI*jump)
-    var xp=.397+.51*recoil-.145*grab
+    var xp=.397+.51*recoil-.076*grab
     var yp=.042+.19*springback
-    var zp=.711-.39*jump-.19*grab
-    var endshot=cue>=24
+    var zp=.811-.44*jump-.116*grab
+    
     if cue>=7:xp=.893
-    if cue<25:
-        play(king,Vector3(-.35,0,.085+.16*grab),.58*open_amt,"idle","shock" if cue<=1 else ("focus" if cue==9 else "happy"),.29*open_amt,.21*(1.-open_amt))
+    if cue<25 or shut<1.:
+        play(king,Vector3(-.35,0,.087+.184*grab+.263*beat05(7,.014,.58)*(1.-beat05(24,0,.37))),.58*open_amt,"idle","shock" if cue<=1 else ("focus" if cue==9 else "happy"),.29*open_amt,.21*(1.-open_amt))
         king.body.rotation.x=.125*grab+.09*beat05(7,.12,.26)*(1.-beat05(8,0,.22))
         if cue>=24:
             king.head.rotation.y=.31-.31*shut
@@ -136,7 +136,7 @@ func crypt_scene(u):
             var show=beat05(10,.11,.65)
             arm(king,1,-.39-.59*show,.17,-.33-.814*show)
             jersey.visible=true
-            jersey.position=hand(king,1)+Vector3(-.13,-.236,.073)
+            jersey.position=hand(king,1)+Vector3(-.165,-.223,.14)
             jersey.rotation=Vector3(-.08,-.11,.226*sin(now*5)*(1.-show)+.057)
     play(h,Vector3(xp,yp,zp),-.97,"idle","shock" if cue<9 else "focus",-.09+.23*beat05(26,.08,.33),.13*grab)
     h.body.rotation.x=.29*(1.-spring)-.26*springback+.085*grab
@@ -145,17 +145,17 @@ func crypt_scene(u):
         for i in 2:gesture(h,i,.8*spring+.16*springback)
         reach(king,1,h.body.to_global(Vector3(-.085,.248,.171)),grab)
     if cue==8:gesture(h,0,sin(PI*u))
-    if cue>=25:
+    if cue>=25 and shut>=1.:
         play(z,Vector3(-.61,0,1.04),.59,"idle","sad",.31)
         gesture(z,1,sin(PI*u) if cue==25 else .1)
         var take=beat05(26,.177,.484)
         var hit=beat05(26,.77,.45)
-        var p=Vector3(-.211+.626*take,1.06+.074*sin(PI*take)-.29*hit,.99)
-        reach(z,1,p,1.-take)
+        var p=Vector3(-.143+.494*take,1.06+.074*sin(PI*take)-.22*hit,1.252-.337*take)
+        reach(z,1,p,1.-beat05(26,.42,.21))
         reach(h,0,p,beat05(26,0,.38))
         spade.visible=true
         spade.position=p
-        spade.rotation.z=-.18+.5*take-.64*hit
+        spade.rotation.z=-.07+.267*take-.59*hit
         h.body.rotation.x=.44*hit
         h.head.rotation.x=-.34*hit
     if cue==0 and now<.53:shoot(0,Vector3(-.116,1.253,.47),Vector3(.1,.39,3.8),now*.17)
@@ -164,9 +164,9 @@ func crypt_scene(u):
     elif cue==7:shoot(9,Vector3(-.347,1.33,.154),Vector3(.7,.09,2.521),.055*u)
     elif cue==8:shoot(10,Vector3(.873,1.32,.306),Vector3(-.651,.11,2.597),.061*u)
     elif cue==9:shoot(11,Vector3(-.34,1.35,.124),Vector3(.654,.046,2.339),.077*u)
-    elif cue==10:shoot(12,Vector3(-.183,1.171,.297),Vector3(.761,.142,3.212),.074*u)
-    elif cue==24:shoot(27,Vector3(-.362,1.203,.173),Vector3(.183,.041,3.074+.582*shut))
-    elif cue==25:shoot(28,Vector3(-.52,1.296,1.04),Vector3(.67,.15,2.33))
+    elif cue==10:shoot(12,Vector3(-.079,1.171,.678),Vector3(.442,.142,3.544),.074*u)
+    elif cue==24 or (cue==25 and shut<1.):shoot(27,Vector3(-.362,1.203,.173),Vector3(.183,.041,3.074+.582*shut))
+    elif cue==25:shoot(28,Vector3(-.429,1.245,1.04),Vector3(.35,.15,2.847))
     else:shoot(29,Vector3(.129,1.076,.692),Vector3(-.12,.291,4.888),.055*u)
 
 func talk_cafe(u):
@@ -180,7 +180,7 @@ func talk_cafe(u):
     h.head.rotation.z+=.145*beat05(6,.125,.32)
     var sip=beat05(2,.062,.71)*(1.-beat05(2,1.94,.631))
     arm(h,0,-.93+.47*sip,-.11,-.59-1.66*sip)
-    cup.position=hand(h,0)+Vector3(.11,.067,.017)
+    cup.position=hand(h,0)+Vector3(.064,.067,.101)
     cup.rotation.z=-.46*sip
     if cue in [4,6]:gesture(h,1,sin(PI*u))
     if cue in [3,5]:gesture(z,0,sin(PI*u))
@@ -192,10 +192,10 @@ func talk_cafe(u):
     else:shoot(8,Vector3(.01,1.117,.056),Vector3(.13,.213,4.049),.068*u)
 
 func stroll(a,pos,phase,mood,glance):
-    play(a,pos,.788,"idle",mood,glance)
+    play(a,pos,1.045,"idle",mood,glance)
     a.body.rotation.y=.115*sin(phase)
     a.body.rotation.z=.031*cos(phase)
-    a.body.position.y=.789+.02*cos(2.*phase)
+    a.body.position.y=.789+.018*cos(2.*phase)
     for j in 2:
         var q=phase+j*PI
         var bend=.094+.63*pow(maxf(0.,cos(q)),2.)
@@ -208,18 +208,18 @@ func alley(u):
     var a=now-cut.lines[11][0]
     var x=-4.3+.68*a
     var turn=beat05(13,.28,.6)*(1.-beat05(14,.13,.4))
-    stroll(king,Vector3(x-.503,0,.445),a*7.51,"happy" if cue>12 else "focus",.425-.94*turn)
-    stroll(h,Vector3(x+.51,0,.19),a*7.51+1.14,"shock" if cue>=14 else "focus",-1.38)
+    stroll(king,Vector3(x-.503,0,.445),a*4.13,"happy" if cue>12 else "focus",.16-.94*turn)
+    stroll(h,Vector3(x+.51,0,.19),a*4.13+1.14,"shock" if cue>=14 else "focus",-1.59)
     king.head.rotation.x+=.21*turn
     if cue in [11,15]:gesture(king,0,sin(PI*u))
     if cue==14:gesture(h,0,sin(PI*u))
     ballprop.visible=a<2.78
     ballprop.position=Vector3(x+2.33-1.72*a,.19+.32*abs(sin(a*4.45)),1.13)
     ballprop.rotation.z=a*9.
-    if cue==11:shoot(13,Vector3(x,1.076,.242),Vector3(1.34,.252,4.834),.08*u)
+    if cue==11:shoot(13,Vector3(x,1.076,.242),Vector3(1.24,.252,5.056),.08*u)
     elif cue in [12,14]:shoot(14 if cue==12 else 16,Vector3(x+.478,1.305,.19),Vector3(-.304,.162,2.685),u*.054)
     elif cue==13:shoot(15,Vector3(x-.452,1.312,.431),Vector3(1.361,.078,2.708),u*.06)
-    else:shoot(17,Vector3(x,1.125,.26),Vector3(1.02-u*.894,.106,4.388),.05*u)
+    else:shoot(17,Vector3(x,1.125,.26),Vector3(.964-u*.894,.106,4.96),.05*u)
 
 func reunion(u):
     stage("shop")
@@ -238,12 +238,19 @@ func reunion(u):
     play(h,Vector3(-1.465,0,.793),.78,"idle","shock" if cue<=20 else "focus",.252+.217*shock)
     h.body.rotation.x=-.162*shock+.283*beat05(20,.08,.493)-.115*dodge
     h.head.rotation.z+=.183*beat05(20,.09,.431)*(1.-dodge)
+    for pair in [[king,1.],[b,-1.]]:
+        var person05=pair[0]
+        var step=sin(4*PI*meet)*bounce
+        for i in 2:
+            var q=step*pair[1]*(2*i-1)
+            person05.legs[i][0].rotation.x=-.43*q
+            person05.legs[i][1].rotation.x=.45*maxf(0.,q)
     if cue<=17:
         var spread=beat05(16,.037,.385)*(1.-part)
         for i in 2:
             var s=i*2-1
             arm(king,i,-1.31*spread,s*(.095+.98*spread-.76*hug),-.19-.44*hug)
-            arm(b,i,-1.35*meet,s*(.11+.934*meet-.76*hug-.92*part),-.23-.43*hug)
+            arm(b,i,-1.35*(meet-part),s*(.11+.934*meet-.76*hug-.92*part),-.23-.43*hug)
         king.head.rotation.z+=.115*hug
         b.head.rotation.z-=.079*hug
     if cue in [18,20,23]:gesture(h,1,sin(PI*u))
@@ -252,9 +259,9 @@ func reunion(u):
     for i in motes.size():
         motes[i].visible=true
         motes[i].position=Vector3(1.98*sin(i*1.84+.28*now),.18+fposmod(i*.45+.348*now,2.46),-.67)
-    if cue==16:shoot(18,Vector3(-.244+.32*meet,1.277,.211),Vector3(.16,.149,5.73),.18*u)
+    if cue==16:shoot(18,Vector3(-.394+.42*meet,1.277,.211),Vector3(.16,.149,5.73),.18*u)
     elif cue==17:shoot(19,Vector3(.01,1.311,.333),Vector3(-.51+.813*u,.164,3.748),.059*sin(PI*u))
-    elif cue==18:shoot(20,Vector3(-.536,1.157,.523),Vector3(.105,.238,5.625),.065*u)
+    elif cue==18:shoot(20,Vector3(-.536,1.157,.523),Vector3(.105,.238,6.116),.065*u)
     elif cue==19 and shock<.88:shoot(21,Vector3(.507,1.37,.35),Vector3(-.82,.052,2.633),.091*u)
     elif cue<=20:shoot(22,Vector3(-1.438,1.341,.796),Vector3(.796,.088,2.617),.082*beat05(20,.012,1.81))
     elif cue==21:shoot(23,Vector3(.029,1.257,.334),Vector3(-.42,.125,4.017),.04*u)
@@ -276,7 +283,7 @@ func draw_time(t):
     elif cue<=15:alley(u)
     else:reunion(u)
     var ratio=get_viewport().get_visible_rect().size.x/1080.
-    caption.position.y=1460*ratio
+    caption.position.y=1430*ratio
     var words=""
     var color=IVORY
     for part in cut.subs:
@@ -286,7 +293,7 @@ func draw_time(t):
             break
     if words!=caption.text:
         caption.text=words
-        var size=66
+        var size=74
         while FONT.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x>918 and size>30:size-=2
         caption.add_theme_font_size_override("font_size",size)
         caption.modulate=Color(color)
