@@ -41,10 +41,10 @@ jobs:
           CERT
           python - <<'PY'
           import urllib.request as u, urllib.error, os, json, base64, time, subprocess, zipfile
-          lines=[["Orus","لو قلت لك إنك زمان، كنت تقدر تركب مركب جنب العَتَبَة… هتصدّقني؟\nفاكر سور الأَزْبَكِيّة اللي بنشتري من عنده الكتب؟\nمكان الجنينة دي، كانت فيه بِرْكة كبيرة، اسمها بِرْكة الأَزْبَكِيّة.\nوقت فيضان النيل، البِرْكة كانت بتتملي مَيّه.\nوتخيّل فُسحة أهل القاهرة ساعتها…\nياخدوا أكلهم وآلات الطرب، ويركبوا المراكب، والقصور حواليهم!\nطب المَيّه راحت فين؟\nفي عهد محمد علي، بدأ مشروع تحويل البِرْكة لجنينة.\nوالموضوع خد سنين. في عهد الخديوي إسماعيل، كِمِل ردم البِرْكة.\nوسنة ألف وتُمنمية واتنين وسبعين، اتفتحت جنينة الأَزْبَكِيّة.\nيعني لو رجعت بالزمن، ووقفت جوّه الجنينة… يا ترى كنت هتحتاج مركب؟"]]
+          lines=[["Orus","تتخيّل إنّك زمان، كنت تقدر تركب مركب جَنْب العَتَبَة؟ أيوه، في وسط القاهرة! فاكر سور الأزبكيّة بتاع الكُتُب؟ مكان الجنينة اللي ورا السّور ده، كانت فيه بِرْكَة ميّه كبيرة."],["Orus","كلّ سنة، وقت فيضان النيل، الميّه كانت بتملا البِرْكَة. تخيّل بقى، الناس كانت بتخرج تتفسّح إزّاي؟ ياخدوا أكلهم والعُود، ويركبوا مراكب، ويعدّوا قدّام القُصور. طبّ الميّه دي كلّها راحت فين؟"],["Orus","في أيّام محمّد علي، بدأوا يحوّلوا المكان ده لجنينة. والموضوع أخد سنين. ولحدّ ما جه الخديوي إسماعيل، كانوا لِسّه بيردموا في البِرْكَة. وفي سنة ألف وتمنميّة واتنين وسبعين، فتحوا الجنينة. يعني زمان، في نفس المكان اللي بتروح له عشان تشتري كتاب، كنت تقدر تاخد لَفّة بمركب!"],["Orus","تتخيّل إنّك زمان، كنت تقدر تركب مركب جَنْب العَتَبَة؟ أيوه، في وسط القاهرة! فاكر سور الأزبكيّة بتاع الكُتُب؟ مكان الجنينة اللي ورا السّور ده، كانت فيه بِرْكَة ميّه كبيرة. كلّ سنة، وقت فيضان النيل، الميّه كانت بتملا البِرْكَة. تخيّل بقى، الناس كانت بتخرج تتفسّح إزّاي؟ ياخدوا أكلهم والعُود، ويركبوا مراكب، ويعدّوا قدّام القُصور. طبّ الميّه دي كلّها راحت فين؟ في أيّام محمّد علي، بدأوا يحوّلوا المكان ده لجنينة. والموضوع أخد سنين. ولحدّ ما جه الخديوي إسماعيل، كانوا لِسّه بيردموا في البِرْكَة. وفي سنة ألف وتمنميّة واتنين وسبعين، فتحوا الجنينة. يعني زمان، في نفس المكان اللي بتروح له عشان تشتري كتاب، كنت تقدر تاخد لَفّة بمركب!"]]
           with zipfile.ZipFile("audio.zip","w") as z:
             for i,(voice,words) in enumerate(lines):
-              msg="Speak ONLY the following Egyptian Arabic lines naturally in a Cairo accent. Curious and engaging Egyptian storyteller, playful first question then warm confident conversational pace. Unhurried warm historical documentary. A short pause between sentences. Read ALL paragraphs to the end. Pause for half a second at each paragraph. No other words.\n"+words
+              msg="Perform ONLY the Egyptian Arabic script after the divider. You are a native Cairene man chatting with a friend in a Cairo cafe, telling an intriguing local story. Warm, intimate, natural mid pitch, lively relaxed pace, connected words. True Egyptian colloquial, never formal. Pronunciation guide only, never recite these notes: el-Ataba, soor el-Az-ba-key-ya, el-ge-nei-na, ber-ket may-ya, el-ber-ka, el-khe-dee-wi Es-ma-eel. Egyptian hard g for jeem, glottal qaf, no case endings. No music.\n---\n"+words
               body={"contents":[{"parts":[{"text":msg}]}],"generationConfig":{"responseModalities":["AUDIO"],"speechConfig":{"voiceConfig":{"prebuiltVoiceConfig":{"voiceName":voice}}}}}
               req=u.Request('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent',data=json.dumps(body).encode(),headers={'x-goog-api-key':os.environ['API_KEY'],'Content-Type':'application/json'})
               for attempt in range(1):
@@ -61,7 +61,24 @@ jobs:
                   if exc.code not in (429,500,503) or attempt: break
                   break
                 except Exception as exc: print(type(exc).__name__)
-              time.sleep(1)
+              if i+1<len(lines): time.sleep(21)
+          PY
+      - name: Local speech quality check on runner
+        run: |
+          python - <<'PY'
+          import subprocess,sys,zipfile,wave,json
+          try:
+            subprocess.run([sys.executable,'-m','pip','install','-q','faster-whisper'],timeout=100,check=True)
+            from faster_whisper import WhisperModel
+            model=WhisperModel("small",device="cpu",compute_type="int8",cpu_threads=3)
+            with zipfile.ZipFile("audio.zip","a") as z:
+              for name in list(z.namelist()):
+                with wave.open("take.wav","wb") as f:
+                  f.setparams((1,2,24000,0,'NONE','NONE'))
+                  f.writeframes(z.read(name))
+                seg,_=model.transcribe("take.wav",language="ar",word_timestamps=True,beam_size=3)
+                z.writestr(name+".json",json.dumps([(w.start,w.end,w.word) for s in seg for w in s.words]))
+          except Exception as e: print(type(e).__name__)
           subprocess.run(['openssl','cms','-encrypt','-binary','-aes256','-in','audio.zip','-outform','DER','-out','voice.cms','recipient.crt'],check=True)
           PY
       - uses: actions/upload-artifact@v4
