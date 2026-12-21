@@ -1,0 +1,35 @@
+name: Tota 05 animation review
+on:
+  push:
+    branches: [godot]
+    paths: ['.github/workflows/tota05.yml']
+permissions:
+  contents: read
+jobs:
+  frames:
+    timeout-minutes: 12
+    strategy:
+      matrix:
+        part: [0,1,2,3,4,5,6,7]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Render camera frames
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          unzip -q godot.zip
+          export GODOT_BIN="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
+          chmod +x "$GODOT_BIN"
+          cd "$GITHUB_WORKSPACE"
+          xvfb-run -a python3 episodes/05/render.py --proof --part ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tota-${{ matrix.part }}
+          path: episodes/05/renders/draft/
+          retention-days: 1
+
