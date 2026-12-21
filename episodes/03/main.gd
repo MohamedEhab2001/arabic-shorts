@@ -38,7 +38,7 @@ func _ready():
         var skin=["af593e","e1a172",SKIN][i%3]
         var hair=[HAIR,"553542","262239"][i%3]
         folks.append(person(street,"sis" if i%3==1 else "extra",color,skin,hair))
-        if i<3:crew.append(person(boat,"extra",color,skin,hair))
+        if i<3:crew.append(person(boat,"driver" if i==0 else "extra",color,skin,hair))
         if i<6:guests.append(person(party,"sis" if i%3==1 else "extra",color,skin,hair))
     transfer=group(shore)
     for i in 15:
@@ -51,7 +51,7 @@ func _ready():
     env.background_mode=Environment.BG_COLOR
     env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
     env.ambient_light_color=Color("fff2e3")
-    env.ambient_light_energy=.82
+    env.ambient_light_energy=.53
     env.tonemap_mode=Environment.TONE_MAPPER_FILMIC
     add_child(key)
     key.rotation_degrees=Vector3(-43,-32,0)
@@ -63,7 +63,7 @@ func _ready():
     add_child(fill)
     fill.rotation_degrees=Vector3(-29,144,0)
     fill.light_color=Color("a7dbff")
-    fill.light_energy=.6
+    fill.light_energy=.31
     titles=JSON.parse_string(FileAccess.get_file_as_string("res://captions.json"))
     add_child(caption)
     scale_ratio=get_viewport().get_visible_rect().size.x/1080.
@@ -92,7 +92,7 @@ func subject(id,a,height,offset,angle,pan=0.):
     focus.append(a)
 
 func street_scene(t):
-    var taxi=t>=12.8 and t<20.
+    var taxi=t>=12.8 and t<17.34
     var memory=t>=20. and t<30.
     var bus_x=lerpf(-5.,3.7,u(12.8,17.26,t))+6.*u(18.84,20.,t)
     tram.position=Vector3(bus_x,0,2.52)
@@ -111,7 +111,7 @@ func street_scene(t):
     var home=t>=30.
     for i in folks.size():
         var a=folks[i]
-        a.root.visible=not home and i!=0 and i!=1
+        a.root.visible=not home and i!=0 and i!=1 and (t<17.34 or t>=20. or i==2)
         var n=t*(.75+.037*i)
         var px=fposmod(n+3.7*i,17.)-8.5
         act(a,t,Vector3(px,0,-1.37+.32*(i%3)),1.23,"walk","happy","",.1,0,i)
@@ -143,14 +143,14 @@ func street_scene(t):
     elif t<8.29:lens(5,a.root.position+Vector3.UP*.47,Vector3(.55,.26,2.54),42.)
     elif t<10:subject(6,a,1.48,Vector3(.71,.11,2.56),41.)
     elif t<11.55:subject(7,a,1.19,Vector3(.99,.02,3.28),46.)
-    elif t<12.8:subject(8,a,1.62,Vector3(.33,.05,1.84),42.)
+    elif t<12.8:subject(8,a,1.62,Vector3(.33,.05,2.14),42.)
     elif t<15.68:lens(9,Vector3(bus_x,1.35,2.51),Vector3(2.72,1.53,6.4),53.,Vector3(-1.4*u(12.8,15.68,t),0,0))
     elif t<17.34:lens(10,Vector3(bus_x+.34,1.73,2.57),Vector3(.76,.04,2.79),44.)
     elif t<20:lens(11,Vector3(4.3,1.58,-1.61),Vector3(-.88,1.1,6.71),47.,Vector3(.83*u(17.34,20.,t),0,0))
     elif t<23.79:lens(12,Vector3(x,1.09,0),Vector3(1.35,.42,4.21),49.,Vector3(-1.33*u(20.,23.79,t),0,0))
     elif t<26.42:subject(13,sis,1.22,Vector3(.72,.12,2.18),44.)
     elif t<30:subject(14,hero,1.05,Vector3(-.26,.05,1.95),42.,.28*u(26.42,30.,t))
-    elif t<32.14:subject(15,hero,1.39,Vector3(.51,0,1.94),42.)
+    elif t<32.14:subject(15,hero,1.39,Vector3(.51,0,2.25),42.)
     else:subject(16,hero,1.02,Vector3(-.67,.167,3.26),43.,.62*u(32.,35.,t))
 
 func wedding_scene(t):
@@ -159,12 +159,14 @@ func wedding_scene(t):
         var side=-1. if i%2==0 else 1.
         act(a,t,Vector3(side*(1.39+.66*(i/2)),.017,-.69+.21*(i%3)),-side*.63,"wave" if t>94. or t<40. else "idle","happy","",0.,0.,i)
     var dream=t<40.
-    var sit=u(90.65,92.31,t)
+    var sit=u(90.58,91.36,t)
     var spin=u(90.,91.56,t)
     var party_time=t>94.53
     var mode="dance" if party_time else "sit"
     act(hero,t,Vector3(-.55,.017,.26),.43+spin*TAU-.37*u(93.,95.,t),"wave" if dream else mode,"happy" if dream or t>93.47 else "sad","100" if dream else "0",.28,.23*gate(t,85.,89.))
     act(bride,t,Vector3(.55,.017,.25),-.52+.41*u(93.,95.,t),mode if t>91.36 else ("wave" if dream else "idle"),"happy" if t>88. or dream else "sad","",-.21)
+    if not dream:
+        hero.tag.visible=t<87.66
     if not dream and t<=91.36:
         bride.chair.visible=true
         bride.chair.position.z=-.57+.57*u(90.,91.36,t)
@@ -172,13 +174,13 @@ func wedding_scene(t):
     if not dream and t>91.36:bride.chair.position.z=0
     if t>=82.48 and t<90.:
         bride.arms[0][0].rotation.z=-1.38*gate(t,82.56,90.,.42)
-    if t<40.:lens(17,Vector3(0,1.41,0),Vector3(.84-1.7*u(35.,40.,t),.24,3.67),47.)
-    elif t<86.:lens(35,Vector3(.035,1.21,.2),Vector3(-.5,.17,3.65),46.)
+    if t<40.:lens(17,Vector3(0,1.41,0),Vector3(.66-1.4*u(35.,40.,t),.31,4.53),47.)
+    elif t<86.:lens(35,Vector3(.035,1.21,.2),Vector3(-.48,.17,4.38),46.)
     elif t<88.48:subject(36,hero,1.334,Vector3(.63,.06,2.11),45.)
     elif t<90.:subject(37,bride,1.524,Vector3(-.51,.07,1.9),43.)
     elif t<93.65:lens(38,Vector3(0,1.02,.2),Vector3(.31,1.11,4.08),45.)
     elif t<96.69:subject(39,bride,1.286,Vector3(-.35,.081,1.976),44.)
-    else:lens(40,Vector3(0,1.15,.19),Vector3(-.63+1.04*u(96.7,99.,t),.21,3.44+.93*u(96.7,99.,t)),46.)
+    else:lens(40,Vector3(0,1.15,.19),Vector3(-.49+.89*u(96.7,99.,t),.21,4.38+.66*u(96.7,99.,t)),46.)
 
 func rescue(t):
     for i in drops.size():
@@ -190,13 +192,19 @@ func rescue(t):
     boat.rotation.z=.016*sin(t*3.)+.097*sin((t-46.3)*8.)*gate(t,46.29,49.)
     ribbon.rotation.z=-loose*1.37
     ribbon.scale.x=1.-.48*loose
-    var open=u(77.,81.01,t)
+    var open=u(76.83,81.01,t)
     draw.rotation.z=.93*open
     pulley.rotation.z=-TAU*2.72*open
     for i in crew.size():
         var a=crew[i]
         act(a,t,Vector3(-.73+.73*i,.54,-.63),.1, "panic" if t>46.3 and t<81. else "wave","shock" if t<81. else "happy","",-.22,0.,i)
     var onboard=u(42.16,45.33,t)
+    var driver=crew[0]
+    driver.root.position.z=.219
+    driver.root.position.x=-.76
+    if t>49.2 and t<55.:
+        driver.arms[0][0].rotation=Vector3(-.4,0,-2.14+.081*sin(t*12))
+        driver.arms[0][1].rotation.x=-.13
     act(bride,t,Vector3(-3.67+2.33*onboard+boat.position.x+1.44,lerpf(.31,.553,onboard)+boat.position.y*onboard,z+.65),1.39*(1.-onboard)-.26, "walk" if t>42.16 and t<45.33 else ("panic" if t>46.3 and t<81. else "wave"),"happy" if t<46.3 or t>81. else "shock","",-.25)
     var climb=clampf((t-60.04)/4.32,0.,1.)
     var pass_steps=int(round(30.*u(72.98,74.62,t)))
@@ -220,6 +228,7 @@ func rescue(t):
         arm[0].rotation.x=lerpf(arm[0].rotation.x,-.79,give)
         arm[1].rotation.x=lerpf(arm[1].rotation.x,-.82,give)
     var effort=gate(t,75.73,81.55,.55)
+    keeper.root.position.x+=effort*.26
     keeper.root.rotation.y=lerpf(-.83*(1.-give),.21,effort)
     for i in 2:
         var arm=keeper.arms[i]
@@ -233,20 +242,20 @@ func rescue(t):
         twinkles[i].global_position=first.lerp(last,f)+Vector3(.02*sin(i),.137*sin(f*PI),.029*cos(i))
         twinkles[i].rotation.z=t*4.+i
     if t<42.38:lens(18,Vector3(-2.39,1.58,-5.38),Vector3(3.52,2.48,6.32),48.,Vector3(-1.65*u(40.,42.38,t),0,0))
-    elif t<45.79:subject(19,bride,1.04,Vector3(.43,.35,3.61),43.)
+    elif t<45.79:subject(19,bride,1.04,Vector3(.86,.35,3.91),43.)
     elif t<47.31:lens(20,Vector3(-3.01,.46,-5.73),Vector3(.12,.73,1.72),43.)
     elif t<49.99:subject(21,bride,1.36,Vector3(-.62,.32,2.54),46.)
     elif t<52.37:lens(22,Vector3(0,1.17,.04),Vector3(.5,7.48,11.45),62.)
-    elif t<54.87:subject(23,crew[1],1.26,Vector3(-2.2,.38,2.73),44.)
+    elif t<54.87:subject(23,crew[0],1.26,Vector3(-1.59,.22,2.38),43.)
     elif t<56.64:lens(24,Vector3(-3.86,2.01,2.71),Vector3(2.88,.89,5.43),48.)
     elif t<60.:subject(25,keeper,1.431,Vector3(-.45,.13,2.67-.51*u(56.64,60.,t)),46.)
     elif t<61.96:subject(26,hero,1.027,Vector3(1.77,.27,2.88),52.)
     elif t<64.26:subject(27,hero,1.19,Vector3(2.21,.67,2.95),44.)
-    elif t<66.36:subject(28,hero,1.44,Vector3(.4,.16,2.27),46.)
-    elif t<69.97:subject(29,keeper,1.37,Vector3(-.02,.27,2.55),46.)
-    elif t<71.75:subject(30,bride,1.28,Vector3(.66,.14,2.58),43.)
-    elif t<75.41:lens(31,Vector3(-3.94,3.49,3.06),Vector3(.08,.47,3.04-.28*u(72.,75.,t)),47.)
-    elif t<77.69:subject(32,hero,1.473,Vector3(.45,.04,2.16),46.)
+    elif t<66.36:subject(28,hero,1.44,Vector3(.42,.16,2.54),46.)
+    elif t<69.97:subject(29,keeper,1.37,Vector3(-.23,.27,2.93),46.)
+    elif t<71.75:subject(30,bride,1.28,Vector3(.66,.14,2.98),43.)
+    elif t<75.41:lens(31,Vector3(-3.94,3.49,3.06),Vector3(.45,.49,3.39-.20*u(72.,75.,t)),47.)
+    elif t<77.69:subject(32,hero,1.473,Vector3(.55,.04,2.54),46.)
     elif t<79.96:lens(33,Vector3(-2.96,3.13,3.14),Vector3(-.16,1.54,5.74),49.)
     else:lens(34,Vector3(-.27,1.44,z),Vector3(1.27,1.64,6.58),48.,Vector3(-1.54*u(80.,84.,t),0.,0.))
 
@@ -265,7 +274,7 @@ func sample(t):
     party.visible=night
     env.background_color=Color("412655" if night else ("f6b390" if sea else "73cce5"))
     env.ambient_light_color=Color("f7d4ec" if night else "fff4ef")
-    key.light_energy=.86 if night else 1.13
+    key.light_energy=.59 if night else .71
     place(hero,stage)
     place(bride,stage)
     bride.root.visible=night or sea
@@ -278,6 +287,7 @@ func sample(t):
         if a.root.is_visible_in_tree() and a.tag.visible:
             var toward=cam.global_position-a.tag.global_position
             a.tag.global_rotation=Vector3(0,atan2(toward.x,toward.z),0)
+    caption.position.y=(1320 if shot==31 else 1430)*scale_ratio
     caption.text=""
     for line in titles:
         if t>=line[0] and t<line[1]:
@@ -295,6 +305,7 @@ func run():
     var count=FPS*(12 if "--preview" in args else 99)
     var folder=ProjectSettings.globalize_path("res://").path_join("../frames").simplify_path()
     var bad={}
+    var samples=[.58,1.75,4.06,5.23,7.14,9.08,10.88,12.11,14.24,16.52,18.29,22.51,25.25,28.5,31.12,34.13,37.13,41.22,44.18,46.69,48.32,51.35,53.32,55.62,58.93,61.07,63.05,65.14,68.15,70.75,73.74,76.44,79.67,81.16,84.39,87.42,89.37,91.74,94.96,98.16]
     for i in count:
         var t=i/float(FPS)
         sample(t)
@@ -304,7 +315,7 @@ func run():
                 if not Rect2(.08,.066,.84,.78).has_point(uv) and not bad.has(shot):bad[shot]=[t,uv]
             if not cam.global_transform.is_finite():failed=true
             if i%90==0:await get_tree().process_frame
-        elif not proof or (not seen.has(shot) and t>=.47):
+        elif not proof or (not seen.has(shot) and t>=samples[shot-1]):
             await RenderingServer.frame_post_draw
             var img=get_viewport().get_texture().get_image()
             if proof:
@@ -320,7 +331,7 @@ func run():
                 get_tree().quit(1)
                 return
             if i%96==0:print("Frame ",i," / ",count)
-        if not proof or t>=.47:seen[shot]=true
+        if not proof:seen[shot]=true
     if check:
         print("Shots ",seen.size()," Framing ",bad)
         if seen.size()!=40 or bad.size()>0 or failed:

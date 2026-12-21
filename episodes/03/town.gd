@@ -97,6 +97,11 @@ func setup_town():
 
 func waterfront():
     box(shore,Vector3(0,-.28,0),Vector3(90,.39,80),"146c92")
+    for i in range(-8,9):
+        var height=3.0+abs(sin(i*5.16))*5.
+        box(shore,Vector3(i*3.41,height*.5,-21.),Vector3(3.43,height,2.1),"a97676" if i%2 else "cb8a71")
+        for row in range(int(height/1.4)):
+            for j in [-1,1]:box(shore,Vector3(i*3.41+.72*j,row*1.4+.9,-19.91),Vector3(.72,.81,.09),"855a67")
     for i in 102:
         drops.append(box(shore,Vector3(1.99*sin(i*6.4),-.074,-9+fmod(i*.627,20)),Vector3(.15+.032*(i%8),.018,.053),"45c7cc",.24))
     for sign_x in [-1,1]:
@@ -122,8 +127,8 @@ func waterfront():
         box(draw,Vector3(3.18,.56,.74*i),Vector3(6.36,.073,.072),GOLD)
         for k in range(12):
             box(draw,Vector3(.28+k*.525,.34,i*.74),Vector3(.058,.49,.052),CORAL)
-    pulley=group(shore,Vector3(-3.49,3.12,3.52))
-    cyl(shore,Vector3(-3.49,2.54,3.39),.17,1.13,DARK)
+    pulley=group(shore,Vector3(-3.071,3.12,3.52))
+    cyl(shore,Vector3(-3.071,2.54,3.39),.17,1.13,DARK)
     for j in 12:
         var a=j*PI/6.
         box(pulley,Vector3(.36*cos(a),.36*sin(a),0),Vector3(.066,.204,.077),CORAL).rotation.z=a

@@ -1,4 +1,4 @@
-name: Check Hoba 03 camera frames
+name: Proof Hoba 03 action beats
 on:
   push:
     branches: [godot]
