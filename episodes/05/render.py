@@ -6,6 +6,7 @@ out=here/'renders'
 project=out/'project'
 p=argparse.ArgumentParser()
 p.add_argument('--unlock')
+p.add_argument('--key-file',type=Path,default=Path.home()/'Downloads'/'Tota-05.txt')
 p.add_argument('--godot', default=os.getenv('GODOT_BIN','godot'))
 p.add_argument('--part',type=int,choices=range(8))
 g=p.add_mutually_exclusive_group()
@@ -43,7 +44,7 @@ def run(*args):
     r=subprocess.run([godot,'--audio-driver','Dummy','--path',project,*args],capture_output=True)
     log=(r.stdout+r.stderr).decode(errors='replace')
     if r.returncode or 'SCRIPT ERROR:' in log or 'ERROR:' in log or ('--import' not in args and 'TOTA_OK' not in log):
-        print(log.encode('ascii','replace').decode()[:3000])
+        print(log.encode('ascii','replace').decode()[-3000:])
         sys.exit('Godot capture failed')
     if '--import' not in args: print(log.strip()[-200:])
 count=round(json.loads((here/'cut.json').read_text(encoding='utf-8'))['length']*fps)
@@ -56,11 +57,13 @@ if not (a.proof or a.stills):
     track=out/(hashlib.sha256(package).hexdigest()[:16]+'.ogg')
     if not track.exists():
         key=a.unlock or os.getenv('HOBA_05_KEY')
-        if not key:sys.exit('Supply the private --unlock key once.')
+        if not key and a.key_file.is_file():
+            key=a.key_file.read_text(encoding='utf-8-sig').splitlines()[0].strip()
+        if not key:sys.exit('Save Tota-05.txt in Downloads or supply --key-file PATH once.')
         sys.path.insert(0,str(out/'packages'))
         try:import cryptography.fernet
         except ImportError:
-            subprocess.run([sys.executable,'-m','pip','install','--only-binary=:all:','--target',out/'packages','cryptography==50.0.0'],check=True)
+            subprocess.run([sys.executable,'-m','pip','install','--only-binary=:all:','--target',out/'packages','cryptography>=42,<51'],check=True)
         from cryptography.fernet import Fernet,InvalidToken
         try:track.write_bytes(Fernet(key.encode()).decrypt(package))
         except (ValueError,InvalidToken):sys.exit('Wrong episode key.')
