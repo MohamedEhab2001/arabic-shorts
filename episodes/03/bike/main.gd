@@ -7,7 +7,7 @@ var kid
 var sis
 var hubs=[]
 var pedals=[]
-var track=[]
+
 var args
 var frame=-4
 var rounded
@@ -50,12 +50,12 @@ func lighting():
     e.background_color=Color(choose("93daef","ffbd80","526594"))
     e.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
     e.ambient_light_color=Color(choose("ffeff4","ffdfeb","b6c9ff"))
-    e.ambient_light_energy=choose(.59,.47,.46)
+    e.ambient_light_energy=choose(.44,.38,.37)
     e.tonemap_mode=Environment.TONE_MAPPER_FILMIC
-    e.tonemap_exposure=1.17
+    e.tonemap_exposure=.94
     e.fog_enabled=true
     e.fog_light_color=Color(choose("fbdcb1","ffb273","938dc9"))
-    e.fog_density=choose(.008,.017,.012)
+    e.fog_density=choose(.004,.011,.009)
     cam=Camera3D.new()
     add_child(cam)
     cam.environment=e
@@ -64,7 +64,7 @@ func lighting():
     add_child(sun)
     sun.rotation_degrees=Vector3(choose(-46,-23,-38),choose(32,62,-38),0)
     sun.light_color=Color(choose("fff0cd","ffaf61","a8c1ff"))
-    sun.light_energy=choose(1.75,2.5,.87)
+    sun.light_energy=choose(1.03,1.46,.58)
     sun.shadow_enabled=true
     sun.directional_shadow_max_distance=18
     sun.shadow_blur=1.7
@@ -72,8 +72,8 @@ func lighting():
     add_child(edge)
     edge.rotation_degrees=Vector3(-27,-145,0)
     edge.light_color=Color("ffbf76")
-    edge.light_energy=choose(.65,1.1,1.38)
-    if style=="C":light(bike,Vector3(.6,2.1,1.25),3.2,3.)
+    edge.light_energy=choose(.39,.73,.83)
+    if style=="C":light(bike,Vector3(.6,2.1,1.25),2.05,3.)
 
 func light(g,p,power,radius):
     var l=OmniLight3D.new()
@@ -120,14 +120,14 @@ func cycle():
         rod(bike,ends[0],ends[1],.049,paint)
     box(bike,Vector3(.034,.775,0),Vector3(.26,.072,.24),"7d3634")
     box(bike,Vector3(-.58,.752,0),Vector3(.496,.08,.26),"ad4835")
-    rod(bike,fork,Vector3(.516,1.085,0),.036,IVORY)
-    rod(bike,Vector3(.516,1.085,-.288),Vector3(.516,1.085,.288),.029,INK)
+    rod(bike,fork,Vector3(.516,1.124,0),.036,IVORY)
+    rod(bike,Vector3(.516,1.124,-.288),Vector3(.516,1.124,.288),.029,INK)
     for side in [-1,1]:
         rod(bike,Vector3(-.635,.343,.073*side),Vector3(-.49,.738,.073*side),.023,INK)
         var crank=group(bike,axle)
         pedals.append(crank)
         rod(crank,Vector3.ZERO,Vector3(.123,0,.101*side),.022,GOLD)
-        rod(crank,Vector3(.123,0,.097*side),Vector3(.123,0,.247*side),.031,DARK)
+        rod(crank,Vector3(.123,0,.097*side),Vector3(.123,0,.247*side),.041,DARK)
     ring(bike,axle,.102,.018,GOLD)
     var basket=group(bike,Vector3(.719,.897,0))
     for j in 5:box(basket,Vector3(0,.041*j,0),Vector3(.243+.013*j,.039,.35+.014*j),"c77637" if j%2 else "f2ac50")
@@ -167,7 +167,7 @@ func town():
         for j in 5:
             box(self,Vector3(i*.54+.26*(j%2),0,j*.49-.744),Vector3(.533,.016,.478),[road,road,road,choose("c8b2a2","b67b65","5e5d82")].pick_random())
     for k in range(-2,3):
-        var g=group(self,Vector3(k*4.55-1.43,0,-3.44))
+        var g=group(self,Vector3(k*4.55-1.06,0,-3.44))
         var bakery=k%2==0
         var cloth="e84c37" if bakery else "169f94"
         box(g,Vector3(0,3.68,-1.63),Vector3(4.55,7.6,3.24),wall if bakery else choose("ffdd9c","ecab64","8383ad"))
@@ -219,14 +219,14 @@ func town():
         var tree=group(g,Vector3(2.26,0,1.673))
         rod(tree,Vector3.ZERO,Vector3(.071,3.44,0),.206,"663333")
         for i in 24:
-            var p=Vector3(randf_range(-1.,1.),randf_range(3.,3.86),randf_range(-.65,.65))
+            var p=Vector3(randf_range(-1.,1.),randf_range(3.22,4.06),randf_range(-.65,.65))
             var size=Vector3.ONE*randf_range(.48,.97)
             var c=[leaf,"2a7556","88ab47"].pick_random()
             if style=="A":box(tree,p,size,c).rotation.y=i*.51
             else:ball(tree,p,size,c)
         for i in 9:
-            var p=Vector3(i*.506-2.277,3.36-.51*sin(i*PI/9),1.872)
-            var end=Vector3(p.x+.506,3.36-.51*sin((i+1)*PI/9),1.872)
+            var p=Vector3(i*.506-2.277,3.93-.48*sin(i*PI/9),1.872)
+            var end=Vector3(p.x+.506,3.93-.48*sin((i+1)*PI/9),1.872)
             rod(g,p,end,.012,INK)
             cyl(g,p-Vector3.UP*.049,.049,.103,INK)
             ball(g,p-Vector3.UP*.121,Vector3.ONE*.103,"ffe78b",2.6)
@@ -234,15 +234,15 @@ func town():
 func pose(t):
     var x=(t-3.)*.786
     bike.position.x=x
-    cam.position=Vector3(x+1.415,1.433,4.73)
-    cam.look_at(Vector3(x,1.194,0))
+    cam.position=Vector3(x+1.415,1.433,4.96)
+    cam.look_at(Vector3(x,1.32,0))
     for h in hubs:h.rotation.z=-x/.343
-    act(kid,t,Vector3(-.584,.366,0),.74,"sit","happy","100",-.49+.17*sin(t*2.),-.094)
-    act(sis,t,Vector3(.046,.317,0),PI/2,"ride","happy","825,620",-1.02+.28*cos(t*1.93),-.045)
+    act(kid,t+.25,Vector3(-.584,.366,0),.74,"sit","happy","100",-.49+.17*sin(t*2.),-.094)
+    act(sis,t+.49,Vector3(.046,.317,0),PI/2,"ride","happy","825,620",-1.02+.28*cos(t*1.93),-.045)
     for a in [kid,sis]:
         a.tag.rotation.y=.29-a.root.rotation.y
         a.tag.position.y+=.049
-    kid.arms[0][0].rotation=Vector3(-.35,0,-2.18+.255*sin(7*t))
+    kid.arms[0][0].rotation=Vector3(-.35,0,-2.49+.179*sin(7*t))
     kid.arms[0][1].rotation.x=-.32
     for i in 2:
         var arm=sis.arms[i]
@@ -252,7 +252,7 @@ func pose(t):
         pedals[i].rotation.z=angle
         var leg=sis.legs[i]
         leg[0].position.x=(2*i-1)*.202
-        var foot=Vector3(.115+.123*cos(angle),.43+.123*sin(angle),(.17 if i==0 else -.17))
+        var foot=Vector3(.115+.123*cos(angle),.421+.123*sin(angle),(.17 if i==0 else -.17))
         var local=sis.body.to_local(bike.to_global(foot))-leg[0].position
         var bend=acos(clampf(local.length()/.636,0.,1.))
         leg[0].rotation.x=-atan2(local.z,-local.y)-bend
