@@ -22,6 +22,9 @@ def generate(out):
             style='Cairo Egyptian Arabic. '+desc+' Speak transcript only. No intro or filler.'
         else:style=STYLE+note
         if role in cast:style+=' '+note
+        if i in (16,18,22,24,26):
+            line={16:"يا بَرَكَة! يا ابْن اللَّذينة!",18:"إنت تعرفه؟ يا عَمّ بَرَكَة؟!",22:"والله نِفسي أعيش وَسْطُكُم وأستقرّ. هُوَّ الشقّة هِنا إيجارها كام؟",24:"إبْقُوا صَحُّوني لَمّا ناخُد كاس العالم.",26:"هات الكُورِيك نِكَمِّل حَفْر."}[i]
+            style="Native Egyptian Arabic male, 25 years old, Cairo dialect. Natural clear, brisk conversational voice, medium low masculine register. "+note+" Say the Arabic words only. Baraka is a man's name."
         f=out/f'{i:02}-{voice}.wav'
         files.append(f)
         if f.exists():continue
@@ -68,4 +71,5 @@ def generate(out):
         f.with_suffix('.tmp').replace(f)
     return files
 if __name__=='__main__':generate(HERE/'renders'/'voice')
+
 
