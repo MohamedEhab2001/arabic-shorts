@@ -1,0 +1,71 @@
+name: Azbakiyya Orus narration
+on:
+  push:
+    branches: [codex/azbakiyya-orus-20261221]
+    paths: ['.github/workflows/azbakiyya-orus.yml']
+permissions: {}
+jobs:
+  cast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Voice only
+        env:
+          API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          cat > recipient.crt <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIECTCCAnGgAwIBAgIUMCFbIFRkFd4tfsTClPxydXmVNakwDQYJKoZIhvcNAQEL
+          BQAwFDESMBAGA1UEAwwJQXpiYWtpeXlhMB4XDTI2MTIyMTE4MzkxM1oXDTI2MTIy
+          NDE4MzkxM1owFDESMBAGA1UEAwwJQXpiYWtpeXlhMIIBojANBgkqhkiG9w0BAQEF
+          AAOCAY8AMIIBigKCAYEArSUimCAi9Q+C4Lr5jsigLTpiVYtXV/2IBqIQTs7Hdnkc
+          WhxlbN1iU2FHwhiIZFWLOHylGVldoBJOlwh9TsQd7wopaMG/UIXvZf5c/uJ4Z+o1
+          mue72U1KCJKA3lMry78GueN/K27McwJtXqH55e2+XeB26gjSYnQGNQjdFa2ABbFI
+          KfIwkqiOdJsMWwVK0oy+F6W+9fBxHNa2Z7FLeGTmGBhnDC/VAW/v4E40MXWzDKHa
+          stPfA8wUG/+UJ5z/z+u7jXHMHy8ucFhBCqfl4pXiXhO8h3gsCIVf87X4vCRQ/OjI
+          I+NAtxaSynLbyepTtbRMUoC8GDiqcpTwc1vFyqPGCMiPBpN3uaVLVIyDDGOkFiJN
+          hhB3e1IWp02FvDsjunPvhpuJx7uQqlhYZ5aN4mmdtpVERz5h5ORuXdIO4lUpLDM0
+          XLDxUGg6gosIQZ/KfFOJFfJIRoZbgs3OuexZOueLlz9H/3mFYYz+TnUUnVgWLFi4
+          AIEGdFTH5IOgYvimTtVVAgMBAAGjUzBRMB0GA1UdDgQWBBTJlc77TyHvgwnw8FJO
+          LeA60kU/uzAfBgNVHSMEGDAWgBTJlc77TyHvgwnw8FJOLeA60kU/uzAPBgNVHRMB
+          Af8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBgQA5IMv/uR5DOcYUwRtbFAKg9EH+
+          rY7fSGrhhmvgjx1oVY1o9FYu7K+xBLqPGk1g0yt3wmI3bMEsmNx10YFv0Xm9BPh/
+          5ZPE2HRTuHvtlW5fuMwPjspdWdVb1Zb5ADCIikqQ5CcRMEc6Hz0voG1/1xmgjAt4
+          8MFWnMNaYVuCoU0j+8OiC+kEc12a+Men7XTMP9B1NXnv3heeTdbXMk4UE0lCkpa3
+          u4kxvlQfq0XiDonuhcU+SFqU1dUj1jaNLI6g83BA+gdVcd0Jspav/IP0cZ3quWb3
+          ZHOtk1bKGp2NLFd5A8EZpEKTMEGcjqjwFAcKh4A+OY13pk19lD7L/jtelAAdmVnn
+          fSqikaKVRECqxU/oskENbLOA7ayk08IawuUnjRHGBpb3jHqI3jftna1YTGk8npOQ
+          pyQgI8sNK25FA9gOCu54U/khA/yDefBt9d6XijGW3VCPdYNlWlGzvvLEsQHZ1Gd5
+          PLRsyfMZTR1R1LuzbRC6wyhz0jC76dmP6AiLVFw=
+          -----END CERTIFICATE-----
+          CERT
+          python - <<'PY'
+          import urllib.request as u, urllib.error, os, json, base64, time, subprocess, zipfile
+          lines=[["Orus","لو قلت لك إنك زمان، كنت تقدر تركب مركب جنب العَتَبَة… هتصدّقني؟\nفاكر سور الأَزْبَكِيّة اللي بنشتري من عنده الكتب؟\nمكان الجنينة دي، كانت فيه بِرْكة كبيرة، اسمها بِرْكة الأَزْبَكِيّة.\nوقت فيضان النيل، البِرْكة كانت بتتملي مَيّه.\nوتخيّل فُسحة أهل القاهرة ساعتها…\nياخدوا أكلهم وآلات الطرب، ويركبوا المراكب، والقصور حواليهم!\nطب المَيّه راحت فين؟\nفي عهد محمد علي، بدأ مشروع تحويل البِرْكة لجنينة.\nوالموضوع خد سنين. في عهد الخديوي إسماعيل، كِمِل ردم البِرْكة.\nوسنة ألف وتُمنمية واتنين وسبعين، اتفتحت جنينة الأَزْبَكِيّة.\nيعني لو رجعت بالزمن، ووقفت جوّه الجنينة… يا ترى كنت هتحتاج مركب؟"]]
+          with zipfile.ZipFile("audio.zip","w") as z:
+            for i,(voice,words) in enumerate(lines):
+              msg="Speak ONLY the following Egyptian Arabic lines naturally in a Cairo accent. Curious and engaging Egyptian storyteller, playful first question then warm confident conversational pace. Unhurried warm historical documentary. A short pause between sentences. Read ALL paragraphs to the end. Pause for half a second at each paragraph. No other words.\n"+words
+              body={"contents":[{"parts":[{"text":msg}]}],"generationConfig":{"responseModalities":["AUDIO"],"speechConfig":{"voiceConfig":{"prebuiltVoiceConfig":{"voiceName":voice}}}}}
+              req=u.Request('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent',data=json.dumps(body).encode(),headers={'x-goog-api-key':os.environ['API_KEY'],'Content-Type':'application/json'})
+              for attempt in range(1):
+                try:
+                  data=json.load(u.urlopen(req,timeout=90))
+                  pcm=base64.b64decode(data['candidates'][0]['content']['parts'][0]['inlineData']['data'])
+                  z.writestr(str(i)+'.pcm',pcm)
+                  print(i,len(pcm)/48000,flush=True)
+                  break
+                except urllib.error.HTTPError as exc:
+                  print(i,exc.code,flush=True)
+                  for item in json.loads(exc.read()).get('error',{}).get('details',[]):
+                    for v in item.get('violations',[]): print(v.get('quotaId',''),flush=True)
+                  if exc.code not in (429,500,503) or attempt: break
+                  break
+                except Exception as exc: print(type(exc).__name__)
+              time.sleep(1)
+          subprocess.run(['openssl','cms','-encrypt','-binary','-aes256','-in','audio.zip','-outform','DER','-out','voice.cms','recipient.crt'],check=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: azbakiyya-orus
+          path: voice.cms
+          retention-days: 1
