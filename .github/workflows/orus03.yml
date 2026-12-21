@@ -1,0 +1,58 @@
+name: Orus episode 03 private take
+on:
+  push:
+    branches: [godot]
+    paths: ['.github/workflows/orus03.yml']
+permissions:
+  contents: read
+jobs:
+  narrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Record approved episode
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMENEI_API_KEY: ${{ secrets.GEMENEI_API_KEY }}
+        run: python3 episodes/03/orus.py
+      - name: Seal takes
+        if: always()
+        run: |
+          if ! ls episodes/03/renders/voice/*.wav >/dev/null 2>&1; then exit 0; fi
+          cat > "$RUNNER_TEMP/cert" <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIEBTCCAm2gAwIBAgIUSsVaDrEnXxR8UNPfXzWZmzkFH8gwDQYJKoZIhvcNAQEL
+          BQAwEjEQMA4GA1UEAwwHT3J1cy0wMzAeFw0yNjEyMjEwMDEwMjVaFw0yNjEyMjYw
+          MDEwMjVaMBIxEDAOBgNVBAMMB09ydXMtMDMwggGiMA0GCSqGSIb3DQEBAQUAA4IB
+          jwAwggGKAoIBgQDlejzNAmXZymynPCUkkiDpeB9nEikSQXgEGNMjYv/Xmuqv62kk
+          m8R3uM1MvMMDDe3vnwUftgxLyb8jFQkQ99tCdjH+IzTyiGSv5pYUo8kvBkZwDPvm
+          ltaVr2a8S2F5ZfUjMwavxpEkuGJG1/INt9ecukjHwJ0KUW/oCq1iSzOzCyd4GZC2
+          tCUjvRNN7vk5/xrejQAoRCSKm044O/Dbg9HKB3S3dyWiiq5ZzXcoTipViept8M7K
+          wMhZRNfOexC0hVXPahY6onQzXpVurZ3TrCw973x+aVfBUq3cgy3KLQ2TMgM0/gkp
+          5NwuPaz+PqcJOxYVFh+4V7DDpg5FMfYqolgseVN308IvO1iGLBxISK4b9+8JUbuh
+          BB8mZyFIIiHRzx5npNU19+a5P8VZtgwC0Jo4I/oySbW24nhefJTpDTpduck+K01J
+          mUpdOaTb7RYS2YgvjEjRc0gL24jytQnKhWyx6WEttZv7u3Bb0aFt0Sqd2ShzkgmF
+          3/cmN1f5eoZhe0ECAwEAAaNTMFEwHQYDVR0OBBYEFDU95wHQ6P91RFbTQlgq1t93
+          ZXMBMB8GA1UdIwQYMBaAFDU95wHQ6P91RFbTQlgq1t93ZXMBMA8GA1UdEwEB/wQF
+          MAMBAf8wDQYJKoZIhvcNAQELBQADggGBAHMUuZAmVCAwev7F4hEsKgMMOEknVO3t
+          CxJ99rjwNjMkYvVgFW/GCW3pn/+Ut947L16uKo5GNEbRua4Dp3M37/w95TWItAr3
+          RkWIS9OfpPkmmBbuIyhByRZwGvL6WTiWyGpX549Tp7lUe9s1AGA+0nkvTgeZF74O
+          8M8l04uZ2HL++H2PEzTQXBzVKJdzIYdNlPSp36AfAupHVjLZiQnZFd1bb8AL80gl
+          FVOjuqg8w5ALRdtupoMWsq66liGYvUPJNgt8xjDpCvQIKzu6xoZj9RWf1yT41fRj
+          sKGQn2VSmkea3o5TKN2w/Mk6NNfGBXVo6VrwUfOpIC0fWFIpXdgVJMqs4LdG1ZuJ
+          eMyWyjIGPcmXQRCyB+BHTr/IJ3Mi37GlTFnBZO0Ed6UFUxqYdiikV4sSUqQM5ovJ
+          xCMrGUlcErhtSB0caTwZHPmrYdb5daJUvkyKApBx99Fk6gJH7jjegGlwD2jXIfVT
+          tR72GNIWPfb1+eQT1YnMAIyuGd4UsYbUuw==
+          -----END CERTIFICATE-----
+          CERT
+          tar -C episodes/03/renders -cf - voice | openssl cms -encrypt -binary -aes-256-cbc -outform DER -out audio.cms "$RUNNER_TEMP/cert"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sealed-orus
+          path: audio.cms
+          retention-days: 1
+          if-no-files-found: ignore

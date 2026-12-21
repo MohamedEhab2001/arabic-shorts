@@ -1,0 +1,42 @@
+"""Gemini Interactions TTS, one Egyptian narrator, local WAV cache."""
+import base64, hashlib, io, json, os, time, urllib.error, urllib.request, wave
+from pathlib import Path
+HERE=Path(__file__).resolve().parent
+STORY=json.loads((HERE/'story.json').read_text(encoding='utf8'))
+MODEL=os.getenv('GEMINI_TTS_MODEL') or 'gemini-3.8-flash-tts'
+VOICE='Orus'
+STYLE='Native Egyptian Arabic, natural Cairo dialect. Young adult man telling his own story, intimate and vivid. Brisk conversational pace, one short breath at each sentence. Speak the transcript only. '
+NOTES=['Open incredulous, then casual.','Dry amused tone.','Affectionate teasing.','Quietly reveal a secret.','Build into sudden alarm.','Urgent and clear.','Breathless, then concerned.','A hard decision. Slow down at كلهم.','Relief followed by a catch in the voice.','Tender, smiling through tears.']
+def generate(out):
+    out.mkdir(exist_ok=True,parents=True)
+    files=[]
+    for i,(start,end,words) in enumerate(STORY):
+        line=words.replace('|',' ')
+        style=STYLE+NOTES[i]+f' Aim for {end-start-0.6:.1f} seconds.'
+        key=hashlib.sha256((MODEL+VOICE+line+style).encode()).hexdigest()[:16]
+        f=out/f'orus-{i+1:02}-{key}.wav'
+        files.append(f)
+        if f.exists():continue
+        token=os.getenv('GEMINI_API_KEY') or os.getenv('GEMENEI_API_KEY') or os.getenv('GOOGLE_API_KEY')
+        if not token:raise SystemExit('Missing GEMINI_API_KEY. Set it locally or install the Orus recordings.')
+        body={'model':MODEL,'store':False,'input':[{'type':'user_input','content':[{'type':'text','text':line,'annotations':[{'type':'speech_metadata','style':style}]}]}],'response_format':{'type':'audio'},'generation_config':{'speech_config':[{'voice':VOICE}]}}
+        req=urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/interactions',json.dumps(body).encode(),headers={'Content-Type':'application/json','x-goog-api-key':token})
+        print('Orus',i+1,'/',len(STORY),flush=True)
+        for attempt in range(4):
+            try:
+                with urllib.request.urlopen(req,timeout=150) as r:doc=json.load(r)
+                break
+            except urllib.error.HTTPError as e:
+                if e.code not in (429,500,502,503,504) or attempt==3:
+                    raise SystemExit(f'Gemini HTTP {e.code} on take {i+1}. Check model access, API key and quota. Finished takes cached.')
+                time.sleep(20*(attempt+1))
+        parts=[x for s in doc.get('steps',[]) if s.get('type')=='model_output' for x in s.get('content',[]) if x.get('type')=='audio']
+        if not parts:raise SystemExit(f'Gemini returned no audio on take {i+1}')
+        data=base64.b64decode(parts[-1]['data'])
+        with wave.open(io.BytesIO(data)) as w:
+            if w.getsampwidth()!=2 or w.getnframes()<w.getframerate() or len(w.readframes(w.getnframes()))!=w.getnframes()*2*w.getnchannels():
+                raise SystemExit('Invalid Orus WAV')
+        f.with_suffix('.tmp').write_bytes(data)
+        f.with_suffix('.tmp').replace(f)
+    return files
+if __name__=='__main__':generate(HERE/'renders'/'voice')
