@@ -33,10 +33,10 @@ window/vsync/vsync_mode=0
 [rendering]
 renderer/rendering_method="gl_compatibility"
 anti_aliasing/quality/msaa_3d=2
-lights_and_shadows/directional_shadow/size=4096
+lights_and_shadows/directional_shadow/size={1024 if args.preview else 4096}
 ''')
 def run(*options):
-    r=subprocess.run([godot,'--path',project,*options],capture_output=True,text=True,errors='replace')
+    r=subprocess.run([godot,'--audio-driver','Dummy','--path',project,*options],capture_output=True,text=True,errors='replace')
     print(r.stdout[-500:],r.stderr[:1500])
     if r.returncode or 'ERROR:' in r.stderr or 'SCRIPT ERROR' in r.stdout:
         sys.exit(1)

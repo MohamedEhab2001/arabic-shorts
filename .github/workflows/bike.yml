@@ -1,4 +1,4 @@
-name: Bike proof 1
+name: Bike proof 2
 on:
   push:
     branches: [godot]
@@ -8,6 +8,9 @@ permissions:
 jobs:
   frames:
     timeout-minutes: 12
+    strategy:
+      matrix:
+        style: [A,B,C]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,11 +26,14 @@ jobs:
           export GODOT_BIN="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
           chmod +x "$GODOT_BIN"
           cd "$GITHUB_WORKSPACE"
-          xvfb-run -a python3 episodes/03/bike/render.py
+          s=${{ matrix.style }}
+          xvfb-run -a python3 episodes/03/bike/render.py --style $s
           mkdir proof
-          for s in A B C; do cp episodes/03/bike/renders/$s/0000.jpg proof/$s.jpg; done
+          cp episodes/03/bike/renders/$s/0000.jpg proof/$s.jpg
+          xvfb-run -a python3 episodes/03/bike/render.py --style $s --preview
+          cp -r episodes/03/bike/renders/$s proof/
       - uses: actions/upload-artifact@v4
         with:
-          name: cameras
+          name: cameras-${{ matrix.style }}
           path: proof/
           retention-days: 1
