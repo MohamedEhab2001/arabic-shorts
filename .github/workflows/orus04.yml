@@ -15,6 +15,7 @@ jobs:
           persist-credentials: false
       - name: Record approved episode
         env:
+          TAKE_START: '7'
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY || secrets.ELEVEN_LABS_API_KEY || secrets.ELEVEN_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMENEI_API_KEY: ${{ secrets.GEMENEI_API_KEY }}
