@@ -11,15 +11,18 @@ def generate(out):
     files=[]
     cast={'D':('Charon','Fifty year old Egyptian father, subdued and deeply emotional. '),
           'B':('Algenib','Gruff old Egyptian shopkeeper. '),
-          'Z':('Fenrir','Hysterical young Egyptian man. ')}
+          'Z':('Fenrir','Adult male Egyptian taxi driver in Cairo, masculine mid-low voice. Natural, very clear, colloquial Egyptian Arabic, emphatic frustration. ')}
     for i,(role,words,note) in enumerate(STORY):
         if i<int(os.getenv('TAKE_START','0')):continue
-        line=words.replace('|',' ')
+        if os.getenv('PICKUPS') and str(i) not in os.environ['PICKUPS'].split(','):continue
+        line={4:'هوّ البنزين كان بكام ساعتها، يَا بَا؟!',5:'يا بابا، إنت بِعت حَظّي؟',15:'استنّى يا هُوبا. إنت ما سألتنيش أنا بِعت حَظَّك ليه؟',17:'يا هُوبا! إنت عملت إيه في حَظّي؟!',19:'ما لِحِقْتِش أَفَوِّلْ قَبْل الزِّيَادَة!'} .get(i,words.replace('|',' '))
         voice=VOICE
         if role in cast:
             voice,desc=cast[role]
-            style='Cairo Arabic. '+desc+note.strip('[]')+'. Speak transcript only.'
+            style='Cairo Egyptian Arabic. '+desc+' Speak transcript only. No intro or filler.'
         else:style=STYLE+note
+        if i==4:style=STYLE+'Incredulous, distinctly pronounce ya baa at end.'
+        if i==19:style+=' He missed filling up his car with petrol before prices went up. Say ma-lehe2tesh afawwel abl ez-zeyada clearly, exasperated.'
         f=out/f'{i:02}-{voice}.wav'
         files.append(f)
         if f.exists():continue
