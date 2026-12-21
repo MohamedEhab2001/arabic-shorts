@@ -237,7 +237,7 @@ func pose(t):
     cam.position=Vector3(x+1.415,1.433,4.96)
     cam.look_at(Vector3(x,1.32,0))
     for h in hubs:h.rotation.z=-x/.343
-    act(kid,t+.25,Vector3(-.584,.366,0),.74,"sit","happy","100",-.49+.17*sin(t*2.),-.094)
+    act(kid,t+.73,Vector3(-.584,.366,0),.74,"sit","happy","100",-.49+.17*sin(t*2.),-.094)
     act(sis,t+.49,Vector3(.046,.317,0),PI/2,"ride","happy","825,620",-1.02+.28*cos(t*1.93),-.045)
     for a in [kid,sis]:
         a.tag.rotation.y=.29-a.root.rotation.y
