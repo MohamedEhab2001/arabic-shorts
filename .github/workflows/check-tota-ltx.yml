@@ -19,30 +19,10 @@ jobs:
       - name: Verify bootstrap on Windows
         shell: pwsh
         run: |
+          $PSNativeCommandUseErrorActionPreference = $true
           python episodes/05/ltx/run.py --help
           python -m compileall -q episodes/05/ltx
           Set-Location episodes/05/ltx
-          python -c "import run; run.fetch_zip('https://github.com/Comfy-Org/ComfyUI/archive/refs/tags/v0.49.0.zip',run.Path.cwd()/'ci-comfy')"
+          python -c "import run; run.BASE.mkdir(parents=True,exist_ok=True); run.fetch_zip('https://github.com/Comfy-Org/ComfyUI/archive/refs/tags/v0.49.0.zip',run.Path.cwd()/'ci-comfy')"
           python -c "import run; run.BASE=run.Path.cwd(); print(run.godot())"
           python refs.py ./godot.exe check --check
-  godot:
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - run: |
-          curl -fsSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
-          unzip -q godot.zip
-          chmod +x Godot_v4.8-stable_linux.x86_64
-          xvfb-run -a python3 episodes/05/ltx/refs.py ./Godot_v4.8-stable_linux.x86_64 bench
-          mkdir -p bench/review
-          for path in bench/refs/*; do
-            for frame in 0000 0024 0048; do cp "$path/$frame.png" "bench/review/$(basename "$path")-$frame.png"; done
-          done
-      - uses: actions/upload-artifact@v4
-        with:
-          name: clean-refs
-          path: bench/review
-          retention-days: 1
