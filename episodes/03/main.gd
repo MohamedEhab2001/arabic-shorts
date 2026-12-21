@@ -170,8 +170,8 @@ func wedding_scene(t):
         bride.chair.position.z=-.57+.57*u(90.,91.36,t)
         bride.body.position.y-=.18*sit
     if not dream and t>91.36:bride.chair.position.z=0
-    if t>=85. and t<90.:
-        bride.arms[0][0].rotation.z=-1.38*gate(t,85.,90.,.42)
+    if t>=82.48 and t<90.:
+        bride.arms[0][0].rotation.z=-1.38*gate(t,82.56,90.,.42)
     if t<40.:lens(17,Vector3(0,1.41,0),Vector3(.84-1.7*u(35.,40.,t),.24,3.67),47.)
     elif t<86.:lens(35,Vector3(.035,1.21,.2),Vector3(-.5,.17,3.65),46.)
     elif t<88.48:subject(36,hero,1.334,Vector3(.63,.06,2.11),45.)
@@ -185,7 +185,7 @@ func rescue(t):
         drops[i].position.x=2.84*sin(i*6.41+t*.49)
         drops[i].position.z=-10.+fposmod(i*.68+t*.81,21.)
     var loose=u(46.25,46.62,t)
-    var z=-5.72+8.12*clampf((t-46.36)/32.,0.,1.)+6.11*u(78.36,84.,t)
+    var z=-5.72+6.24*clampf((t-46.36)/32.,0.,1.)+7.83*u(78.48,84.,t)
     boat.position=Vector3(-1.44+1.44*u(46.38,53.,t),.042*sin(t*4.),z)
     boat.rotation.z=.016*sin(t*3.)+.097*sin((t-46.3)*8.)*gate(t,46.29,49.)
     ribbon.rotation.z=-loose*1.37
@@ -210,14 +210,17 @@ func rescue(t):
     var remaining=maxi(0,pass_steps-int(round(30.*open)))
     act(keeper,t,Vector3(-3.54,2.112,3.08),-.83,"idle","happy" if t>80.5 else "sad",str(remaining),-.14)
     var give=gate(t,71.24,75.67,.69)
+    hero.root.rotation.y=lerpf(turning,0.,give)
+    hero.head.rotation.y+=.57*give
+    keeper.head.rotation.y-=.57*give
     for pair in [[hero,1],[keeper,0]]:
         var actor=pair[0]
         var arm=actor.arms[pair[1]]
-        arm[0].rotation.z=lerpf(arm[0].rotation.z,(pair[1]*2-1)*.84,give)
+        arm[0].rotation.z=lerpf(arm[0].rotation.z,(pair[1]*2-1)*.024,give)
         arm[0].rotation.x=lerpf(arm[0].rotation.x,-.79,give)
         arm[1].rotation.x=lerpf(arm[1].rotation.x,-.82,give)
     var effort=gate(t,75.73,81.55,.55)
-    keeper.root.rotation.y=lerpf(-.83,.21,effort)
+    keeper.root.rotation.y=lerpf(-.83*(1.-give),.21,effort)
     for i in 2:
         var arm=keeper.arms[i]
         arm[0].rotation.x-=effort*(1.46+.63*sin(PI*i+pulley.rotation.z))
@@ -229,15 +232,15 @@ func rescue(t):
         var f=fposmod((t-72.57)*1.96+i*.071,1.)
         twinkles[i].global_position=first.lerp(last,f)+Vector3(.02*sin(i),.137*sin(f*PI),.029*cos(i))
         twinkles[i].rotation.z=t*4.+i
-    if t<42.38:lens(18,Vector3(-1.81,1.58,-5.38),Vector3(3.52,2.48,6.32),48.,Vector3(-1.65*u(40.,42.38,t),0,0))
+    if t<42.38:lens(18,Vector3(-2.39,1.58,-5.38),Vector3(3.52,2.48,6.32),48.,Vector3(-1.65*u(40.,42.38,t),0,0))
     elif t<45.79:subject(19,bride,1.04,Vector3(.43,.35,3.61),43.)
     elif t<47.31:lens(20,Vector3(-3.01,.46,-5.73),Vector3(.12,.73,1.72),43.)
     elif t<49.99:subject(21,bride,1.36,Vector3(-.62,.32,2.54),46.)
     elif t<52.37:lens(22,Vector3(0,1.17,.04),Vector3(.5,7.48,11.45),62.)
-    elif t<54.87:subject(23,crew[1],1.26,Vector3(-.21,.62,3.41),44.)
+    elif t<54.87:subject(23,crew[1],1.26,Vector3(-2.2,.38,2.73),44.)
     elif t<56.64:lens(24,Vector3(-3.86,2.01,2.71),Vector3(2.88,.89,5.43),48.)
     elif t<60.:subject(25,keeper,1.431,Vector3(-.45,.13,2.67-.51*u(56.64,60.,t)),46.)
-    elif t<61.96:subject(26,hero,.59,Vector3(1.67,.27,2.64),47.)
+    elif t<61.96:subject(26,hero,1.027,Vector3(1.77,.27,2.88),52.)
     elif t<64.26:subject(27,hero,1.19,Vector3(2.21,.67,2.95),44.)
     elif t<66.36:subject(28,hero,1.44,Vector3(.4,.16,2.27),46.)
     elif t<69.97:subject(29,keeper,1.37,Vector3(-.02,.27,2.55),46.)
@@ -254,8 +257,8 @@ func place(a,parent):
 
 func sample(t):
     focus.clear()
-    var night=t>=84. or (t>=35. and t<40.)
-    var sea=t>=40. and t<84.
+    var night=t>=82.38 or (t>=35. and t<40.)
+    var sea=t>=40. and t<82.38
     stage=party if night else (shore if sea else street)
     street.visible=stage==street
     shore.visible=sea
@@ -304,7 +307,14 @@ func run():
         elif not proof or (not seen.has(shot) and t>=.47):
             await RenderingServer.frame_post_draw
             var img=get_viewport().get_texture().get_image()
-            var name="still%02d.png"%shot if proof else "%05d.png"%i
+            if proof:
+                img.resize(432,768,Image.INTERPOLATE_LANCZOS)
+                if img.save_jpg(folder+"/still%02d.jpg"%shot,.91)!=OK:
+                    get_tree().quit(1)
+                    return
+                seen[shot]=true
+                continue
+            var name="%05d.png"%i
             if img.get_size()!=Vector2i(1080,1920) or img.save_png(folder+"/"+name)!=OK:
                 push_error("Frame capture failed "+name)
                 get_tree().quit(1)

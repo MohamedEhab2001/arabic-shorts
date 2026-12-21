@@ -25,9 +25,7 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           xvfb-run -a python3 episodes/03/render.py --stills
           mkdir proof
-          for frame in episodes/03/renders/frames/still*.png; do
-            convert "$frame" -resize 432x768 "proof/$(basename "$frame" .png).jpg"
-          done
+          cp episodes/03/renders/frames/still*.jpg proof/
       - uses: actions/upload-artifact@v4
         with:
           name: cameras

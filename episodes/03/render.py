@@ -55,6 +55,7 @@ elif not args.stills:
     if not track.exists():
         key=args.unlock or os.getenv('HOBA_03_KEY')
         if not key:sys.exit('Use --unlock with the private episode key on first render.')
+        if (out/"packages").is_dir():sys.path.insert(0,str(out/"packages"))
         try:import cryptography.fernet
         except ImportError:
             dest=out/'packages'
@@ -65,7 +66,7 @@ elif not args.stills:
         except (ValueError,InvalidToken):sys.exit('Invalid episode key')
         track.write_bytes(audio)
 if not args.stills and not shutil.which('ffmpeg'):sys.exit('FFmpeg missing from PATH')
-pattern='still??.png' if args.stills else '[0-9][0-9][0-9][0-9][0-9].png'
+pattern='still??.jpg' if args.stills else '[0-9][0-9][0-9][0-9][0-9].png'
 for f in frames.glob(pattern):f.unlink()
 run('--audio-driver','Dummy','--disable-vsync','--quit-after',str(48*seconds+150),'--',
     '--preview' if args.preview else '--stills' if args.stills else '--full')
