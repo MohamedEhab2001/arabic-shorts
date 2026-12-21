@@ -120,7 +120,7 @@ func crypt_scene(u):
     var jump=beat05(1,.07,.56)
     var springback=sin(PI*jump)
     var recoil=jump-.19*sin(PI*jump)
-    var xp=.397+.51*recoil-.076*grab
+    var xp=.397+.51*recoil+.065*grab
     var yp=.042+.19*springback
     var zp=.811-.44*jump-.116*grab
     
@@ -130,7 +130,7 @@ func crypt_scene(u):
         king.body.rotation.x=.125*grab+.09*beat05(7,.12,.26)*(1.-beat05(8,0,.22))
         if cue>=24:
             king.head.rotation.y=.31-.31*shut
-            arm(king,0,-.48,-.61,-1.31)
+            arm(king,0,-.48*(1.-shut),-.61*(1.-shut),-1.31*(1.-shut))
         if cue==7 or cue==9:gesture(king,1,sin(PI*u))
         if cue==10:
             var show=beat05(10,.11,.65)
@@ -142,7 +142,7 @@ func crypt_scene(u):
     h.body.rotation.x=.29*(1.-spring)-.26*springback+.085*grab
     if cue<2:
         reach(h,0,Vector3(.184,1.24,.59),1.-beat05(0,.05,.264))
-        for i in 2:gesture(h,i,.8*spring+.16*springback)
+        for i in 2:gesture(h,i,(.34 if i==0 else .72)*spring+.16*springback)
         reach(king,1,h.body.to_global(Vector3(-.085,.248,.171)),grab)
     if cue==8:gesture(h,0,sin(PI*u))
     if cue>=25 and shut>=1.:
@@ -150,12 +150,12 @@ func crypt_scene(u):
         gesture(z,1,sin(PI*u) if cue==25 else .1)
         var take=beat05(26,.177,.484)
         var hit=beat05(26,.77,.45)
-        var p=Vector3(-.143+.494*take,1.06+.074*sin(PI*take)-.22*hit,1.252-.337*take)
+        var p=Vector3(-.143+.421*take,1.03+.074*sin(PI*take)-.201*hit,1.252-.22*take)
         reach(z,1,p,1.-beat05(26,.42,.21))
         reach(h,0,p,beat05(26,0,.38))
         spade.visible=true
         spade.position=p
-        spade.rotation.z=-.07+.267*take-.59*hit
+        spade.rotation.z=-.07+.267*take-.31*hit
         h.body.rotation.x=.44*hit
         h.head.rotation.x=-.34*hit
     if cue==0 and now<.53:shoot(0,Vector3(-.116,1.253,.47),Vector3(.1,.39,3.8),now*.17)
@@ -167,7 +167,7 @@ func crypt_scene(u):
     elif cue==10:shoot(12,Vector3(-.079,1.171,.678),Vector3(.442,.142,3.544),.074*u)
     elif cue==24 or (cue==25 and shut<1.):shoot(27,Vector3(-.362,1.203,.173),Vector3(.183,.041,3.074+.582*shut))
     elif cue==25:shoot(28,Vector3(-.429,1.245,1.04),Vector3(.35,.15,2.847))
-    else:shoot(29,Vector3(.129,1.076,.692),Vector3(-.12,.291,4.888),.055*u)
+    else:shoot(29,Vector3(.091,1.076,.692),Vector3(-.12,.291,4.888),.055*u)
 
 func talk_cafe(u):
     stage("cafe")

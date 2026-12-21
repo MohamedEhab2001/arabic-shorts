@@ -1,4 +1,4 @@
-name: Tota 05 final cut
+name: Tota 05 pickups
 on:
   push:
     branches: [godot]
@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 12
     strategy:
       matrix:
-        part: [0,1,2,3,4,5,6,7]
+        part: [0,5,6,7]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
