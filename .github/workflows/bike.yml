@@ -1,0 +1,33 @@
+name: Bike proof 1
+on:
+  push:
+    branches: [godot]
+    paths: ['.github/workflows/bike.yml']
+permissions:
+  contents: read
+jobs:
+  frames:
+    timeout-minutes: 12
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Render camera frames
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          unzip -q godot.zip
+          export GODOT_BIN="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
+          chmod +x "$GODOT_BIN"
+          cd "$GITHUB_WORKSPACE"
+          xvfb-run -a python3 episodes/03/bike/render.py
+          mkdir proof
+          for s in A B C; do cp episodes/03/bike/renders/$s/0000.jpg proof/$s.jpg; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cameras
+          path: proof/
+          retention-days: 1
