@@ -1,0 +1,88 @@
+name: Sohag and Portugal Orus narration
+on:
+  push:
+    branches: [codex/sohag-portugal-orus-20261222]
+    paths: ['.github/workflows/sohag-portugal-orus.yml']
+permissions: {}
+jobs:
+  cast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Voice only
+        env:
+          API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          cat > recipient.crt <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIECTCCAnGgAwIBAgIUdTiwtG9z1ii/bHMps02okjJQ6iAwDQYJKoZIhvcNAQEL
+          BQAwFDESMBAGA1UEAwwJbWFwLXN0b3J5MB4XDTI2MTIyMjEyNDcyNVoXDTI2MTIy
+          NTEyNDcyNVowFDESMBAGA1UEAwwJbWFwLXN0b3J5MIIBojANBgkqhkiG9w0BAQEF
+          AAOCAY8AMIIBigKCAYEA7WhsZx8ZojNYptOQ9a7987tXbQ/snF3Vpi2upc2w9tVg
+          ndxXNCG0tnKW3vBz4Ek+sDV5v1955tm/XC2wnIELj0R61DD2cnv0ULAGJMlp5fmu
+          gGv1DSpRT16X75nJ7clNjxjWicLyhz6eywaU/lg/vRl4WzyURlZto1MaS93eobH3
+          vecguEuu4zhk4LKvh3zYskrn1zVHUdsFdQc4LwMUoJEVbTZI7omxekYswTf922SV
+          HupSTVC6u73ZeYETbc+KesJuK/ab25LcclA3r5evYIc7bH3x3/QvE4Bqw0ytY4kY
+          LG26S963kDj4ny4t7glRpoJ+kncBblHIM8dieSE88RW8reaTTN4gB6jZp3h4KYgu
+          CEi9550V0UTSKswU7B+N3upVuQszi8LPG9tCl+sefW64BshBEDYFUeJOGwx8HKMQ
+          XWFwoQ14+HBuzcW5IPMH3x+jYRe1xY8+rdFZJ84f0OthqIXG2piSv4FOZ/2MOl0G
+          Dv81syTO6sAlcE4NW+fJAgMBAAGjUzBRMB0GA1UdDgQWBBRSvqP7mBsFD/vowEzt
+          kW3qjZNNWDAfBgNVHSMEGDAWgBRSvqP7mBsFD/vowEztkW3qjZNNWDAPBgNVHRMB
+          Af8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBgQDdy9lgwtCe8WDr8peDveiPHUpn
+          CfYv5UpPE/xvxi45ahntAbpXYJN3i8wU6dWaFUGG88FgDzrnEccyBMbQlD3vYntO
+          92QGEM56MoMV2XLwac+ThRBDJHD+tZhiG4J2yu24NfkOQgMQQsnx+SfA2rR8u8Ji
+          hyJaCwpInF0xDyCwsOpOhgdkOdRdJlZt/RASuwGxwPEu3gzGV8pu621dRGo5N2tn
+          a4PhHTZaFkbBcIG1H8QSDviUt2IDk95Mt/geG9uNBvhs9V00Xl7dnRL1TUcsYnwJ
+          rf3M9h1Skg6z364PGYbVoA/SQssLCePbfK5FVJyq0TzjuzC/uJVr++YzfDYbuHz4
+          /G3t5PK6WmoVUOkYH+cFI/z2M5Z51ZdTZ+sXg3JFOWjb4cnuuYiOK9UJ9Yv0uQBK
+          /Jp2bG0/kGxqDOlc6DGGcamG6iX/4tbIWGBJv7/+iMxGCflHR4Iz3XbrydGozLv5
+          504n6SBYYgjtS3ueEJL78lVCj3FLRMMvxSTk4cw=
+          -----END CERTIFICATE-----
+          CERT
+          python - <<'PY'
+          import urllib.request as u, urllib.error, os, json, base64, time, subprocess, zipfile
+          lines=[["Orus","سُوهاج... لو شِلنا الجيم من آخرها، تفتكر كان فيه حرف إيه مكانها؟ الإجابة في كتاب اسمه مُعجم البُلدان، من حوالي تَمَنميّة سنة. ياقوت الحَمَوي كَتَب، سُوهاي، قرية بمصر من قُرى إِخميم. أيوه، باليا! والاسم فِضِل مكتوب كده في الدفاتر، لحدّ القرن التّسعتاشر. طبّ والجيم ظهرت إمتى؟ على كلام محمّد رَمزي، أوّل مرّة لقى فيها اسم سُوهاج بالجيم، كانت في قايمة سنة ألف ومِيتين واتنين وسبعين هجري. طبّ سُوهاي نفسها معناها إيه؟ فيه رواية بتربط الاسم بالحَمّالين، بس مافيش دليل كفاية يِثبت الكلام ده. يعني عرفنا إيه اللي اتغيّر في آخر الاسم، إنّما معنى سُوهاي لِسّه لُغز!"],["Orus","مين اتسمّى على اسم التّاني؟ البُرتُقال، ولّا البُرتُغال؟ تعال نروح شمال البُرتُغال، عند مدينة بُورتو. هِنا، على نهر دُورو، كان فيه مينا اسمه بُورتُس كالي. بُورتُس باللّاتيني يعني مينا، وكالي ده اسم مكان قديم على النهر. يعني لو ترجمنا الاسم، يبقى مينا كالي. مع الوقت، الكلمتين اندمجوا وبقوا بُورتُكالي. والاسم اتنقل من المينا للمنطقة اللي حواليه، ولحدّ ما بقى اسم بلد بحالها... البُرتُغال! طبّ والفاكهة؟ تُجّار البُرتُغال ساعدوا في انتشار البُرتُقال الحِلو. يعني في الآخر، البُرتُقال اللي بناكله، هوّ اللي واخد اسمه من البُرتُغال!"]]
+          with zipfile.ZipFile("audio.zip","w") as z:
+            for i,(voice,words) in enumerate(lines):
+              msg="Perform ONLY the Egyptian Arabic script after the divider. You are a native Cairene man chatting with a friend in a Cairo cafe, telling an intriguing local story. Warm, intimate, natural mid pitch, lively relaxed pace, connected words. True Egyptian colloquial, never formal. Pronunciation guide only, never recite these notes: Sohaag, Sohaay, Akhmeem, el-Borto-2aal for the fruit, el-Borto-ghaal for the country, Portus Kaa-lee, Doo-ro. Egyptian hard g for jeem, glottal qaf, no case endings. No music.\n---\n"+words
+              body={"contents":[{"parts":[{"text":msg}]}],"generationConfig":{"responseModalities":["AUDIO"],"speechConfig":{"voiceConfig":{"prebuiltVoiceConfig":{"voiceName":voice}}}}}
+              req=u.Request('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent',data=json.dumps(body).encode(),headers={'x-goog-api-key':os.environ['API_KEY'],'Content-Type':'application/json'})
+              for attempt in range(2):
+                try:
+                  data=json.load(u.urlopen(req,timeout=90))
+                  pcm=base64.b64decode(data['candidates'][0]['content']['parts'][0]['inlineData']['data'])
+                  z.writestr(str(i)+'.pcm',pcm)
+                  print(i,len(pcm)/48000,flush=True)
+                  break
+                except urllib.error.HTTPError as exc:
+                  print(i,exc.code,flush=True)
+                  for item in json.loads(exc.read()).get('error',{}).get('details',[]):
+                    for v in item.get('violations',[]): print(v.get('quotaId',''),flush=True)
+                  if exc.code not in (429,500,503) or attempt: break
+                  time.sleep(30)
+                except Exception as exc: print(type(exc).__name__)
+              if i+1<len(lines): time.sleep(21)
+          PY
+      - name: Local speech quality check on runner
+        run: |
+          python - <<'PY'
+          import subprocess,sys,zipfile,wave,json
+          try:
+            subprocess.run([sys.executable,'-m','pip','install','-q','faster-whisper'],timeout=100,check=True)
+            from faster_whisper import WhisperModel
+            model=WhisperModel("small",device="cpu",compute_type="int8",cpu_threads=3)
+            with zipfile.ZipFile("audio.zip","a") as z:
+              for name in list(z.namelist()):
+                with wave.open("take.wav","wb") as f:
+                  f.setparams((1,2,24000,0,'NONE','NONE'))
+                  f.writeframes(z.read(name))
+                seg,_=model.transcribe("take.wav",language="ar",word_timestamps=True,beam_size=3)
+                z.writestr(name+".json",json.dumps([(w.start,w.end,w.word) for s in seg for w in s.words]))
+          except Exception as e: print(type(e).__name__)
+          subprocess.run(['openssl','cms','-encrypt','-binary','-aes256','-in','audio.zip','-outform','DER','-out','voice.cms','recipient.crt'],check=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sohag-portugal-orus
+          path: voice.cms
+          retention-days: 1
