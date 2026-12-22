@@ -66,7 +66,8 @@ func emote(a,x,y,wide,shut,jaw,tilt,one):
         var socket=a.gaze[i][0]
         var iris=a.gaze[i][1]
         socket.scale.y=maxf(.071,(.76+.37*wide+side*.09*one)*(1.-shut))
-        iris.visible=shut<.8
+        socket.get_child(1).visible=shut<.73
+        iris.visible=shut<.73
         iris.position=Vector3(.026*x-.003*side,.02*y,.019)
         iris.scale=Vector3.ONE*(1.-.21*wide)
         var brow=a.eyes[i][1]
@@ -89,12 +90,15 @@ func perform(t):
     var wary=beat(t,3.48,3.93)
     var up=beat(t,.39,.61)
     var blink=pulse(t,.23,.31,.32,.44)+pulse(t,1.24,1.32,1.34,1.46)+pulse(t,2.38,2.46,2.48,2.59)+pulse(t,4.06,4.12,4.16,4.26)
+    var clear_face=1.-beat(t,1.42,1.95)
+    h.root.position.x+=.175*clear_face
+    h.body.rotation.x=lerpf(h.body.rotation.x,.08*(1.-up),clear_face*.88)
     h.head.rotation.y=.36-.16*dip+.09*flinch-.09*wary
     h.head.rotation.x=.19*(1.-up)-.17*flinch+.31*dip-.065*wary
     h.head.rotation.z+=.11*dip-.11*wary
     h.body.rotation.x+=.08*dip-.06*wary
     h.body.position.y+=.012*sin(t*5.)-.062*pulse(t,1.81,1.96,1.97,2.2)
-    emote(h,-.91+.29*glance,-.91*glance+.22*up-.46*(1.-up),.21+.27*up+.52*flinch-.34*dip,blink,.03+.19*up+.76*gasp-.16*dip-.16*wary,-.27*flinch+.19*dip,.86*wary)
+    emote(h,-.91+.29*glance,-.91*glance+.09*up-.68*flinch-.46*(1.-up),.21+.27*up+.52*flinch-.34*dip,blink,.03+.19*up+.76*gasp-.16*dip-.16*wary,-.27*flinch+.19*dip,.86*wary)
     var out=beat(t,.16,.74)
     var ask=pulse(t,.58,.94,1.44,1.9)
     var cock=beat(t,3.1,3.69)

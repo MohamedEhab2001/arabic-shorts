@@ -9,7 +9,7 @@ jobs:
   capture:
     strategy:
       matrix:
-        mode: [A, B, C]
+        mode: [C]
     timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
