@@ -1,0 +1,53 @@
+name: Linked episode picture
+on:
+  push:
+    branches: [godot]
+    paths: ['.github/workflows/linked-film.yml']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            episodes/03
+            episodes/04
+            episodes/05
+            godot/shared
+            godot/library
+      - name: Render and encrypt
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          set -eo pipefail
+          G=Godot_v4.8-stable_linux.x86_64
+          curl -fsSL --retry 3 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$G.zip" -o engine.zip
+          unzip -q engine.zip
+          chmod +x "$G"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg xvfb xauth python3-cryptography
+          python3 episodes/05/linked/prepare.py .
+          ./$G --headless --path .render/project --import > import.log
+          timeout 90 ./$G --headless --path .render/project -- bake 2>&1 | tee bake.log
+          ! grep -q 'ERROR:' bake.log || exit 1
+          A=$((PART*2380/12))
+          B=$(((PART+1)*2380/12))
+          xvfb-run -a -s '-screen 0 768x1366x24' ./$G --path .render/project --audio-driver Dummy --rendering-method gl_compatibility --disable-vsync --fixed-fps 24 -- render "$A" "$B" 2>&1 | tee shot.log
+          ! grep -q 'ERROR:' shot.log || exit 1
+          test "$(ls .render/frames/*.jpg | wc -l)" -eq "$((B-A))"
+          ffmpeg -loglevel error -framerate 24 -start_number "$A" -i .render/frames/%05d.jpg -c:v libx264 -crf 15 -preset fast -pix_fmt yuv420p part.mp4
+          /usr/bin/python3 episodes/05/linked/protect.py part.mp4 part.enc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linked${{ matrix.part }}
+          path: part.enc
+          if-no-files-found: error
+          retention-days: 1

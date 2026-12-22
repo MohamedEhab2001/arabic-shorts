@@ -1,0 +1,188 @@
+extends "res://kit.gd"
+const PACK=["map","ladder","lantern","pit","stairwell","baraka"]
+var movie=JSON.parse_string(FileAccess.get_file_as_string("res://timeline.json"))
+var extra={}
+func run():
+    var opt=OS.get_cmdline_user_args()
+    if opt[0]=="bake":
+        make_sets()
+        for id in PACK:
+            var g=egypt_asset(id)
+            save_s(g,"Egypt/"+id)
+            g.free()
+        print("PACK READY")
+        get_tree().quit()
+        return
+    setup_movie()
+    for k in range(int(opt[1]),int(opt[2])):
+        pose_movie(k)
+        if opt[0]=="render":
+            await RenderingServer.frame_post_draw
+            if get_viewport().get_texture().get_image().save_jpg(dest+"../frames/%05d.jpg"%k,.96)!=OK:
+                get_tree().quit(1)
+                return
+        elif k%96==0:await get_tree().process_frame
+    print("FILM READY")
+    get_tree().quit()
+
+func setup_movie():
+    for a in [king,b,h,z]:rig(a)
+    sets["dig"]=group(self)
+    for id in PACK+["shovel"]:
+        var g=load(dest+("Prop/" if id=="shovel" else "Egypt/")+id+".scn").instantiate()
+        self.add_child(g)
+        extra[id]=g
+        props.append(g)
+    extra.baraka.position=Vector3(4.66,0,-.65)
+    extra.pit.position=Vector3(0,0,.91)
+    extra.ladder.position=Vector3(1.77,0,-.47)
+    extra.lantern.position=Vector3(1.26,.06,.73)
+    extra.map.position=Vector3(0,.888,.45)
+    extra.map.rotation.x=-1.36
+    extra.map.scale=Vector3.ONE*.79
+
+func pose_movie(k):
+    var s=movie.shots[0]
+    for shot in movie.shots:
+        if k>=shot.start:s=shot
+    var j=int(k-s.start)
+    var t=j/24.
+    var u=j/(s.n-1.)
+    var f=smoothstep(0.,1.,u)
+    var id=s.id
+    for a in [king,h,z,b]:reset(a,t)
+    for a in cast.values():a.root.visible=false
+    for p in props:p.visible=false
+    tear.visible=false
+    tear2.visible=false
+    now=t
+    cue=2
+    if s.old>=0:
+        var first={"open":0,"cafe":2,"plan":3,"tomb":7,"walk":11,"shop":16,"end":24}[id]
+        draw_time(maxf((j+s.old)/24.,cut.lines[first][0]+.0001))
+        if id=="open" and j<72:
+            var lips=h.mouth.scale
+            startle(now,j)
+            if cue==1:h.mouth.scale=lips
+        if id=="plan":extra.map.visible=true
+        if id=="walk":
+            capture(h,takes.stroll[j%96],true)
+            capture(king,takes.walk[j%96],true)
+            if j>=258:extra.baraka.visible=true
+    elif id=="map":
+        draw_time(8.42)
+        now=t
+        extra.map.visible=true
+        extra.map.scale=Vector3(.79*lerpf(.12,1.,smoothstep(0.,.47,t)),.79,.79)
+        z.body.rotation.x=.15
+        h.head.rotation.x=-.32
+        z.head.rotation.x=-.21
+        reach(z,0,Vector3(.235,.98,.45),smoothstep(.1,1.,t)*(1.-smoothstep(2.,2.38,t)))
+        if t<1.9:shoot(31,Vector3(.21,1.1,.31),Vector3(-.42,.64,3.42),u*.32)
+        else:shoot(32,Vector3(.12*f,.908,.451),Vector3(.01,1.942,.46),.17*f)
+    elif id=="dig":
+        stage("dig")
+        extra.stairwell.visible=true
+        extra.pit.visible=true
+        extra.lantern.visible=true
+        var strike=.5+.5*cos((t-.63)*TAU/.825)
+        if t>2.28:strike=1.-.22*smoothstep(2.29,2.51,t)
+        play(h,Vector3(-.51,.02,.61),.87,"idle","focus" if t<2.31 else "shock",0.,-.31)
+        play(z,Vector3(.699,.02,.31),-.77,"idle","focus" if t<2.31 else "shock",0.,-.21)
+        z.body.rotation.x=.1+.23*smoothstep(2.4,3.4,t)
+        h.body.rotation.x=.38*strike
+        var tool=extra.shovel
+        tool.visible=true
+        tool.position=Vector3(-.218,1.44-.529*strike,.922)
+        tool.rotation.z=.37-.17*strike
+        for i in 2:reach(h,i,tool.to_global(Vector3(0,.335-.45*i,0)),1.)
+        if t<2.04:shoot(33,Vector3(.01,1.04,.615),Vector3(.54,.86,5.26),.23*u)
+        elif t<2.92:shoot(34,Vector3(0,.279,.991),Vector3(.296,.75,1.99),.09*sin(PI*norm(t,2.26,2.61)))
+        else:shoot(35,Vector3(0,.25,.9),Vector3(.03,3.23,.88),.74*norm(t,2.92,3.86))
+    elif id in ["recognize","enter"]:
+        stage("street")
+        extra.baraka.visible=true
+        var step=f if id=="enter" else 0.
+        var turn=1. if id=="enter" else smoothstep(.37,1.69,t)
+        play(king,Vector3(3.86+.69*step,.15*step,.78-1.31*step),.57+2.37*turn,"idle","shock",.1,.27*turn)
+        play(h,Vector3(5.17-.23*step,0,.57-.64*step),-.96-1.94*turn,"idle","happy")
+        if id=="enter":
+            capture(king,takes.walk[j],true)
+            capture(h,takes.stroll[j],true)
+            shoot(37,Vector3(4.62,1.45,.08),Vector3(.01,.39,5.73),.57*f)
+        elif t<1.2:
+            hands(king,"stop",t,minf(1.,t/1.2))
+            shoot(36,Vector3(4.12,1.38,.66),Vector3(.3,.13,3.26))
+        else:shoot(37,Vector3(4.66,2.21+.4*f,-.19),Vector3(.02,.26,8.59),.39*f)
+    elif id=="rent":
+        stage("shop")
+        play(king,Vector3(-.39-.18*f,0,.47),.48-1.13*f,"idle","shock",-.22,.1)
+        play(b,Vector3(.68,0,.28),-.89,"idle","happy")
+        play(h,Vector3(-1.48,0,.77),.88,"idle","focus")
+        hands(king,"plead",t,u)
+        king.body.rotation.x=-.23*sin(PI*minf(1.,u*2.))
+        shoot(38,Vector3(-.41-.47*f,1.38,.53),Vector3(.25,.15,2.29+2.41*f))
+    elif id=="back" and j<22:
+        stage("street")
+        extra.baraka.visible=true
+        for i in 2:
+            var a=[king,h][i]
+            play(a,Vector3(4.51+1.01*i-2.28*u,0,.55),-1.22,"run","shock")
+        shoot(39,Vector3(5.-2.28*u,1.19,.56),Vector3(.03,.43,5.71))
+    else:
+        stage("tomb")
+        lid.rotation.y=-2.69
+        beam.light_energy=1.52
+        play(z,Vector3(1.134,0,-.207),-.58,"idle","happy",-.267,.13)
+        reach(z,1,Vector3(1.444,1.23,-.41),1.)
+        if id in ["find","lid"]:
+            var q=0. if id=="find" else smoothstep(.06,.69,t)
+            lid.rotation.y=-2.69*q
+            beam.light_energy=.26+1.08*q+1.65*sin(PI*q)
+            play(h,Vector3(.488,0,.805),-1.17,"idle","focus")
+            reach(h,0,Vector3(.201-.28*q,1.22,.621+.2*q),1.-q)
+            if q>.23:play(king,Vector3(-.35,0,.11),.48*q,"idle","shock")
+            if id=="find":
+                gesture(z,0,sin(PI*u))
+                shoot(40,Vector3(.53-.39*f,1.21,.21),Vector3(.19,.41,6.19),.1*f)
+            else:shoot(41,Vector3(-.124,1.41,.44),Vector3(.037,.09,3.42),.34*f)
+        elif id in ["exit","back"]:
+            var r=u if id=="exit" else (1.-u)*2.
+            for i in 2:
+                var a=[h,king][i]
+                var height=maxf(0.,r*2.24+.89-i*1.47)
+                play(a,Vector3(1.77-.77*maxf(0.,1.-height*4.),height,-.087),PI,"idle","focus")
+                for m in 2:
+                    var wave=sin(height*9.38+PI*m)
+                    arm(a,m,-2.04+.53*wave,.062,-.61)
+                    a.legs[m][0].rotation.x=-.76-.53*wave
+                    a.legs[m][1].rotation.x=.87+.51*wave
+            shoot(42,Vector3(1.42,1.29+.91*r,-.22),Vector3(-1.05,.12,4.13))
+        elif id=="wait":
+            play(king,Vector3(.012-.35*f,0,.41),.85,"idle","focus")
+            play(h,Vector3(.6,0,1.02),-.63,"idle","focus")
+            hands(z,"request",t,u)
+            shoot(43,Vector3(1.076-.68*f,1.37,.132),Vector3(-.12,.26,2.82+2.11*f))
+        else:
+            play(h,Vector3(.54,.01,.949),-.76+1.81*smoothstep(.01,.58,t) if id=="where" else (-.74 if id=="ask" else 1.209),"idle","focus")
+            play(king,Vector3(-.35,0,.35),.76,"idle","happy")
+            if id=="ask":
+                hands(king,"beckon",t,u)
+                shoot(44,Vector3(-.236,1.36,.441),Vector3(.85,.11,2.93),.086*f)
+            elif id in ["where","what"]:
+                gesture(h,1,sin(PI*u))
+                shoot(45,Vector3(.56,1.35,.91),Vector3(.812,.125,2.97),.083*f)
+            else:
+                if id=="guard":gesture(z,0,sin(PI*u))
+                else:shape(z,"shrug",t,u)
+                shoot(46,Vector3(1.19,1.36,-.13),Vector3(-.438,.173,3.21),.13*f)
+    if current=="tomb":
+        extra.lantern.visible=true
+        extra.ladder.visible=true
+    if s.has("role") and cast.has(s.role):
+        var m=int((t-s.delay)*24)
+        var amp=0. if m<0 or m>=s.mouth.size() else float(s.mouth[m])
+        cast[s.role].mouth.scale=Vector3(.102+.048*amp,.018+.093*amp,.026)
+        cast[s.role].smile.visible=amp>.63
+    caption.visible=false
+    assert(cam.global_transform.is_finite() and sets[current].visible)
