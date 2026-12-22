@@ -1,0 +1,25 @@
+name: Asset census
+on:
+  push:
+    branches: [godot]
+    paths: ['.github/workflows/asset-census.yml']
+permissions:
+  contents: read
+jobs:
+  census:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - run: |
+          git -c core.quotepath=false ls-tree -rl c679f06d12a9f42f923091b7455aec8f44b3539d > tracked.txt
+          git grep -nE '^(func |class |def |export (const|function|class) )' c679f06d12a9f42f923091b7455aec8f44b3539d -- '*.gd' '*.py' '*.ts' '*.js' | cut -c42-250 > symbols.txt || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: census
+          path: |
+            tracked.txt
+            symbols.txt
+          retention-days: 1
