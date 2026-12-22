@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [0,1,2,3,4,5,6,7,8,9,10,11]
+        part: [3,4,5,6,7,8,9,10,11]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,7 +40,7 @@ jobs:
           ! grep -q 'ERROR:' bake.log || exit 1
           A=$((PART*2380/12))
           B=$(((PART+1)*2380/12))
-          xvfb-run -a -s '-screen 0 768x1366x24' ./$G --path .render/project --audio-driver Dummy --rendering-method gl_compatibility --disable-vsync --fixed-fps 24 -- render "$A" "$B" 2>&1 | tee shot.log
+          timeout 400 xvfb-run -a -s '-screen 0 768x1366x24' ./$G --path .render/project --audio-driver Dummy --rendering-method gl_compatibility --disable-vsync --fixed-fps 24 -- render "$A" "$B" 2>&1 | tee shot.log
           ! grep -q 'ERROR:' shot.log || exit 1
           test "$(ls .render/frames/*.jpg | wc -l)" -eq "$((B-A))"
           ffmpeg -loglevel error -framerate 24 -start_number "$A" -i .render/frames/%05d.jpg -c:v libx264 -crf 15 -preset fast -pix_fmt yuv420p part.mp4

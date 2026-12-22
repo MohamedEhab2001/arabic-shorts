@@ -27,6 +27,8 @@ func run():
 
 func setup_movie():
     for a in [king,b,h,z]:rig(a)
+    for node in sets.shop.get_children():
+        if node.position.y<=.02 and node.position.z==0.:node.visible=true
     sets["dig"]=group(self)
     for id in PACK+["shovel"]:
         var g=load(dest+("Prop/" if id=="shovel" else "Egypt/")+id+".scn").instantiate()
@@ -68,7 +70,15 @@ func pose_movie(k):
         if id=="walk":
             capture(h,takes.stroll[j%96],true)
             capture(king,takes.walk[j%96],true)
-            if j>=258:extra.baraka.visible=true
+            extra.baraka.visible=true
+        if id=="shop":
+            if j<72:
+                var speech=[king.mouth.scale,b.mouth.scale]
+                embrace(t,j)
+                king.mouth.scale=speech[0]
+                b.mouth.scale=speech[1]
+                h.root.position.x=-1.84
+            if j<96:h.root.position.x=-1.84+.375*smoothstep(2.8,4.,t)
     elif id=="map":
         draw_time(8.42)
         now=t
@@ -148,21 +158,22 @@ func pose_movie(k):
             else:shoot(41,Vector3(-.124,1.41,.44),Vector3(.037,.09,3.42),.34*f)
         elif id in ["exit","back"]:
             var r=u if id=="exit" else (1.-u)*2.
+            z.root.position.x=.964
             for i in 2:
                 var a=[h,king][i]
                 var height=maxf(0.,r*2.24+.89-i*1.47)
-                play(a,Vector3(1.77-.77*maxf(0.,1.-height*4.),height,-.087),PI,"idle","focus")
+                play(a,Vector3(1.77-.77*maxf(0.,1.-height*4.),height,.001),PI,"idle","focus")
                 for m in 2:
                     var wave=sin(height*9.38+PI*m)
                     arm(a,m,-2.04+.53*wave,.062,-.61)
                     a.legs[m][0].rotation.x=-.76-.53*wave
                     a.legs[m][1].rotation.x=.87+.51*wave
-            shoot(42,Vector3(1.42,1.29+.91*r,-.22),Vector3(-1.05,.12,4.13))
+            shoot(42,Vector3(1.42,1.29+.91*r,-.22),Vector3(-2.55,.12,3.63))
         elif id=="wait":
             play(king,Vector3(.012-.35*f,0,.41),.85,"idle","focus")
-            play(h,Vector3(.6,0,1.02),-.63,"idle","focus")
+            play(h,Vector3(.454,0,.58),.63,"idle","focus")
             hands(z,"request",t,u)
-            shoot(43,Vector3(1.076-.68*f,1.37,.132),Vector3(-.12,.26,2.82+2.11*f))
+            shoot(43,Vector3(1.076-.68*f,1.37,.132),Vector3(.56,.28,2.82+2.11*f))
         else:
             play(h,Vector3(.54,.01,.949),-.76+1.81*smoothstep(.01,.58,t) if id=="where" else (-.74 if id=="ask" else 1.209),"idle","focus")
             play(king,Vector3(-.35,0,.35),.76,"idle","happy")
@@ -171,11 +182,11 @@ func pose_movie(k):
                 shoot(44,Vector3(-.236,1.36,.441),Vector3(.85,.11,2.93),.086*f)
             elif id in ["where","what"]:
                 gesture(h,1,sin(PI*u))
-                shoot(45,Vector3(.56,1.35,.91),Vector3(.812,.125,2.97),.083*f)
+                shoot(45,Vector3(.56,1.35,.91),Vector3(1.46,.125,2.33),.083*f)
             else:
                 if id=="guard":gesture(z,0,sin(PI*u))
                 else:shape(z,"shrug",t,u)
-                shoot(46,Vector3(1.19,1.36,-.13),Vector3(-.438,.173,3.21),.13*f)
+                shoot(46,Vector3(1.19,1.36,-.13),Vector3(.17,.173,2.97),.13*f)
     if current=="tomb":
         extra.lantern.visible=true
         extra.ladder.visible=true
