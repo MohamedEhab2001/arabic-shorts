@@ -1,0 +1,13 @@
+{
+  "art.gd": "episodes/03/art.gd",
+  "district.gd": "episodes/03/bike/main.gd",
+  "luck.gd": "episodes/04/main.gd",
+  "tota.gd": "episodes/05/main.gd",
+  "motion.gd": "episodes/05/mocap/test.gd",
+  "motion.json": "episodes/05/mocap/motion.json",
+  "cut.json": "episodes/05/cut.json",
+  "NotoSansArabic-Bold.ttf": "godot/shared/NotoSansArabic-Bold.ttf",
+  "clock_shop.gd": "godot/shared/clock_shop.gd",
+  "shop_props.gd": "godot/shared/shop_props.gd",
+  "coverage.gd": "godot/shared/coverage.gd"
+}

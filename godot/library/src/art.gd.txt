@@ -1,0 +1,454 @@
+extends "res://motion.gd"
+var dest=ProjectSettings.globalize_path("res://../Core/")
+var ledger=[]
+var embedded=FONT.duplicate()
+func own(n,r):
+    if n is Label3D:n.font=embedded
+    if n!=r:n.owner=r
+    for c in n.get_children():own(c,r)
+func save_s(n,path):
+    var dup=n.duplicate(0)
+    dup.name=path.get_file().to_pascal_case()
+    dup.visible=true
+    dup.transform=Transform3D.IDENTITY
+    own(dup,dup)
+    var ps=PackedScene.new()
+    assert(ps.pack(dup)==OK)
+    assert(ResourceSaver.save(ps,dest+path+".scn",ResourceSaver.FLAG_BUNDLE_RESOURCES|ResourceSaver.FLAG_COMPRESS)==OK)
+    dup.free()
+func rig(a):
+    soles(a)
+    act(a,.3,Vector3.ZERO,0.,"idle","neutral")
+    a.root.visible=true
+    a.body.name="Body"
+    a.head.name="Head"
+    a.mouth.name="Mouth"
+    a.smile.name="Smile"
+    for i in 2:
+        var side=["R","L"][i]
+        a.eyes[i][0].name="Eye"+side
+        a.eyes[i][1].name="Brow"+side
+        for j in 3:
+            a.arms[i][j].name=["Arm","Elbow","Wrist"][j]+side
+            a.legs[i][j].name=["Thigh","Knee","Foot"][j]+side
+    a.tag.visible=false
+    a.chair.visible=false
+func run():
+    tear.visible=false
+    for a in [h,king]:rig(a)
+    save_s(h.root,"Rigs/Hoba")
+    save_s(king.root,"Rigs/Tota")
+    var pair=group(self)
+    h.root.reparent(pair)
+    king.root.reparent(pair)
+    h.root.name="A"
+    king.root.name="B"
+    h.root.position.x=-.64
+    king.root.position.x=.64
+    save_s(pair,"Rigs/Duo")
+    h.root.position.x=0.
+    king.root.position.x=0.
+    build()
+    print("BAKED")
+    get_tree().quit()
+func make_sets():
+    for n in sets.shop.get_children():
+        if n.position.z>-.6 and n.position.y<1.:n.visible=true
+    for n in motes:n.visible=false
+    for a in walkers+[kettle,lamp]:a.root.visible=false
+    parcel.visible=false
+    for node in dust:node.visible=false
+    for id in ["street","home","cafe","shop","tomb"]:save_s(sets[id],"Set/"+id)
+    var clockroom=preload("res://shop_props.gd").new()
+    add_child(clockroom)
+    var c=group(self)
+    clockroom.clock.reparent(c)
+    clockroom.clock.position=Vector3.ZERO
+    clockroom.hands[-1][0].rotation.z=.93
+    clockroom.hands[-1][1].rotation.z=-.92
+    var orig=[phone,ballprop,packet,paper,jersey,spade,cup,jar,board,parcel,c,clockroom.tool,clockroom.cap.get_parent(),clockroom.frames,clockroom.ledger,clockroom.bread]
+    var names="phone football crisps contract jersey shovel tea potion backgammon chest clock screwdriver button glasses ledger sandwich".split(" ")
+    for i in names.size():save_s(orig[i],"Prop/"+names[i])
+    var win=group(self)
+    window(win,Vector3.ZERO)
+    save_s(win,"Prop/window")
+    var chair1=group(self)
+    seat(chair1)
+    save_s(chair1,"Prop/wheelchair")
+    var specs=JSON.parse_string(FileAccess.get_file_as_string("res://specs.json"))
+    for id in specs:
+        var g=group(self)
+        for s in specs[id]:
+            var node=obj(g,Vector3(s[1],s[2],s[3])*.01,Vector3(s[4],s[5],s[6])*.01,s[7],s[0])
+            node.rotation_degrees=Vector3(s[8],s[9],s[10])
+        save_s(g,"Prop/"+id)
+    var lens=preload("res://coverage.gd").new()
+    var lenses=lens.lenses
+    lenses["over_left"]=[Vector3(-1.20,1.78,-1.78),Vector3(.56,1.36,0),39.]
+    lenses["over_right"]=[Vector3(1.20,1.78,-1.78),Vector3(-.56,1.36,0),39.]
+    lenses["low_pair"]=[Vector3(.15,.32,3.48),Vector3(0,1.12,0),42.]
+    lenses["establish"]=[Vector3(-2.3,2.8,5.45),Vector3(0,.89,0),44.]
+    for id in lenses:
+        var v=lenses[id]
+        if id=="phone":v[2]=60.
+        if id=="entry":v[2]=47.
+        if id in ["hero","seller"]:v[0].x*=-.43
+        if id in ["h_close","s_close"]:
+            v[0].x*=-.43
+            v[1].y=1.53
+            v[2]=36.
+        if id=="reach":v[0]=Vector3(0,1.91,2.85)
+        if id=="clock":v[2]=34.
+        var g=group(self)
+        var camera=Camera3D.new()
+        g.add_child(camera)
+        camera.name="Lens"
+        camera.position=v[0]
+        camera.look_at(v[1])
+        camera.fov=v[2]
+        camera.near=.02
+        save_s(g,"Camera/"+id)
+    lens.free()
+    for id in ["day","sunset","night","overcast","moon"]:
+        style=["A","B","C","A","C"][["day","sunset","night","overcast","moon"].find(id)]
+        bike=group(self)
+        var idx=get_child_count()
+        lighting()
+        var g=group(self)
+        var env=WorldEnvironment.new()
+        env.environment=cam.environment
+        g.add_child(env)
+        var sun=get_child(idx+1)
+        var edge=get_child(idx+2)
+        sun.reparent(g)
+        edge.reparent(g)
+        if id=="night":bike.reparent(g)
+        if id=="overcast":
+            sun.rotation_degrees=Vector3(-70,-16,0)
+            sun.light_color=Color("cae5ff")
+            sun.light_energy=.56
+            edge.light_energy=.18
+            env.environment.background_color=Color("b9cad6")
+            env.environment.ambient_light_color=Color("e5f4ff")
+            env.environment.ambient_light_energy=.7
+        if id=="moon":
+            sun.rotation_degrees=Vector3(-27,71,0)
+            sun.light_color=Color("70baff")
+            sun.light_energy=.8
+            edge.light_color=Color("88ffed")
+            edge.light_energy=.39
+            env.environment.background_color=Color("132044")
+            env.environment.ambient_light_color=Color("939cca")
+            env.environment.ambient_light_energy=.25
+        save_s(g,"Light/"+id)
+var clips={}
+var anim
+var targets=[]
+var prefix=""
+var source="Studio"
+var record=[]
+func start():
+    anim=Animation.new()
+    anim.step=1./24
+    targets=[]
+func ch(n,key,prop):
+    var j=anim.add_track(Animation.TYPE_VALUE)
+    anim.track_set_path(j,NodePath(key+":"+prop))
+    targets.append([n,prop])
+func tracks(a,cat,pre=""):
+    var all=cat in ["Body","Pair"]
+    if all:
+        for n in [a.root,a.body,a.head]+a.legs[0]+a.legs[1]:
+            if n==a.root and cat=="Body":continue
+            var k=pre+str(a.root.get_path_to(n))
+            if n==a.root:k=pre.trim_suffix("/") if pre!="" else "."
+            ch(n,k,"quaternion")
+            if n==a.body or n==a.root:ch(n,k,"position")
+    if cat=="Face":
+        for n in [a.mouth,a.smile]+a.eyes[0]+a.eyes[1]:
+            for key in ["position","quaternion","scale"]:ch(n,str(a.root.get_path_to(n)),key)
+        ch(a.smile,str(a.root.get_path_to(a.smile)),"visible")
+    else:
+        for n in a.arms[0]+a.arms[1]:ch(n,pre+str(a.root.get_path_to(n)),"quaternion")
+func snap(k):
+    for j in targets.size():
+        var t=targets[j]
+        var val=t[0].get(t[1])
+        if val is Quaternion and k>0 and anim.track_get_key_value(j,k-1).dot(val)<0:val=-val
+        anim.track_insert_key(j,k/24.,val)
+func done(cat,id,n,src):
+    anim.length=(n-1)/24.
+    anim.resource_name=id
+    var lib=AnimationLibrary.new()
+    assert(lib.add_animation(id,anim)==OK)
+    assert(ResourceSaver.save(lib,dest+cat+"/"+id+".res",ResourceSaver.FLAG_COMPRESS)==OK)
+    record.append([cat,id,n,src])
+func reset(a,t,mode="idle"):
+    for node in [a.body,a.head]+a.legs[0]+a.legs[1]+a.arms[0]+a.arms[1]:node.rotation=Vector3.ZERO
+    act(a,t+.16,Vector3.ZERO,0.,mode,"neutral")
+func shape(a,id,t,u):
+    var f=smoothstep(0.,.26,u)*(1.-smoothstep(.73,1.,u))
+    var w=sin(10*t)*f
+    match id:
+        "yes":a.head.rotation.x=.31*w
+        "no":a.head.rotation.y=.56*w
+        "search":
+            a.body.rotation.y=.39*sin(t*4.)*f
+            a.head.rotation.y=.65*sin(t*4.+.31)*f
+            arm(a,1,-.78*f,.56*f,-1.66*f)
+        "bow":
+            a.body.rotation.x=.49*f
+            a.body.position.z=.012*f
+            for i in 2:arm(a,i,.36*f,.13*(i*2-1),-.14)
+        "shrug":
+            for i in 2:arm(a,i,-.21, (.15+.74*f)*(i*2-1),-.26-1.54*f)
+            a.head.rotation.z=.21*f
+        "victory":
+            for i in 2:arm(a,i,-.24,(.14+2.22*f+.12*w)*(i*2-1),-.32)
+            a.head.rotation.x=-.23*f
+        "stretch":
+            a.body.rotation.z=.22*sin(t*3)*f
+            for i in 2:arm(a,i,-.25,(.14+2.68*f)*(i*2-1),-.14)
+        "duck":
+            a.body.position.y-=.27*f
+            a.body.rotation.x=.54*f
+            a.body.position.z=-.15*f
+            for i in 2:
+                a.legs[i][0].rotation.x=-1.13*f
+                a.legs[i][1].rotation.x=1.71*f
+                a.legs[i][2].rotation.x=-.58*f
+                arm(a,i,-.71*f,(i*2-1)*.43,-1.62*f)
+        "listen":
+            a.head.rotation.z=-.23*f
+            a.head.rotation.y=.46*f
+            arm(a,0,-.62*f,-.76*f,-1.84*f)
+        "lean":
+            a.body.rotation.x=.39*f
+            a.head.rotation.x=-.21*f
+            a.head.rotation.y=.23*w
+            for i in 2:arm(a,i,.49*f,.14*(i*2-1),-.18)
+    if id in ["bow","lean","stretch","search","duck"]:
+        for leg in a.legs:
+            leg[0].quaternion=a.body.quaternion.inverse()*leg[0].quaternion
+        if id=="duck":
+            a.body.position.y=.066*f+.816-.27*f
+            a.body.position.z=-.10*f
+func hands(a,id,t,u):
+    var f=smoothstep(0.,.25,u)*(1.-smoothstep(.74,1.,u))
+    var w=sin(t*11)
+    var i=0
+    var upper=Vector3(-.2,0,-.14)
+    var fore=Vector3(-1.32,0,0)
+    var palm=Vector3.ZERO
+    match id:
+        "hello":
+            upper=Vector3(-.45,0,-1.64)
+            fore=Vector3(-1.62,0,-.72)
+            palm.z=.59*w
+        "dismiss":
+            upper=Vector3(-.76,0,-.56-.26*w)
+            fore.x=-.87
+            palm.z=-.68*w
+        "stop":
+            upper.x=-1.07
+            fore.x=-.61
+            palm.x=-1.18
+        "push":
+            upper.x=-.87-.53*f
+            fore.x=-.3
+            palm.x=-.67
+        "offer":
+            upper.x=-.65
+            fore.x=-.94
+            palm.z=1.5
+        "beckon":
+            fore.x=-1.76-.32*w
+            palm.x=-.82*w
+            palm.z=1.06
+        "knock":
+            upper.x=-.85
+            fore.x=-1.14+.31*w
+            palm.x=.41
+        "salute":
+            upper=Vector3(-1.19,0,-.95)
+            fore=Vector3(-1.58,.93,-.51)
+            palm.x=-.57
+        "watch":
+            upper=Vector3(-.36,-.31,-.37)
+            fore=Vector3(-1.47,.79,0)
+            palm.z=1.29
+        "request":
+            upper.z=-.78
+            fore.x=-1.82+.17*w
+            palm.z=-1.55
+        "reach_down":
+            upper=Vector3(-.6,0,-.27)
+            fore.x=-.25
+            palm.x=.67
+        "left_raise":
+            i=1
+            upper=Vector3(-.5,0,2.37)
+            fore.x=-.45
+        "conduct":
+            upper=Vector3(-.62+.23*w,0,-.61+.39*sin(t*5.5))
+            fore.x=-.97+.36*w
+            palm.x=.34*w
+        "balance":
+            upper=Vector3(-.14,0,-1.43)
+            fore.x=-.09
+            palm.z=-.6
+        "plead":
+            upper=Vector3(-.35,0,-.19)
+            fore=Vector3(-1.53-.23*w,.46,0)
+            palm.z=1.38
+    for side in 2:
+        if side!=i and not id in ["balance","plead","push"]:continue
+        var mirror=1 if side==i else -1
+        for j in 3:
+            var angle=[upper,fore,palm][j]*Vector3(1,mirror,mirror)
+            var node=a.arms[side][j]
+            node.quaternion=node.quaternion.slerp(Quaternion.from_euler(angle),f)
+    if id=="salute":
+        hinge(a.arms[0][0],a.arms[0][1],a.body.to_global(Vector3(-.32,.81,.305)),Vector3(-1,-.1,0),.282,.356,f)
+func build():
+    for c in JSON.parse_string(FileAccess.get_file_as_string("res://pack/catalog.json")):
+        clips[c.id]=[]
+        for tr in c.tracks:clips[c.id].append(JSON.parse_string(FileAccess.get_file_as_string("res://pack/"+tr.file)).pose)
+    var base="idle walk run ride sit dance wave stroll walk_cycle flinch yes no search bow shrug victory stretch duck listen lean".split(" ")
+    var moc="angry_walk sneak laugh direct_traffic sandwich purchase heavy_box phone_answer water sad cry slice_bread chop_onion dinner mix jacket cap chalk dial coffee soup window sweep cold remote drive headphones teeth hair typing".split(" ")
+    for id in Array(base)+Array(moc):
+        var n=64
+        var src="Studio"
+        var rows=[]
+        if id in moc:
+            rows=clips[id][0]
+            src="CMU"
+        elif id in ["stroll","walk_cycle","flinch"]:
+            rows=takes["walk" if id=="walk_cycle" else id]
+            src="Episode 05"
+        elif base.find(id)<7:src="Episode 03"
+        if rows.size()>0:n=rows.size()
+        start()
+        tracks(h,"Body")
+        for k in n:
+            var t=k/24.
+            reset(h,t,id if src=="Episode 03" else "idle")
+            if rows.size()>0:capture(h,rows[k],id in ["stroll","walk_cycle","sneak","angry_walk"])
+            else:shape(h,id,t,k/float(n-1))
+            snap(k)
+        done("Body",id,n,src)
+    for id in "hello dismiss stop push offer beckon knock salute watch request reach_down left_raise conduct balance plead".split(" "):
+        start()
+        tracks(h,"Hand")
+        for k in 49:
+            reset(h,k/24.)
+            hands(h,id,k/24.,k/48.)
+            snap(k)
+        done("Hand",id,49,"Studio")
+    faces()
+
+    pairs()
+    make_sets()
+    var f=FileAccess.open("res://../timing.json",FileAccess.WRITE)
+    f.store_string(JSON.stringify(record))
+func faces():
+    var expressions={
+    "neutral":[1,1,0,0,0,0,.13,.026,0,0],
+    "shock":[1.26,1.26,.045,.045,0,0,.115,.136,0,0],
+    "happy":[.79,.79,0,0,-.12,.12,.156,.048,0,1],
+    "sad":[.77,.77,-.01,-.01,.36,-.36,.086,.026,0,0],
+    "focus":[.74,.74,-.026,-.026,-.35,.35,.129,.026,0,0],
+    "wink":[.085,1,-.024,.025,.07,.16,.155,.05,.19,1],
+    "suspicious":[.5,.95,-.045,.036,-.18,.27,.084,.021,-.19,0],
+    "sleepy":[.26,.26,-.028,-.028,.12,-.12,.09,.044,0,0],
+    "laugh":[.12,.12,.016,.016,-.14,.14,.185,.125,0,1],
+    "worried":[1.04,1.04,.016,.016,.52,-.52,.105,.065,.12,0],
+    "annoyed":[.45,.45,-.024,-.024,-.04,.04,.145,.016,0,0],
+    "surprised":[1.14,1.14,.035,.035,.11,-.11,.055,.064,0,0],
+    "furious":[.89,.89,-.014,-.014,-.54,.54,.182,.096,0,1],
+    "smirk":[.74,.84,.032,-.02,.28,.04,.126,.027,.31,0],
+    "confused":[1.08,.76,.058,-.02,.17,-.16,.093,.05,-.27,0],
+    "relief":[.095,.095,.004,.004,.17,-.17,.108,.047,0,1],
+    "guilty":[.68,.68,-.01,-.01,.29,-.29,.063,.021,-.28,0],
+    "yawn":[.23,.23,.016,.016,.22,-.22,.104,.153,0,0],
+    "delight":[1.14,1.14,.035,.035,-.08,.08,.19,.119,0,1],
+    "doubt":[.75,.65,.013,-.024,.34,.01,.109,.025,.04,0]}
+    for id in expressions:
+        var v=expressions[id]
+        start()
+        tracks(h,"Face")
+        for k in 37:
+            var f=smoothstep(0.,.28,k/36.)*(1.-smoothstep(.75,1.,k/36.))
+            var gaze={"suspicious":.041,"smirk":.019,"guilty":-.042,"doubt":-.034}.get(id,0.)
+            for i in 2:
+                var sign_x=i*2-1
+                var e=h.eyes[i][0]
+                var br=h.eyes[i][1]
+                e.scale=Vector3(1,lerpf(1.,v[i],f),1)
+                e.position=Vector3(.121*sign_x+gaze*f,.025-(.026*f if id=="guilty" else 0.),.249)
+                br.position.y=.129+f*v[i+2]
+                br.rotation.z=f*v[i+4]
+            h.mouth.scale=Vector3(lerpf(.13,v[6],f),lerpf(.026,v[7],f),.027)
+            h.mouth.rotation.z=f*v[8]
+            h.mouth.position.x=.037*f if id=="smirk" else 0.
+            h.smile.visible=v[9]==1 and f>.41
+            h.smile.rotation.z=f*v[8]
+            h.smile.scale=Vector3(h.mouth.scale.x*.62,.021,.008)
+            h.smile.position.y=-.118+.13*h.mouth.scale.y
+            h.smile.position.z=.263
+            snap(k)
+        done("Face",id,37,"Episode 03 adaptation" if expressions.keys().find(id)<5 else "Studio")
+func pairs():
+    var data="explain argument walk_talk chicken_dance sync_walk march zombie".split(" ")
+    for id in Array(data)+Array("handshake high_five low_five fist_bump bow_together greet_wave celebrate whisper".split(" ")):
+        start()
+        tracks(h,"Pair","A/")
+        tracks(king,"Pair","B/")
+        var n=clips[id][0].size() if id in data else 65
+        for k in n:
+            var t=k/24.
+            var u=float(k)/(n-1)
+            var f=smoothstep(.04,.35,u)*(1.-smoothstep(.68,.96,u))
+            for i in 2:
+                var a=[h,king][i]
+                var s=1-2*i
+                reset(a,t)
+                a.root.position.x=-s*.74
+                a.root.rotation.y=s*1.09
+                if id in data:
+                    capture(a,clips[id][i][k],true)
+                    if id in ["argument","explain"]:a.root.position.x=-s*.86
+                    else:
+                        a.root.position.x=-s*.62
+                        a.root.rotation.y=s*(.23 if id=="walk_talk" else .02)
+                        if id=="walk_talk":a.head.rotation.y=s*.64
+                elif id in ["handshake","high_five","low_five","fist_bump"]:
+                    a.root.rotation.y=s*PI*.5
+                    a.root.position.x=-s*(.66-.093*f)
+                    var height={"handshake":1.02+.058*sin(t*13.),"high_five":1.41,"low_five":.883,"fist_bump":1.23}[id]
+                    var blend=f if id=="handshake" else smoothstep(.12,.48,u)*(1.-smoothstep(.54,.88,u))
+                    hinge(a.arms[i][0],a.arms[i][1],Vector3(-s*.079,height,.308),Vector3(0,-1,.27),.282,.356,blend)
+                    a.head.rotation.y=-s*.25
+                elif id=="bow_together":
+                    a.root.position.x=-s*.92
+                    shape(a,"bow",t,u)
+                elif id=="greet_wave":
+                    hands(a,"hello",t+.14*i,clampf(u*1.18-.18*i,0.,1.))
+                elif id=="celebrate":
+                    a.root.rotation.y=.26*s
+                    a.root.position.x=-s*.86
+                    shape(a,"victory",t+.14*i,u)
+                    a.root.position.y=.098*maxf(0.,sin(10*t+.34*i))*f
+                else:
+                    a.root.position.x=-s*(.68-.10*f)
+                    if i==0:
+                        a.body.rotation.x=.21*f
+                        for leg in a.legs:leg[0].quaternion=a.body.quaternion.inverse()
+                        a.head.rotation.y=.24*f
+                        arm(a,0,-.66*f,-.41*f,-1.75*f)
+                    else:
+                        a.root.rotation.y=-.28
+                        a.head.rotation.z=.17*f
+                        a.head.rotation.y=-.18*f
+            snap(k)
+        done("Pair",id,n,"CMU" if id in data else "Studio")

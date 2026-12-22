@@ -1,0 +1,3542 @@
+[
+  {
+    "group": "Body",
+    "id": "angry_walk",
+    "ar": "مشي بعصبية",
+    "path": "Core/Body/angry_walk.res",
+    "sha256": "b6b818e9787253c0bb68ce3469ac220be29a4c50600422ae3363f44d46e04412",
+    "frames": 1261,
+    "fps": 24,
+    "duration": 52.5,
+    "animation": "Body_angry_walk/angry_walk",
+    "cmu": [
+      {
+        "take": "17_01",
+        "sha256_bvh": "2eaef168dbe50d87fcc8eb5bbc8da4bac73af116a92b799524cc9869b3f7bab6"
+      }
+    ],
+    "source": "CMU",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "bow",
+    "ar": "انحناء للتحية",
+    "path": "Core/Body/bow.res",
+    "sha256": "95017219638dc29e05cd186b8f7d422c95961ab7be74128558b130c46852f581",
+    "frames": 64,
+    "fps": 24,
+    "duration": 2.625,
+    "animation": "Body_bow/bow",
+    "source": "Studio",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "cap",
+    "ar": "لبس كاب",
+    "path": "Core/Body/cap.res",
+    "sha256": "110d27de94e0dfbffb0081332531afe071aeed7d16dc00f92d6b97bbf1eb05b8",
+    "frames": 82,
+    "fps": 24,
+    "duration": 3.375,
+    "animation": "Body_cap/cap",
+    "cmu": [
+      {
+        "take": "79_28",
+        "sha256_bvh": "ef4e893d1bde1b8ffc39ad400c540b9bda0261c9121a58e6f07fe022e8d99b45"
+      }
+    ],
+    "source": "CMU",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "chalk",
+    "ar": "كتابة على السبورة",
+    "path": "Core/Body/chalk.res",
+    "sha256": "06c5030104c4ec15fafa9c5d64a3204fc1f6eb40d1944c769f67360eb168ce8f",
+    "frames": 116,
+    "fps": 24,
+    "duration": 4.792,
+    "animation": "Body_chalk/chalk",
+    "cmu": [
+      {
+        "take": "79_31",
+        "sha256_bvh": "2f2add69fe58ac29828419ce2f733c28f81e610a3fcf0eae9a6c298583a2c9eb"
+      }
+    ],
+    "source": "CMU",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "chop_onion",
+    "ar": "تقطيع بصل",
+    "path": "Core/Body/chop_onion.res",
+    "sha256": "e34a283d4c3167c00191a7306774d267c8b14180ec48ee2de7984485d018e90e",
+    "frames": 141,
+    "fps": 24,
+    "duration": 5.833,
+    "animation": "Body_chop_onion/chop_onion",
+    "cmu": [
+      {
+        "take": "79_10",
+        "sha256_bvh": "b7760209a316cf5d54428f7b75450e15f18af6dcdf68482c15926bce5d3ec549"
+      }
+    ],
+    "source": "CMU",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "coffee",
+    "ar": "شرب قهوة",
+    "path": "Core/Body/coffee.res",
+    "sha256": "fe67f011228a08c3b45b07b1e09733988f33e7eec441a667b9670b4195ea4d82",
+    "frames": 222,
+    "fps": 24,
+    "duration": 9.208,
+    "animation": "Body_coffee/coffee",
+    "cmu": [
+      {
+        "take": "79_41",
+        "sha256_bvh": "a3076a06805b3017d7b783916be9adcedaa9f47d404d9c0f6a97796fdbab44de"
+      }
+    ],
+    "source": "CMU",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "cold",
+    "ar": "ارتعاش من البرد",
+    "path": "Core/Body/cold.res",
+    "sha256": "f043697c7b77851b8d6dfe70760eca48d1f2d34ada13241abf727351f7221a52",
+    "frames": 236,
+    "fps": 24,
+    "duration": 9.792,
+    "animation": "Body_cold/cold",
+    "cmu": [
+      {
+        "take": "79_68",
+        "sha256_bvh": "e0a6259d2301a7073024fb56e18ccc01dc843d61040d347ddae6f2a5c28abe25"
+      }
+    ],
+    "source": "CMU",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "cry",
+    "ar": "بكاء",
+    "path": "Core/Body/cry.res",
+    "sha256": "7466295e5ffd4d61b9cf10f4ce6ae8250067bf1569b3a26645f07f537ad7d5b9",
+    "frames": 191,
+    "fps": 24,
+    "duration": 7.917,
+    "animation": "Body_cry/cry",
+    "cmu": [
+      {
+        "take": "79_72",
+        "sha256_bvh": "5ec113c61a34715ad297fb8c897ed143b99bf68bb653b4116626d3656a63fdee"
+      }
+    ],
+    "source": "CMU",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "dance",
+    "ar": "رقص من وضع الجلوس",
+    "path": "Core/Body/dance.res",
+    "sha256": "b4a5d7b2d9f0cd420f15630ff2a71c24590f734ea5f5c1a856b3eb3987e6fe0f",
+    "frames": 64,
+    "fps": 24,
+    "duration": 2.625,
+    "animation": "Body_dance/dance",
+    "source": "Episode 03",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "dial",
+    "ar": "طلب رقم",
+    "path": "Core/Body/dial.res",
+    "sha256": "116f978f06ce5e56ecd42f28d4a2dd7301763fd295b425ec31f6262d2de4e73e",
+    "frames": 121,
+    "fps": 24,
+    "duration": 5.0,
+    "animation": "Body_dial/dial",
+    "cmu": [
+      {
+        "take": "79_37",
+        "sha256_bvh": "306f2d06fba453029ef8facc5f205382fe4813cab356d6dd1b620c4b486f17d6"
+      }
+    ],
+    "source": "CMU",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "dinner",
+    "ar": "تناول العشاء",
+    "path": "Core/Body/dinner.res",
+    "sha256": "7948d7826b52bac0284de4579eb9b03e85bb43cff70044f8734a9c211ee3eb0d",
+    "frames": 205,
+    "fps": 24,
+    "duration": 8.5,
+    "animation": "Body_dinner/dinner",
+    "cmu": [
+      {
+        "take": "79_12",
+        "sha256_bvh": "d45645e94dedbe3c3662efd9c3850c79aea19b4472d63c0ccdea48a40b7446ef"
+      }
+    ],
+    "source": "CMU",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "direct_traffic",
+    "ar": "تنظيم المرور",
+    "path": "Core/Body/direct_traffic.res",
+    "sha256": "4de448cbb2c9d05dc488d36c52cbd2f79439ffada127b565cbd31b724d2ce5e1",
+    "frames": 834,
+    "fps": 24,
+    "duration": 34.708,
+    "animation": "Body_direct_traffic/direct_traffic",
+    "cmu": [
+      {
+        "take": "13_27",
+        "sha256_bvh": "a39a336da6aedd372ea4f129f02a634a775853a92786510fad5a2a64356ad3ed"
+      }
+    ],
+    "source": "CMU",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "drive",
+    "ar": "قيادة سيارة",
+    "path": "Core/Body/drive.res",
+    "sha256": "589ee6a14e1b21576c51917f80dd0e06edaa432373fc2742f7be754893f1e917",
+    "frames": 251,
+    "fps": 24,
+    "duration": 10.417,
+    "animation": "Body_drive/drive",
+    "cmu": [
+      {
+        "take": "79_76",
+        "sha256_bvh": "07f96d1923e704cd95fbf4ef7530ae66a70f130bed4074c4e6076832c3a1c33c"
+      }
+    ],
+    "source": "CMU",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "duck",
+    "ar": "انخفاض لتفادي شيء",
+    "path": "Core/Body/duck.res",
+    "sha256": "b4878f617ebd224b666da2f803f861ede942232c66a8801cad268ce4ddad52f4",
+    "frames": 64,
+    "fps": 24,
+    "duration": 2.625,
+    "animation": "Body_duck/duck",
+    "source": "Studio",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "flinch",
+    "ar": "خضة",
+    "path": "Core/Body/flinch.res",
+    "sha256": "907b12613db46cbdf808a43545f4af5ff0bc47fee2f7fbd174580ae448fbfa45",
+    "frames": 72,
+    "fps": 24,
+    "duration": 2.958,
+    "animation": "Body_flinch/flinch",
+    "cmu": [
+      {
+        "take": "79_73"
+      }
+    ],
+    "source": "Episode 05",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "hair",
+    "ar": "تسريح الشعر",
+    "path": "Core/Body/hair.res",
+    "sha256": "1b96fb178cf9c869d94057139146d0449aecce6042289ead2832f61903f832e1",
+    "frames": 176,
+    "fps": 24,
+    "duration": 7.292,
+    "animation": "Body_hair/hair",
+    "cmu": [
+      {
+        "take": "79_84",
+        "sha256_bvh": "e1b84788fc99ff3aa675ee935ed71a5191b4245dffb6cacf186da023d15cade1"
+      }
+    ],
+    "source": "CMU",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "headphones",
+    "ar": "لبس سماعات",
+    "path": "Core/Body/headphones.res",
+    "sha256": "38ab3ea0091617ba6ad276952bcbeb71ab637b69de65d8ebe7cc34c40bc3980d",
+    "frames": 169,
+    "fps": 24,
+    "duration": 7.0,
+    "animation": "Body_headphones/headphones",
+    "cmu": [
+      {
+        "take": "79_79",
+        "sha256_bvh": "4b49773a1511dd0bd326118e3c653f8a1ca4e8074b499f806528b4d0de3ef473"
+      }
+    ],
+    "source": "CMU",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "heavy_box",
+    "ar": "حمل صندوق ثقيل",
+    "path": "Core/Body/heavy_box.res",
+    "sha256": "e6e5761d619ac9893fe330eef2ea30c6abf62b7bed765855c16dbd483d1147bb",
+    "frames": 121,
+    "fps": 24,
+    "duration": 5.0,
+    "animation": "Body_heavy_box/heavy_box",
+    "cmu": [
+      {
+        "take": "79_25",
+        "sha256_bvh": "e65b0aeddcf40f01bb82868655fadfccfdcaa1e5e32063155c6fc65d36e0014e"
+      }
+    ],
+    "source": "CMU",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "idle",
+    "ar": "وقوف هادئ",
+    "path": "Core/Body/idle.res",
+    "sha256": "33344e685224032f180ea2a0404fb174555c311860699a3a382c4be3e549d845",
+    "frames": 64,
+    "fps": 24,
+    "duration": 2.625,
+    "animation": "Body_idle/idle",
+    "source": "Episode 03",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "jacket",
+    "ar": "لبس جاكيت",
+    "path": "Core/Body/jacket.res",
+    "sha256": "7c246c12f6346f612a9fb91d6f68366709b7294477fa5efd94652c3124f5ab24",
+    "frames": 146,
+    "fps": 24,
+    "duration": 6.042,
+    "animation": "Body_jacket/jacket",
+    "cmu": [
+      {
+        "take": "79_23",
+        "sha256_bvh": "4730ac99f166f1f78a61fd4ff2c0f882c6da2fd82645a17012fa89a7f8e6f83e"
+      }
+    ],
+    "source": "CMU",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "laugh",
+    "ar": "ضحك",
+    "path": "Core/Body/laugh.res",
+    "sha256": "ba101128d34dbca4d0346b8a9daeba13354f185d514b80171fd7e3e00ba8c1c0",
+    "frames": 485,
+    "fps": 24,
+    "duration": 20.167,
+    "animation": "Body_laugh/laugh",
+    "cmu": [
+      {
+        "take": "13_14",
+        "sha256_bvh": "743dd4e8f497df33f8ce84182ab34710fe864fabb5e7ba21f3e220f7d11affcb"
+      }
+    ],
+    "source": "CMU",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "lean",
+    "ar": "ميل للأمام",
+    "path": "Core/Body/lean.res",
+    "sha256": "e3fd5058f45d403df8fd10954413e0fb8af54b5346fdd5cf1742eb91571a9bf7",
+    "frames": 64,
+    "fps": 24,
+    "duration": 2.625,
+    "animation": "Body_lean/lean",
+    "source": "Studio",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "listen",
+    "ar": "إنصات",
+    "path": "Core/Body/listen.res",
+    "sha256": "289f52785b4d1212221afa756f8c84a263b9a4fac0337213e5eeb5106bb87c34",
+    "frames": 64,
+    "fps": 24,
+    "duration": 2.625,
+    "animation": "Body_listen/listen",
+    "source": "Studio",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "mix",
+    "ar": "تقليب خليط",
+    "path": "Core/Body/mix.res",
+    "sha256": "f5425d48ffc6a788627e5b11b4df3046d971a64627100af12a1cfa88d08f36f4",
+    "frames": 133,
+    "fps": 24,
+    "duration": 5.5,
+    "animation": "Body_mix/mix",
+    "cmu": [
+      {
+        "take": "79_13",
+        "sha256_bvh": "9ae7e127d678e9d4cb7fb4842603ab642f14196d8ef82716dc89a5f895dd2515"
+      }
+    ],
+    "source": "CMU",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "no",
+    "ar": "رفض بالرأس",
+    "path": "Core/Body/no.res",
+    "sha256": "001df53e45797384cbaa10e48994bf5e656fd1037be1323a68ed592c2b27be2a",
+    "frames": 64,
+    "fps": 24,
+    "duration": 2.625,
+    "animation": "Body_no/no",
+    "source": "Studio",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "phone_answer",
+    "ar": "رد على التليفون",
+    "path": "Core/Body/phone_answer.res",
+    "sha256": "8515492dd42a94143d68126e6134623cf66ec69efe5d012d4b2d84ea11ab1a7b",
+    "frames": 104,
+    "fps": 24,
+    "duration": 4.292,
+    "animation": "Body_phone_answer/phone_answer",
+    "cmu": [
+      {
+        "take": "79_36",
+        "sha256_bvh": "b723e28a1c622496030027a38452287b5c8f5c362ad37c9fe5d32f5b968560bf"
+      }
+    ],
+    "source": "CMU",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "purchase",
+    "ar": "شراء",
+    "path": "Core/Body/purchase.res",
+    "sha256": "274870fb758e4dcb158272307abc8d0bda7bced80f428c0e0cd65789ffb0448b",
+    "frames": 144,
+    "fps": 24,
+    "duration": 5.958,
+    "animation": "Body_purchase/purchase",
+    "cmu": [
+      {
+        "take": "79_16",
+        "sha256_bvh": "dae3edf7a552050bea87b7d564cf3f5628ac6635a5579b54d219c664107dc12e"
+      }
+    ],
+    "source": "CMU",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "remote",
+    "ar": "تغيير قناة بالريموت",
+    "path": "Core/Body/remote.res",
+    "sha256": "e49e11f1abb14163064d128c1e867d6e3babff50e77c517704c8b85a03cefc36",
+    "frames": 258,
+    "fps": 24,
+    "duration": 10.708,
+    "animation": "Body_remote/remote",
+    "cmu": [
+      {
+        "take": "79_75",
+        "sha256_bvh": "f52a39c674870f4aa17b258025ba8ead27b7b21b7bf2ff38fb586fe978f545bc"
+      }
+    ],
+    "source": "CMU",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "ride",
+    "ar": "ركوب",
+    "path": "Core/Body/ride.res",
+    "sha256": "44f6765a3f4a044ce155aabad8c15730ad4f2e1a2521146ebe2d5bd486e8adc3",
+    "frames": 64,
+    "fps": 24,
+    "duration": 2.625,
+    "animation": "Body_ride/ride",
+    "source": "Episode 03",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "run",
+    "ar": "جري",
+    "path": "Core/Body/run.res",
+    "sha256": "4200a0997941c7ff5ed8efd568df857265349c79758f90534eaece07aa067c9e",
+    "frames": 64,
+    "fps": 24,
+    "duration": 2.625,
+    "animation": "Body_run/run",
+    "source": "Episode 03",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "sad",
+    "ar": "حزن",
+    "path": "Core/Body/sad.res",
+    "sha256": "673275b54e9fde80f537bce97f033f50a44df32422b530295cfb54b006d30912",
+    "frames": 216,
+    "fps": 24,
+    "duration": 8.958,
+    "animation": "Body_sad/sad",
+    "cmu": [
+      {
+        "take": "79_71",
+        "sha256_bvh": "a74d9effc9cfc947225b2274a0641b681b4a3b63de0132256d15115d5fce8c04"
+      }
+    ],
+    "source": "CMU",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "sandwich",
+    "ar": "أكل ساندويتش",
+    "path": "Core/Body/sandwich.res",
+    "sha256": "495150b1c59b93e506ce9c52ab31d3ec9cc6bb0063ac13d8845e05351835c154",
+    "frames": 175,
+    "fps": 24,
+    "duration": 7.25,
+    "animation": "Body_sandwich/sandwich",
+    "cmu": [
+      {
+        "take": "79_15",
+        "sha256_bvh": "70b5556be11ed352986bbcf64ff50c5d6a933ad96bc90f36e6ba2dac83045921"
+      }
+    ],
+    "source": "CMU",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "search",
+    "ar": "بحث بالنظر",
+    "path": "Core/Body/search.res",
+    "sha256": "96bb777c39293ec6eb6435de0bd6c1d65b1ded385928528508c20758e197a3d6",
+    "frames": 64,
+    "fps": 24,
+    "duration": 2.625,
+    "animation": "Body_search/search",
+    "source": "Studio",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "shrug",
+    "ar": "هز الكتفين",
+    "path": "Core/Body/shrug.res",
+    "sha256": "9a348e563d4605435132954f4a3031e73181696897c55c35586e8607ed19b105",
+    "frames": 64,
+    "fps": 24,
+    "duration": 2.625,
+    "animation": "Body_shrug/shrug",
+    "source": "Studio",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "sit",
+    "ar": "جلوس",
+    "path": "Core/Body/sit.res",
+    "sha256": "41d2770d7d613a62c3e547074f805c1cd7ad36cf0ce42803f1e0065a46cf0b4a",
+    "frames": 64,
+    "fps": 24,
+    "duration": 2.625,
+    "animation": "Body_sit/sit",
+    "source": "Episode 03",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "slice_bread",
+    "ar": "تقطيع عيش",
+    "path": "Core/Body/slice_bread.res",
+    "sha256": "49162dc86d71e3d658b02bdb6cc6aa521b11887e8763ab3216de438bf6d35cc9",
+    "frames": 168,
+    "fps": 24,
+    "duration": 6.958,
+    "animation": "Body_slice_bread/slice_bread",
+    "cmu": [
+      {
+        "take": "79_09",
+        "sha256_bvh": "9775aa75f4bfcd3e1f1316e0e58df43ed9764e8e18ac4d8c126dcfbadade97ae"
+      }
+    ],
+    "source": "CMU",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "sneak",
+    "ar": "تسلل",
+    "path": "Core/Body/sneak.res",
+    "sha256": "708ae12cb85c17871b24c91af78d56f3ef8af73b229174cbe7c4f73ca9e91916",
+    "frames": 1271,
+    "fps": 24,
+    "duration": 52.917,
+    "animation": "Body_sneak/sneak",
+    "cmu": [
+      {
+        "take": "17_03",
+        "sha256_bvh": "b6f6230023fec96c27a489d442eac6c541f2c1540b5be5df9ada325dca32ca38"
+      }
+    ],
+    "source": "CMU",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "soup",
+    "ar": "أكل شوربة",
+    "path": "Core/Body/soup.res",
+    "sha256": "b41eb57f7ed4bf4f8dfffd3a33f951889d0bb03db46e56e1f39be7f95404282f",
+    "frames": 159,
+    "fps": 24,
+    "duration": 6.583,
+    "animation": "Body_soup/soup",
+    "cmu": [
+      {
+        "take": "79_42",
+        "sha256_bvh": "e615cef925180a2fac29cc4aac1388888cf5da334b7c39181d7d02afb98215a8"
+      }
+    ],
+    "source": "CMU",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "stretch",
+    "ar": "تمدد",
+    "path": "Core/Body/stretch.res",
+    "sha256": "3aa87e49bc2bddd46fda5473be2533133c79db29277cf710ead983bae3f1c7a9",
+    "frames": 64,
+    "fps": 24,
+    "duration": 2.625,
+    "animation": "Body_stretch/stretch",
+    "source": "Studio",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "stroll",
+    "ar": "تمشية",
+    "path": "Core/Body/stroll.res",
+    "sha256": "7d284964a9e55368a78667625db71cba743340c28b23d85811146c66a7f03e64",
+    "frames": 96,
+    "fps": 24,
+    "duration": 3.958,
+    "animation": "Body_stroll/stroll",
+    "cmu": [
+      {
+        "take": "07_04"
+      }
+    ],
+    "source": "Episode 05",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "sweep",
+    "ar": "كنس",
+    "path": "Core/Body/sweep.res",
+    "sha256": "1943ed017f0e3a7b25721cc085ce145f997b9e0dc2e0061545c48107a104901d",
+    "frames": 128,
+    "fps": 24,
+    "duration": 5.292,
+    "animation": "Body_sweep/sweep",
+    "cmu": [
+      {
+        "take": "79_55",
+        "sha256_bvh": "816bd81c9fd02fa07ce73970c530aefaa6a861ac7ea17096ec43a24e310c0705"
+      }
+    ],
+    "source": "CMU",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "teeth",
+    "ar": "غسيل الأسنان",
+    "path": "Core/Body/teeth.res",
+    "sha256": "3ec2766d1730083ec8b6c57ace21848d99dbef46f87bd7857ba69e0f9ae22e2f",
+    "frames": 188,
+    "fps": 24,
+    "duration": 7.792,
+    "animation": "Body_teeth/teeth",
+    "cmu": [
+      {
+        "take": "79_81",
+        "sha256_bvh": "c371219b2a64452251d5c930699a51232cf4854f704da8ccbb46c8795ef2b026"
+      }
+    ],
+    "source": "CMU",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "typing",
+    "ar": "كتابة على الكيبورد",
+    "path": "Core/Body/typing.res",
+    "sha256": "2ceeb017a9ebf542085d5e0301c6879e79795a0b6f74987953c33bc72c540d5d",
+    "frames": 210,
+    "fps": 24,
+    "duration": 8.708,
+    "animation": "Body_typing/typing",
+    "cmu": [
+      {
+        "take": "79_85",
+        "sha256_bvh": "410a490550951e2d3ff6621bad8797c7fcf88ca67a25f90d3bc3ffee7ae56101"
+      }
+    ],
+    "source": "CMU",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "victory",
+    "ar": "احتفال بالفوز",
+    "path": "Core/Body/victory.res",
+    "sha256": "50e5613efe3bbd41d328bef0f147d978aca24b26ba62e63b92c5d673b6b0d512",
+    "frames": 64,
+    "fps": 24,
+    "duration": 2.625,
+    "animation": "Body_victory/victory",
+    "source": "Studio",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "walk",
+    "ar": "مشي",
+    "path": "Core/Body/walk.res",
+    "sha256": "e8bda720ab75d2c96c8b9152e6a50beb3f40c5a2a5032e847b0509e7bcf5b79a",
+    "frames": 64,
+    "fps": 24,
+    "duration": 2.625,
+    "animation": "Body_walk/walk",
+    "source": "Episode 03",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "walk_cycle",
+    "ar": "دورة مشي مسجلة",
+    "path": "Core/Body/walk_cycle.res",
+    "sha256": "e412faedd90cdc340d309c423b6ac60268e0659f8e852e238e7cca6d06f6e25a",
+    "frames": 96,
+    "fps": 24,
+    "duration": 3.958,
+    "animation": "Body_walk_cycle/walk_cycle",
+    "cmu": [
+      {
+        "take": "07_01"
+      }
+    ],
+    "source": "Episode 05",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "water",
+    "ar": "شرب مياه",
+    "path": "Core/Body/water.res",
+    "sha256": "cac507cc4a160a6da018a8ad159a887166c89d10aece5c489b3f241d714223a4",
+    "frames": 109,
+    "fps": 24,
+    "duration": 4.5,
+    "animation": "Body_water/water",
+    "cmu": [
+      {
+        "take": "79_38",
+        "sha256_bvh": "ba49954cb42ff35be0589f7f1d459717e6aad1cb886ed0f1ca4db30d68a47a6d"
+      }
+    ],
+    "source": "CMU",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "wave",
+    "ar": "تلويح بالذراعين",
+    "path": "Core/Body/wave.res",
+    "sha256": "291eca68a93d491f7fa1c2b3461b31613a0e3ab6c8b224f66e5ce5ab328bf0b7",
+    "frames": 64,
+    "fps": 24,
+    "duration": 2.625,
+    "animation": "Body_wave/wave",
+    "source": "Episode 03",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "window",
+    "ar": "مسح شباك",
+    "path": "Core/Body/window.res",
+    "sha256": "d71ed6a9a4338df33b7e9669682a8efc22c6d954ff633947920ad330685aa2d7",
+    "frames": 171,
+    "fps": 24,
+    "duration": 7.083,
+    "animation": "Body_window/window",
+    "cmu": [
+      {
+        "take": "79_44",
+        "sha256_bvh": "4145d1f2965bc154aece76fe606f62fab117e94b2d355e1dd774d57a9e77ad00"
+      }
+    ],
+    "source": "CMU",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Body",
+    "id": "yes",
+    "ar": "موافقة بالرأس",
+    "path": "Core/Body/yes.res",
+    "sha256": "b995f96c4da7e7c79797352224d63873f5a0d052378de9651872384f0270fb39",
+    "frames": 64,
+    "fps": 24,
+    "duration": 2.625,
+    "animation": "Body_yes/yes",
+    "source": "Studio",
+    "note": "حركة في مكانها. اضبط الإزاحة والأدوات وارتفاع المقعد حسب المشهد."
+  },
+  {
+    "group": "Pair",
+    "id": "argument",
+    "ar": "جدال",
+    "path": "Core/Pair/argument.res",
+    "sha256": "e5ab48aaa8ab0ac03a5d810cbc3e178ffc7bc13e2e19b67e92d18c5f8c6d7113",
+    "frames": 361,
+    "fps": 24,
+    "duration": 15.0,
+    "animation": "Pair_argument/argument",
+    "cmu": [
+      {
+        "take": "18_10",
+        "sha256_bvh": "5dd2d8c4985e0b56c352f1276a428bf10f81f698baa791840ef10528b7d093a8"
+      },
+      {
+        "take": "19_10",
+        "sha256_bvh": "12634f85d73a5790752a94f3d8112d14971dae88405fce792436696aff7dd63c"
+      }
+    ],
+    "source": "CMU",
+    "note": "تفاعل متزامن على Duo. حافظ على المقاس وموقع الطرفين داخل المشهد."
+  },
+  {
+    "group": "Pair",
+    "id": "bow_together",
+    "ar": "تحية بانحناءة",
+    "path": "Core/Pair/bow_together.res",
+    "sha256": "e70effd2770416080a4526548fb224ca7b1355fcb6830e887cd5c41b5db3592a",
+    "frames": 65,
+    "fps": 24,
+    "duration": 2.667,
+    "animation": "Pair_bow_together/bow_together",
+    "source": "Studio",
+    "note": "تفاعل متزامن على Duo. حافظ على المقاس وموقع الطرفين داخل المشهد."
+  },
+  {
+    "group": "Pair",
+    "id": "celebrate",
+    "ar": "احتفال مشترك",
+    "path": "Core/Pair/celebrate.res",
+    "sha256": "a46c0ff36ce7173d829eeb17d6f133bea5992d5a60a15da3b21c8517f4c41c8f",
+    "frames": 65,
+    "fps": 24,
+    "duration": 2.667,
+    "animation": "Pair_celebrate/celebrate",
+    "source": "Studio",
+    "note": "تفاعل متزامن على Duo. حافظ على المقاس وموقع الطرفين داخل المشهد."
+  },
+  {
+    "group": "Pair",
+    "id": "chicken_dance",
+    "ar": "رقصة مشتركة",
+    "path": "Core/Pair/chicken_dance.res",
+    "sha256": "6ff126f5624ff15cdeee6a22c1cf2702ddc4d680c851e58db38df95296914c6d",
+    "frames": 308,
+    "fps": 24,
+    "duration": 12.792,
+    "animation": "Pair_chicken_dance/chicken_dance",
+    "cmu": [
+      {
+        "take": "18_15",
+        "sha256_bvh": "6752442b599d8ca5428c51c2a32c4f22926239c8217455c3e3f214a1558a57ff"
+      },
+      {
+        "take": "19_15",
+        "sha256_bvh": "c94962079534acea8d54925d57f0784bee903f24f6895815fbb12ad4f1acc6e9"
+      }
+    ],
+    "source": "CMU",
+    "note": "تفاعل متزامن على Duo. حافظ على المقاس وموقع الطرفين داخل المشهد."
+  },
+  {
+    "group": "Pair",
+    "id": "explain",
+    "ar": "شرح بالإيد",
+    "path": "Core/Pair/explain.res",
+    "sha256": "a30cf740153971f7da220e67745bf528cadec32228152bd90d4eaf9286fa4f0d",
+    "frames": 418,
+    "fps": 24,
+    "duration": 17.375,
+    "animation": "Pair_explain/explain",
+    "cmu": [
+      {
+        "take": "18_08",
+        "sha256_bvh": "b57e6ba15cf2bde4e6e4233da53425dde6d91952fb2bff17a89c5fce18a1a0ce"
+      },
+      {
+        "take": "19_08",
+        "sha256_bvh": "ec71249b3b3315325a57268e3d26b8b06fc895007573d60b78a9805e3295b845"
+      }
+    ],
+    "source": "CMU",
+    "note": "تفاعل متزامن على Duo. حافظ على المقاس وموقع الطرفين داخل المشهد."
+  },
+  {
+    "group": "Pair",
+    "id": "fist_bump",
+    "ar": "تحية بالقبضة",
+    "path": "Core/Pair/fist_bump.res",
+    "sha256": "6905b78ae316a53102f6a7027d828b9ddad6a9df1eb9c52d15ac570c50a493b4",
+    "frames": 65,
+    "fps": 24,
+    "duration": 2.667,
+    "animation": "Pair_fist_bump/fist_bump",
+    "source": "Studio",
+    "note": "تفاعل متزامن على Duo. حافظ على المقاس وموقع الطرفين داخل المشهد."
+  },
+  {
+    "group": "Pair",
+    "id": "greet_wave",
+    "ar": "تلويح متبادل",
+    "path": "Core/Pair/greet_wave.res",
+    "sha256": "f36ff6a9e30891b733959cdcb277c87da1d445b0f8f0d640a9b9845d6faf490f",
+    "frames": 65,
+    "fps": 24,
+    "duration": 2.667,
+    "animation": "Pair_greet_wave/greet_wave",
+    "source": "Studio",
+    "note": "تفاعل متزامن على Duo. حافظ على المقاس وموقع الطرفين داخل المشهد."
+  },
+  {
+    "group": "Pair",
+    "id": "handshake",
+    "ar": "مصافحة",
+    "path": "Core/Pair/handshake.res",
+    "sha256": "391f853884b87a941e83492ec06bb5ab835d58c6a07d12d1de7c13fc7944e414",
+    "frames": 65,
+    "fps": 24,
+    "duration": 2.667,
+    "animation": "Pair_handshake/handshake",
+    "source": "Studio",
+    "note": "تفاعل متزامن على Duo. حافظ على المقاس وموقع الطرفين داخل المشهد."
+  },
+  {
+    "group": "Pair",
+    "id": "high_five",
+    "ar": "كف عالي",
+    "path": "Core/Pair/high_five.res",
+    "sha256": "bca6b9c8a18cf47634491f4dde859608c383b42e00bea2375cf9f4663707b58b",
+    "frames": 65,
+    "fps": 24,
+    "duration": 2.667,
+    "animation": "Pair_high_five/high_five",
+    "source": "Studio",
+    "note": "تفاعل متزامن على Duo. حافظ على المقاس وموقع الطرفين داخل المشهد."
+  },
+  {
+    "group": "Pair",
+    "id": "low_five",
+    "ar": "كف منخفض",
+    "path": "Core/Pair/low_five.res",
+    "sha256": "9a62d8c4abe5d0335dc557cf62f91d564bfdc8c3478a2d982c83955f94adba9f",
+    "frames": 65,
+    "fps": 24,
+    "duration": 2.667,
+    "animation": "Pair_low_five/low_five",
+    "source": "Studio",
+    "note": "تفاعل متزامن على Duo. حافظ على المقاس وموقع الطرفين داخل المشهد."
+  },
+  {
+    "group": "Pair",
+    "id": "march",
+    "ar": "مشية عسكرية",
+    "path": "Core/Pair/march.res",
+    "sha256": "3ff03687d44f7e3513a9fee1d0078e09ba9ab05bfae4c3e5526333161eb84636",
+    "frames": 58,
+    "fps": 24,
+    "duration": 2.375,
+    "animation": "Pair_march/march",
+    "cmu": [
+      {
+        "take": "20_06",
+        "sha256_bvh": "1fe9bd2d4d0655e8f16fb8de256f66b959298e82081bc37b6f8d4f6be9d9e4f2"
+      },
+      {
+        "take": "21_06",
+        "sha256_bvh": "b20b91403a573eee8fea61ee8ab139f94d2948a543721533e19caf3781fb838b"
+      }
+    ],
+    "source": "CMU",
+    "note": "تفاعل متزامن على Duo. حافظ على المقاس وموقع الطرفين داخل المشهد."
+  },
+  {
+    "group": "Pair",
+    "id": "sync_walk",
+    "ar": "مشي متزامن",
+    "path": "Core/Pair/sync_walk.res",
+    "sha256": "dd2622a4265f0b0c8b1d5f335f68db672fc94bfaa07864e349afd0c727db1691",
+    "frames": 50,
+    "fps": 24,
+    "duration": 2.042,
+    "animation": "Pair_sync_walk/sync_walk",
+    "cmu": [
+      {
+        "take": "20_04",
+        "sha256_bvh": "446b13015be9041af54574cf848c163837c4dab55312423a05570c4ed47799eb"
+      },
+      {
+        "take": "21_04",
+        "sha256_bvh": "eecae939ff6123aa4a5d0931771b87ac7330a47dcd2aa02332e74fef95dd8e7b"
+      }
+    ],
+    "source": "CMU",
+    "note": "تفاعل متزامن على Duo. حافظ على المقاس وموقع الطرفين داخل المشهد."
+  },
+  {
+    "group": "Pair",
+    "id": "walk_talk",
+    "ar": "مشْي وكلام",
+    "path": "Core/Pair/walk_talk.res",
+    "sha256": "9c9304b999487a2cd33b26464f54f8c14cb6e7e891d3c781754020966dba8ede",
+    "frames": 47,
+    "fps": 24,
+    "duration": 1.917,
+    "animation": "Pair_walk_talk/walk_talk",
+    "cmu": [
+      {
+        "take": "18_09",
+        "sha256_bvh": "4f275ce0ee30fbe91bfcc74dbdd98fd8260763f21baa9df279ade2a2710b670b"
+      },
+      {
+        "take": "19_09",
+        "sha256_bvh": "6587116fc5acb95d8e8a7f181acf74ea425b5198063719a73fc230a0c279e146"
+      }
+    ],
+    "source": "CMU",
+    "note": "تفاعل متزامن على Duo. حافظ على المقاس وموقع الطرفين داخل المشهد."
+  },
+  {
+    "group": "Pair",
+    "id": "whisper",
+    "ar": "همس",
+    "path": "Core/Pair/whisper.res",
+    "sha256": "05fac960f639d78e51ce379e54ebd0e193a3b3e9df66715dd3490f5ccc460061",
+    "frames": 65,
+    "fps": 24,
+    "duration": 2.667,
+    "animation": "Pair_whisper/whisper",
+    "source": "Studio",
+    "note": "تفاعل متزامن على Duo. حافظ على المقاس وموقع الطرفين داخل المشهد."
+  },
+  {
+    "group": "Pair",
+    "id": "zombie",
+    "ar": "مشية زومبي",
+    "path": "Core/Pair/zombie.res",
+    "sha256": "b679a3a0454693348bccb118eccd3c2227be0c7708e9fd93213a731d6b28d4b3",
+    "frames": 43,
+    "fps": 24,
+    "duration": 1.75,
+    "animation": "Pair_zombie/zombie",
+    "cmu": [
+      {
+        "take": "20_08",
+        "sha256_bvh": "5b7dc6e68de1f4fd4c2c81d6a51962bd187af58a95eebc5af4c8fc5c2cf2053d"
+      },
+      {
+        "take": "21_08",
+        "sha256_bvh": "273beea1c62cceb48c3fc77730f1c4d1f089772cff3c23f1b0c164c3dd1cf1c5"
+      }
+    ],
+    "source": "CMU",
+    "note": "تفاعل متزامن على Duo. حافظ على المقاس وموقع الطرفين داخل المشهد."
+  },
+  {
+    "group": "Face",
+    "id": "annoyed",
+    "ar": "ضيق",
+    "path": "Core/Face/annoyed.res",
+    "sha256": "e166e31ba5d799302dd2b7c1bf3b89061b963c67ca332e589441078943aed2a8",
+    "frames": 37,
+    "fps": 24,
+    "duration": 1.5,
+    "animation": "Face_annoyed/annoyed",
+    "source": "Studio",
+    "note": "يتحرك الوجه من الوضع المحايد ويعود إليه. راجع مسار الفم عند إضافة الحوار."
+  },
+  {
+    "group": "Face",
+    "id": "confused",
+    "ar": "حيرة",
+    "path": "Core/Face/confused.res",
+    "sha256": "d28e1d31f673a70dd470e16aa9f5b5cfdb631550d6f21e0a0354ae132b964f40",
+    "frames": 37,
+    "fps": 24,
+    "duration": 1.5,
+    "animation": "Face_confused/confused",
+    "source": "Studio",
+    "note": "يتحرك الوجه من الوضع المحايد ويعود إليه. راجع مسار الفم عند إضافة الحوار."
+  },
+  {
+    "group": "Face",
+    "id": "delight",
+    "ar": "فرحة كبيرة",
+    "path": "Core/Face/delight.res",
+    "sha256": "90a7447eea4d17a6d57d2c13cf0d6dcddd6ee123953d95a89c866d8a932df569",
+    "frames": 37,
+    "fps": 24,
+    "duration": 1.5,
+    "animation": "Face_delight/delight",
+    "source": "Studio",
+    "note": "يتحرك الوجه من الوضع المحايد ويعود إليه. راجع مسار الفم عند إضافة الحوار."
+  },
+  {
+    "group": "Face",
+    "id": "doubt",
+    "ar": "تردد",
+    "path": "Core/Face/doubt.res",
+    "sha256": "d9861c2fc70d8658c58596bf7d0e72a7a4fbce760479c900012597567ed65a5f",
+    "frames": 37,
+    "fps": 24,
+    "duration": 1.5,
+    "animation": "Face_doubt/doubt",
+    "source": "Studio",
+    "note": "يتحرك الوجه من الوضع المحايد ويعود إليه. راجع مسار الفم عند إضافة الحوار."
+  },
+  {
+    "group": "Face",
+    "id": "focus",
+    "ar": "تركيز",
+    "path": "Core/Face/focus.res",
+    "sha256": "6addee9aaba3bd35cd6ac9bd16396d98451a7c4d671939a11dedc6434f1de59e",
+    "frames": 37,
+    "fps": 24,
+    "duration": 1.5,
+    "animation": "Face_focus/focus",
+    "source": "Episode 03 adaptation",
+    "note": "يتحرك الوجه من الوضع المحايد ويعود إليه. راجع مسار الفم عند إضافة الحوار."
+  },
+  {
+    "group": "Face",
+    "id": "furious",
+    "ar": "غضب شديد",
+    "path": "Core/Face/furious.res",
+    "sha256": "ba245a6805154044b65b7f37909fd600cf432d1f1335752eb0d28407ee3d5230",
+    "frames": 37,
+    "fps": 24,
+    "duration": 1.5,
+    "animation": "Face_furious/furious",
+    "source": "Studio",
+    "note": "يتحرك الوجه من الوضع المحايد ويعود إليه. راجع مسار الفم عند إضافة الحوار."
+  },
+  {
+    "group": "Face",
+    "id": "guilty",
+    "ar": "إحساس بالذنب",
+    "path": "Core/Face/guilty.res",
+    "sha256": "6926d51167a62d9817fd5bc1ab4e9920587efcedba78e338f8e2eb4252e7d517",
+    "frames": 37,
+    "fps": 24,
+    "duration": 1.5,
+    "animation": "Face_guilty/guilty",
+    "source": "Studio",
+    "note": "يتحرك الوجه من الوضع المحايد ويعود إليه. راجع مسار الفم عند إضافة الحوار."
+  },
+  {
+    "group": "Face",
+    "id": "happy",
+    "ar": "سعادة",
+    "path": "Core/Face/happy.res",
+    "sha256": "766a1c8150607123d90f9623f44df07a3378869ea3a6be180e92bafbdbd8d602",
+    "frames": 37,
+    "fps": 24,
+    "duration": 1.5,
+    "animation": "Face_happy/happy",
+    "source": "Episode 03 adaptation",
+    "note": "يتحرك الوجه من الوضع المحايد ويعود إليه. راجع مسار الفم عند إضافة الحوار."
+  },
+  {
+    "group": "Face",
+    "id": "laugh",
+    "ar": "ضحكة",
+    "path": "Core/Face/laugh.res",
+    "sha256": "ec3bb17659f8e6fc5052e03a4a7a09d9bc7eb0ddfb26be9601eab94e474d96c9",
+    "frames": 37,
+    "fps": 24,
+    "duration": 1.5,
+    "animation": "Face_laugh/laugh",
+    "source": "Studio",
+    "note": "يتحرك الوجه من الوضع المحايد ويعود إليه. راجع مسار الفم عند إضافة الحوار."
+  },
+  {
+    "group": "Face",
+    "id": "neutral",
+    "ar": "محايد",
+    "path": "Core/Face/neutral.res",
+    "sha256": "8713fa2802d0e6cfe0fcd8fb4fef3288f7d1399ff52dcaa03679355cce50b463",
+    "frames": 37,
+    "fps": 24,
+    "duration": 1.5,
+    "animation": "Face_neutral/neutral",
+    "source": "Episode 03 adaptation",
+    "note": "يتحرك الوجه من الوضع المحايد ويعود إليه. راجع مسار الفم عند إضافة الحوار."
+  },
+  {
+    "group": "Face",
+    "id": "relief",
+    "ar": "ارتياح",
+    "path": "Core/Face/relief.res",
+    "sha256": "3bb6f5cde7c454896992ca82fb7c2712b95b8ede1627d0e90a019f4fd5a8042a",
+    "frames": 37,
+    "fps": 24,
+    "duration": 1.5,
+    "animation": "Face_relief/relief",
+    "source": "Studio",
+    "note": "يتحرك الوجه من الوضع المحايد ويعود إليه. راجع مسار الفم عند إضافة الحوار."
+  },
+  {
+    "group": "Face",
+    "id": "sad",
+    "ar": "حزن",
+    "path": "Core/Face/sad.res",
+    "sha256": "09b717162b38be3f5cce158460fcd182b8fe6a7feed5bf18f50cf6bf4a3c4f20",
+    "frames": 37,
+    "fps": 24,
+    "duration": 1.5,
+    "animation": "Face_sad/sad",
+    "source": "Episode 03 adaptation",
+    "note": "يتحرك الوجه من الوضع المحايد ويعود إليه. راجع مسار الفم عند إضافة الحوار."
+  },
+  {
+    "group": "Face",
+    "id": "shock",
+    "ar": "صدمة",
+    "path": "Core/Face/shock.res",
+    "sha256": "91fa5e5bf04c901c689c5c7d303212ccb150b0887cb5d9bf70afffd01a5df357",
+    "frames": 37,
+    "fps": 24,
+    "duration": 1.5,
+    "animation": "Face_shock/shock",
+    "source": "Episode 03 adaptation",
+    "note": "يتحرك الوجه من الوضع المحايد ويعود إليه. راجع مسار الفم عند إضافة الحوار."
+  },
+  {
+    "group": "Face",
+    "id": "sleepy",
+    "ar": "نعاس",
+    "path": "Core/Face/sleepy.res",
+    "sha256": "09789be9f8515d52d9aa7f2a3b18d0119809adbff410726e20a185f1cc4ed365",
+    "frames": 37,
+    "fps": 24,
+    "duration": 1.5,
+    "animation": "Face_sleepy/sleepy",
+    "source": "Studio",
+    "note": "يتحرك الوجه من الوضع المحايد ويعود إليه. راجع مسار الفم عند إضافة الحوار."
+  },
+  {
+    "group": "Face",
+    "id": "smirk",
+    "ar": "ابتسامة ساخرة",
+    "path": "Core/Face/smirk.res",
+    "sha256": "6f1430afb83739484ca5d5442df2f37d3ef6751ef1d8dbc4971f6d505ccffe22",
+    "frames": 37,
+    "fps": 24,
+    "duration": 1.5,
+    "animation": "Face_smirk/smirk",
+    "source": "Studio",
+    "note": "يتحرك الوجه من الوضع المحايد ويعود إليه. راجع مسار الفم عند إضافة الحوار."
+  },
+  {
+    "group": "Face",
+    "id": "surprised",
+    "ar": "دهشة",
+    "path": "Core/Face/surprised.res",
+    "sha256": "11039f1eac21e796b908834e5975e80ef684335186fa5a5bbc29e8a27f4f3230",
+    "frames": 37,
+    "fps": 24,
+    "duration": 1.5,
+    "animation": "Face_surprised/surprised",
+    "source": "Studio",
+    "note": "يتحرك الوجه من الوضع المحايد ويعود إليه. راجع مسار الفم عند إضافة الحوار."
+  },
+  {
+    "group": "Face",
+    "id": "suspicious",
+    "ar": "شك",
+    "path": "Core/Face/suspicious.res",
+    "sha256": "652edabc243e18b10d9ed078f877dd928e49600f1a58b984a78c09b515c323ae",
+    "frames": 37,
+    "fps": 24,
+    "duration": 1.5,
+    "animation": "Face_suspicious/suspicious",
+    "source": "Studio",
+    "note": "يتحرك الوجه من الوضع المحايد ويعود إليه. راجع مسار الفم عند إضافة الحوار."
+  },
+  {
+    "group": "Face",
+    "id": "wink",
+    "ar": "غمزة",
+    "path": "Core/Face/wink.res",
+    "sha256": "86a6ca1ec4492498604bc305380dda4315844f2d5f38be6579cc86ca51b0e9e6",
+    "frames": 37,
+    "fps": 24,
+    "duration": 1.5,
+    "animation": "Face_wink/wink",
+    "source": "Studio",
+    "note": "يتحرك الوجه من الوضع المحايد ويعود إليه. راجع مسار الفم عند إضافة الحوار."
+  },
+  {
+    "group": "Face",
+    "id": "worried",
+    "ar": "قلق",
+    "path": "Core/Face/worried.res",
+    "sha256": "f0cbfde1b5c4fed10f4def3c7d352ea0efd05def69d9bc7a96886ebad996ee79",
+    "frames": 37,
+    "fps": 24,
+    "duration": 1.5,
+    "animation": "Face_worried/worried",
+    "source": "Studio",
+    "note": "يتحرك الوجه من الوضع المحايد ويعود إليه. راجع مسار الفم عند إضافة الحوار."
+  },
+  {
+    "group": "Face",
+    "id": "yawn",
+    "ar": "تثاؤب",
+    "path": "Core/Face/yawn.res",
+    "sha256": "cf7114523a7da28ecef04794f410a8d974c608d688ccedb6d78df730d3c8e20c",
+    "frames": 37,
+    "fps": 24,
+    "duration": 1.5,
+    "animation": "Face_yawn/yawn",
+    "source": "Studio",
+    "note": "يتحرك الوجه من الوضع المحايد ويعود إليه. راجع مسار الفم عند إضافة الحوار."
+  },
+  {
+    "group": "Hand",
+    "id": "balance",
+    "ar": "حفظ التوازن",
+    "path": "Core/Hand/balance.res",
+    "sha256": "a77f79a462aca72be595cc9f775fb0d2ee7de07da7fbd8468f9f500de1b6a230",
+    "frames": 49,
+    "fps": 24,
+    "duration": 2.0,
+    "animation": "Hand_balance/balance",
+    "source": "Studio",
+    "note": "المسار يشمل الذراعين والرسغين. الكف كتلة واحدة."
+  },
+  {
+    "group": "Hand",
+    "id": "beckon",
+    "ar": "تعالى",
+    "path": "Core/Hand/beckon.res",
+    "sha256": "ad68f9d17547fefa7a11dfff5c969dab2e0389750d18d2362f12094badbed6bd",
+    "frames": 49,
+    "fps": 24,
+    "duration": 2.0,
+    "animation": "Hand_beckon/beckon",
+    "source": "Studio",
+    "note": "المسار يشمل الذراعين والرسغين. الكف كتلة واحدة."
+  },
+  {
+    "group": "Hand",
+    "id": "conduct",
+    "ar": "إشارة إيقاعية",
+    "path": "Core/Hand/conduct.res",
+    "sha256": "35b1b813a08e94b961401895f980233fae9ca96bf13e2b12d2f29dec390f8b69",
+    "frames": 49,
+    "fps": 24,
+    "duration": 2.0,
+    "animation": "Hand_conduct/conduct",
+    "source": "Studio",
+    "note": "المسار يشمل الذراعين والرسغين. الكف كتلة واحدة."
+  },
+  {
+    "group": "Hand",
+    "id": "dismiss",
+    "ar": "صرف النظر",
+    "path": "Core/Hand/dismiss.res",
+    "sha256": "4e9ff4168b34dc1267ede82aa15d5d048a36df8f3496713f0d04f713fe0b2e48",
+    "frames": 49,
+    "fps": 24,
+    "duration": 2.0,
+    "animation": "Hand_dismiss/dismiss",
+    "source": "Studio",
+    "note": "المسار يشمل الذراعين والرسغين. الكف كتلة واحدة."
+  },
+  {
+    "group": "Hand",
+    "id": "hello",
+    "ar": "تلويح",
+    "path": "Core/Hand/hello.res",
+    "sha256": "3b949bcf61160006d783776fdd8c4d86b28d6c031e4b96a2cb1c8e3b4baf8c07",
+    "frames": 49,
+    "fps": 24,
+    "duration": 2.0,
+    "animation": "Hand_hello/hello",
+    "source": "Studio",
+    "note": "المسار يشمل الذراعين والرسغين. الكف كتلة واحدة."
+  },
+  {
+    "group": "Hand",
+    "id": "knock",
+    "ar": "خبط على الباب",
+    "path": "Core/Hand/knock.res",
+    "sha256": "ad662d194b602914052600417e69885457aa1fccaeab0fe01c9c8ec956605521",
+    "frames": 49,
+    "fps": 24,
+    "duration": 2.0,
+    "animation": "Hand_knock/knock",
+    "source": "Studio",
+    "note": "المسار يشمل الذراعين والرسغين. الكف كتلة واحدة."
+  },
+  {
+    "group": "Hand",
+    "id": "left_raise",
+    "ar": "رفع الشمال",
+    "path": "Core/Hand/left_raise.res",
+    "sha256": "f4b407f2e1773e48f171d35fc4db800e9ac4e1b74dd694ae0e53e2e28925a7d6",
+    "frames": 49,
+    "fps": 24,
+    "duration": 2.0,
+    "animation": "Hand_left_raise/left_raise",
+    "source": "Studio",
+    "note": "المسار يشمل الذراعين والرسغين. الكف كتلة واحدة."
+  },
+  {
+    "group": "Hand",
+    "id": "offer",
+    "ar": "تقديم شيء",
+    "path": "Core/Hand/offer.res",
+    "sha256": "0230b56e02242e74293e9772b82adad44aeca73654576e322253e02d74537ac5",
+    "frames": 49,
+    "fps": 24,
+    "duration": 2.0,
+    "animation": "Hand_offer/offer",
+    "source": "Studio",
+    "note": "المسار يشمل الذراعين والرسغين. الكف كتلة واحدة."
+  },
+  {
+    "group": "Hand",
+    "id": "plead",
+    "ar": "رجاء",
+    "path": "Core/Hand/plead.res",
+    "sha256": "71063edac86bec5b864d3404c70cf5e1ea2bce2b30570d250487148fc0159f0e",
+    "frames": 49,
+    "fps": 24,
+    "duration": 2.0,
+    "animation": "Hand_plead/plead",
+    "source": "Studio",
+    "note": "المسار يشمل الذراعين والرسغين. الكف كتلة واحدة."
+  },
+  {
+    "group": "Hand",
+    "id": "push",
+    "ar": "دفع باليدين",
+    "path": "Core/Hand/push.res",
+    "sha256": "4fcb954507d56a30bb1d493154887256c04cce733411acec340697615aaf293b",
+    "frames": 49,
+    "fps": 24,
+    "duration": 2.0,
+    "animation": "Hand_push/push",
+    "source": "Studio",
+    "note": "المسار يشمل الذراعين والرسغين. الكف كتلة واحدة."
+  },
+  {
+    "group": "Hand",
+    "id": "reach_down",
+    "ar": "مد اليد لأسفل",
+    "path": "Core/Hand/reach_down.res",
+    "sha256": "cca7ab4176b651d4fe4ffeb14891573cd2a3162e87c0f4502f05ef2e34ed05cb",
+    "frames": 49,
+    "fps": 24,
+    "duration": 2.0,
+    "animation": "Hand_reach_down/reach_down",
+    "source": "Studio",
+    "note": "المسار يشمل الذراعين والرسغين. الكف كتلة واحدة."
+  },
+  {
+    "group": "Hand",
+    "id": "request",
+    "ar": "طلب شيء",
+    "path": "Core/Hand/request.res",
+    "sha256": "53928f6c67a05f5591868049ed3ef2dd76d098bcd8ae3f1dd3ed86b43571288f",
+    "frames": 49,
+    "fps": 24,
+    "duration": 2.0,
+    "animation": "Hand_request/request",
+    "source": "Studio",
+    "note": "المسار يشمل الذراعين والرسغين. الكف كتلة واحدة."
+  },
+  {
+    "group": "Hand",
+    "id": "salute",
+    "ar": "تحية عسكرية",
+    "path": "Core/Hand/salute.res",
+    "sha256": "baf85a1b59a70eac5518031526c8116d223298485a1ee26481499e1e746290a8",
+    "frames": 49,
+    "fps": 24,
+    "duration": 2.0,
+    "animation": "Hand_salute/salute",
+    "source": "Studio",
+    "note": "المسار يشمل الذراعين والرسغين. الكف كتلة واحدة."
+  },
+  {
+    "group": "Hand",
+    "id": "stop",
+    "ar": "قف",
+    "path": "Core/Hand/stop.res",
+    "sha256": "f5893f37b88656a99cf08956d5af3943c7b9954ff3811520fc4e8746b0cfc7de",
+    "frames": 49,
+    "fps": 24,
+    "duration": 2.0,
+    "animation": "Hand_stop/stop",
+    "source": "Studio",
+    "note": "المسار يشمل الذراعين والرسغين. الكف كتلة واحدة."
+  },
+  {
+    "group": "Hand",
+    "id": "watch",
+    "ar": "النظر للساعة",
+    "path": "Core/Hand/watch.res",
+    "sha256": "8956738a791c7e5574ab708a02b655dbe34faf26610a12a5d8c4ab9fd44a4c51",
+    "frames": 49,
+    "fps": 24,
+    "duration": 2.0,
+    "animation": "Hand_watch/watch",
+    "source": "Studio",
+    "note": "المسار يشمل الذراعين والرسغين. الكف كتلة واحدة."
+  },
+  {
+    "group": "Set",
+    "id": "cafe",
+    "ar": "القهوة",
+    "path": "Core/Set/cafe.scn",
+    "sha256": "3af4864583fd04dbb42e54cecec461804269665bbba5581f0bc24a4129845a6b",
+    "source": "Episodes 03–05",
+    "note": ""
+  },
+  {
+    "group": "Set",
+    "id": "home",
+    "ar": "الشقة",
+    "path": "Core/Set/home.scn",
+    "sha256": "213ee23c177353f372a5a6138b99c25ca2752175460723cd5019ac173d9672ad",
+    "source": "Episodes 03–05",
+    "note": ""
+  },
+  {
+    "group": "Set",
+    "id": "shop",
+    "ar": "محل الحظ",
+    "path": "Core/Set/shop.scn",
+    "sha256": "26eff308ed65549bdf617f3174146968685c999ff551f7524147350dbdae93b5",
+    "source": "Episodes 03–05",
+    "note": ""
+  },
+  {
+    "group": "Set",
+    "id": "street",
+    "ar": "شارع السوق",
+    "path": "Core/Set/street.scn",
+    "sha256": "2353bb2e4ca6997b193489edd9786f61d70fd9392f6429616235f20c13534ba2",
+    "source": "Episodes 03–05",
+    "note": ""
+  },
+  {
+    "group": "Set",
+    "id": "tomb",
+    "ar": "المقبرة",
+    "path": "Core/Set/tomb.scn",
+    "sha256": "94142fe9ad16ae6ed8b98232432dfad391c7ffbf54f566baacfa80692e7a845d",
+    "source": "Episodes 03–05",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "apple",
+    "ar": "تفاحة",
+    "path": "Core/Prop/apple.scn",
+    "sha256": "63fdde8150f44a01273717cbc7bce4a670e49a83e571a01f97c1366990065c0b",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "backgammon",
+    "ar": "طاولة زهر",
+    "path": "Core/Prop/backgammon.scn",
+    "sha256": "40d0ba320392451c4d5ddd8ab9e428cf53e1c0dba4f1d7f3b777d4ae0a87feab",
+    "source": "Project extraction",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "backpack",
+    "ar": "شنطة ظهر",
+    "path": "Core/Prop/backpack.scn",
+    "sha256": "1be6cbaa4ef7dad0f2bd91aa2e0e6956e7ac1f57b029fa51dac2a4788792940d",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "bin",
+    "ar": "سلة مهملات",
+    "path": "Core/Prop/bin.scn",
+    "sha256": "7e22ea71605f0f403bad7bd30e58f4f0edbba049343635d016bade7ffd6e63c8",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "book",
+    "ar": "كتاب",
+    "path": "Core/Prop/book.scn",
+    "sha256": "7dbaceeff2a66efa7b8a11e385c149921d5a2542403beea225a8e94bd0a82189",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "bread",
+    "ar": "رغيف",
+    "path": "Core/Prop/bread.scn",
+    "sha256": "f7c49b2bee4d97a937810e8aaf1726f4e53518db9ceaed6a5ac94df97ff8491b",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "broom",
+    "ar": "مقشة",
+    "path": "Core/Prop/broom.scn",
+    "sha256": "ce44141a5e988a16632eda12908589c70dac35abe3b44bd43a6688dc69dfc3c8",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "button",
+    "ar": "زر أحمر",
+    "path": "Core/Prop/button.scn",
+    "sha256": "e57e130ccfc8b461d679615b1f57ed2f62fdf446e1ddd32b812772928e9145ac",
+    "source": "Project extraction",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "can",
+    "ar": "علبة مشروب",
+    "path": "Core/Prop/can.scn",
+    "sha256": "c12fd589325034be43f30dbda25b73b48c790b8d34cc0a8437177a786aff2210",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "chair",
+    "ar": "كرسي",
+    "path": "Core/Prop/chair.scn",
+    "sha256": "54167718749a96ed58ff5c6de5f771279f0e9fc70098927deba3fdd1e6f7e535",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "chest",
+    "ar": "صندوق",
+    "path": "Core/Prop/chest.scn",
+    "sha256": "d48524a0ff29b2fa6defd9652a6facdc49da5ad574b98d35a4ab815147861333",
+    "source": "Project extraction",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "clock",
+    "ar": "ساعة",
+    "path": "Core/Prop/clock.scn",
+    "sha256": "1c9705f01a128d2ff426e1a06f478137a60a5ed0ca5d15555fc1c770aa982f3e",
+    "source": "Project extraction",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "coins",
+    "ar": "عملات معدنية",
+    "path": "Core/Prop/coins.scn",
+    "sha256": "b854dcd3967f91614f8fdc262d43df8e062d7f3ad03980d24dee2de82be1167a",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "contract",
+    "ar": "عقد",
+    "path": "Core/Prop/contract.scn",
+    "sha256": "a3e8be1a18fb9366b3229a0d2dcbfb94dd54c15406877a61305e24c28deb9672",
+    "source": "Project extraction",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "crisps",
+    "ar": "كيس مقرمشات",
+    "path": "Core/Prop/crisps.scn",
+    "sha256": "2196eb1b18bc070aab30516ef3cbc9b70732a25396d46a724550fd5b81e3c01b",
+    "source": "Project extraction",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "football",
+    "ar": "كرة قدم",
+    "path": "Core/Prop/football.scn",
+    "sha256": "1e0809b2f73fc11b7784aa59fbfef4eeeb5c2c134f937319296fb23dc694884d",
+    "source": "Project extraction",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "fork",
+    "ar": "شوكة",
+    "path": "Core/Prop/fork.scn",
+    "sha256": "dd0629f596f6b5b9778a295fd5f2aba5a90871cb651f8a9a55201abb1c8998d5",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "glass",
+    "ar": "كوب عصير",
+    "path": "Core/Prop/glass.scn",
+    "sha256": "2d33e5b92bee940184f94aa1837b0b9e7f259b3239f74498cc25a96ec2666401",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "glasses",
+    "ar": "نظارة",
+    "path": "Core/Prop/glasses.scn",
+    "sha256": "9415360964980a230cf9ae71c31541f3f01e186f6830a4b6e7c518fa7c475d46",
+    "source": "Project extraction",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "headphones",
+    "ar": "سماعة رأس",
+    "path": "Core/Prop/headphones.scn",
+    "sha256": "2e187e50ef7abc07e1bfe03223e70e0afb1e17045c4c0034505ddb38c477dade",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "jersey",
+    "ar": "تيشيرت مصر",
+    "path": "Core/Prop/jersey.scn",
+    "sha256": "0aa7dc52ecb0970d4189391e394b2d7eb2e48fda25d9b6614bfd100adaa793d5",
+    "source": "Project extraction",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "key",
+    "ar": "مفتاح",
+    "path": "Core/Prop/key.scn",
+    "sha256": "e2b7711f420c5be6f362522a7a956aeb603f34cdc9fa5a627f8250aa3011c8f5",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "keyboard",
+    "ar": "لوحة مفاتيح",
+    "path": "Core/Prop/keyboard.scn",
+    "sha256": "7af8fc9149db54e6253d1d1dd7ad41a2b2ef5ceb93567cd919115f6738f33d0d",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "laptop",
+    "ar": "لابتوب",
+    "path": "Core/Prop/laptop.scn",
+    "sha256": "abe217b3f6d5d800c24a5780ddd421e33dd71f369ea235dfc2b44bf756dbbd50",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "ledger",
+    "ar": "دفتر حسابات",
+    "path": "Core/Prop/ledger.scn",
+    "sha256": "0fa23d9938193e7d27b39bb7948b992784c96926785450611a157077404d1659",
+    "source": "Project extraction",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "milk",
+    "ar": "علبة لبن",
+    "path": "Core/Prop/milk.scn",
+    "sha256": "6a3808179d76630dbfd5ca91d3f8d188d4080097ae78aaa4e24791d831d2ebb7",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "mouse",
+    "ar": "ماوس",
+    "path": "Core/Prop/mouse.scn",
+    "sha256": "d25df10b482e86f7212b7c1826450de2c8b859b181984a55aa6d1a5832982eaa",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "parcel",
+    "ar": "طرد",
+    "path": "Core/Prop/parcel.scn",
+    "sha256": "96be34ee92791ace6a4895b49c14cd7192fde785fd3b8b2c889cdc7cfb48630f",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "pencil",
+    "ar": "قلم رصاص",
+    "path": "Core/Prop/pencil.scn",
+    "sha256": "4c97a14f2e94251f6f56971c5aebabd18be08233b1bee704b40b3dc5c230806b",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "phone",
+    "ar": "موبايل",
+    "path": "Core/Prop/phone.scn",
+    "sha256": "87315a5c95d9f6fab4063093757cc70770eb86ac1b3302a9ef38d41ef684c772",
+    "source": "Project extraction",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "pillow",
+    "ar": "مخدة",
+    "path": "Core/Prop/pillow.scn",
+    "sha256": "3cffae8b5c55686f20032823294d62b3fcfe0692b3f293509cd7609b74a9614f",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "plant",
+    "ar": "زرعة",
+    "path": "Core/Prop/plant.scn",
+    "sha256": "1dd37fce10b0ff52e66cbfe99a5bdb95a1f62c1576cccfa9fa368c9352978357",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "plate",
+    "ar": "طبق",
+    "path": "Core/Prop/plate.scn",
+    "sha256": "8a6a654e93d50a36e50d421920ee43e1134df0af82aecffae565e24cd38d889b",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "pot",
+    "ar": "حلة",
+    "path": "Core/Prop/pot.scn",
+    "sha256": "8d980a55b1d441061d47124a6fa226ebed9deef74affa85768edfa06cab814aa",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "potion",
+    "ar": "زجاجة الحظ",
+    "path": "Core/Prop/potion.scn",
+    "sha256": "5bc65698f248c85f204e886badc4040501ca8eea37ec4b16e4803427b0a860b8",
+    "source": "Project extraction",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "remote",
+    "ar": "ريموت",
+    "path": "Core/Prop/remote.scn",
+    "sha256": "c065b57168983941f39852b20084dd013db25554c2453f90fd0736a1b5b60826",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "sandwich",
+    "ar": "ساندويتش",
+    "path": "Core/Prop/sandwich.scn",
+    "sha256": "22dc6ef8f63c22c77543034738ff5866af2c30a7351821f531e7e6880836e48a",
+    "source": "Project extraction",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "screwdriver",
+    "ar": "مفك",
+    "path": "Core/Prop/screwdriver.scn",
+    "sha256": "e5aa6ae22816c13de5347d59f3d15529b0540250bd1c3a85c47f3a8bbfd36acf",
+    "source": "Project extraction",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "shovel",
+    "ar": "جاروف",
+    "path": "Core/Prop/shovel.scn",
+    "sha256": "1fa8c42deef883611a617a1e8de00144b4de8c546a549f147ceedfba14994585",
+    "source": "Project extraction",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "sofa",
+    "ar": "كنبة",
+    "path": "Core/Prop/sofa.scn",
+    "sha256": "b127d1e109212f5319140cdf00f35ca506e8acded28398de02f00b0e52d86b7b",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "spoon",
+    "ar": "ملعقة",
+    "path": "Core/Prop/spoon.scn",
+    "sha256": "6225cc6102a8f1e5c638af484889069511556d016feb35c11e2c95652e13588c",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "stool",
+    "ar": "كرسي عالٍ",
+    "path": "Core/Prop/stool.scn",
+    "sha256": "14c7639a3073a285b229303f28fa62608108edc9c1b3ea6b9de06a129d9b8397",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "table",
+    "ar": "ترابيزة",
+    "path": "Core/Prop/table.scn",
+    "sha256": "7c4fdc0eaf26705f711e2a77282ce17d32757a8c63976c857fc60af098f636d3",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "tea",
+    "ar": "شاي",
+    "path": "Core/Prop/tea.scn",
+    "sha256": "da33ac8a4189e1ee75ca294cfbe5a7dec1817f1607566b6f868df89d3c55647c",
+    "source": "Project extraction",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "television",
+    "ar": "تلفزيون",
+    "path": "Core/Prop/television.scn",
+    "sha256": "802942814003f6532ae9fcb1599408c52c6ee139c6212b75f4095628a94f1cb2",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "tissue",
+    "ar": "مناديل",
+    "path": "Core/Prop/tissue.scn",
+    "sha256": "6fa38d2805c39456be48241cf42aed60d771c0b263d27a82a8e99bea0567e36f",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "wallet",
+    "ar": "محفظة",
+    "path": "Core/Prop/wallet.scn",
+    "sha256": "ae128f207547a790e8ab3c36f00da8db532f1d4d0b7a36f2fc517c1116785ecf",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "water",
+    "ar": "زجاجة مياه",
+    "path": "Core/Prop/water.scn",
+    "sha256": "252050caa415f23305094889370f802997cd364734519ec3bdeb8df7b702adb8",
+    "source": "Studio",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "wheelchair",
+    "ar": "كرسي متحرك",
+    "path": "Core/Prop/wheelchair.scn",
+    "sha256": "0ad9cef96a66958a695b1aa17af222ab7a4c2cb0aefa2dced49264489e051dc3",
+    "source": "Project extraction",
+    "note": ""
+  },
+  {
+    "group": "Prop",
+    "id": "window",
+    "ar": "شباك",
+    "path": "Core/Prop/window.scn",
+    "sha256": "804ea47168b51a5a2d89bb4159212d6cb70ff557daa8536807afb5ce4ee29ce0",
+    "source": "Project extraction",
+    "note": ""
+  },
+  {
+    "group": "Camera",
+    "id": "book",
+    "ar": "تفصيلة الدفتر",
+    "path": "Core/Camera/book.scn",
+    "sha256": "b32d3a71e47243ee2050b5623d0c46cdd0980948ecbda29adbf6fae3088067ae",
+    "source": "coverage.gd adaptation",
+    "note": "موضع مبدئي حول نقطة الأصل. حرّك جذر الكاميرا لتناسب تمركز الشخصيات."
+  },
+  {
+    "group": "Camera",
+    "id": "clock",
+    "ar": "تفصيلة الساعة",
+    "path": "Core/Camera/clock.scn",
+    "sha256": "f039beee319a6445434243d7431de4e8518a83aa73fc6ebdad11fc7cfe33a290",
+    "source": "coverage.gd adaptation",
+    "note": "موضع مبدئي حول نقطة الأصل. حرّك جذر الكاميرا لتناسب تمركز الشخصيات."
+  },
+  {
+    "group": "Camera",
+    "id": "entry",
+    "ar": "دخول",
+    "path": "Core/Camera/entry.scn",
+    "sha256": "0ba8ac5547fb6526ebcf940bcd921adf7408649f24195ab5589687cf6579345c",
+    "source": "coverage.gd adaptation",
+    "note": "موضع مبدئي حول نقطة الأصل. حرّك جذر الكاميرا لتناسب تمركز الشخصيات."
+  },
+  {
+    "group": "Camera",
+    "id": "establish",
+    "ar": "لقطة تأسيسية",
+    "path": "Core/Camera/establish.scn",
+    "sha256": "d39cb88797367b49ae2680529eb6010166e6b1245c9ee2e8aec8f90d0c6b6e0f",
+    "source": "Studio",
+    "note": "موضع مبدئي حول نقطة الأصل. حرّك جذر الكاميرا لتناسب تمركز الشخصيات."
+  },
+  {
+    "group": "Camera",
+    "id": "h_close",
+    "ar": "قريب لهوبا",
+    "path": "Core/Camera/h_close.scn",
+    "sha256": "7f8da857ffc708304a01f2f50dd33c75f2d8800c36612efa3f203c5d69a2b473",
+    "source": "coverage.gd adaptation",
+    "note": "موضع مبدئي حول نقطة الأصل. حرّك جذر الكاميرا لتناسب تمركز الشخصيات."
+  },
+  {
+    "group": "Camera",
+    "id": "hero",
+    "ar": "هوبا",
+    "path": "Core/Camera/hero.scn",
+    "sha256": "af934f16b7faad9cc70d3a74257f07534d663dc23f8f4d32af893e524a1cd110",
+    "source": "coverage.gd adaptation",
+    "note": "موضع مبدئي حول نقطة الأصل. حرّك جذر الكاميرا لتناسب تمركز الشخصيات."
+  },
+  {
+    "group": "Camera",
+    "id": "high",
+    "ar": "زاوية علوية",
+    "path": "Core/Camera/high.scn",
+    "sha256": "36a56a115b4631dfb496117aaaf61ffde41b26256970757c62d030f72582aa5a",
+    "source": "coverage.gd adaptation",
+    "note": "موضع مبدئي حول نقطة الأصل. حرّك جذر الكاميرا لتناسب تمركز الشخصيات."
+  },
+  {
+    "group": "Camera",
+    "id": "low_pair",
+    "ar": "ثنائية منخفضة",
+    "path": "Core/Camera/low_pair.scn",
+    "sha256": "58212b3814d5c6751c965f899173dc0d8229c16315e3ed1e12e3fc57f9b96a02",
+    "source": "Studio",
+    "note": "موضع مبدئي حول نقطة الأصل. حرّك جذر الكاميرا لتناسب تمركز الشخصيات."
+  },
+  {
+    "group": "Camera",
+    "id": "over_left",
+    "ar": "من فوق الكتف الشمال",
+    "path": "Core/Camera/over_left.scn",
+    "sha256": "6b37ba0ba5a69fe763e4e6f3648ea3d6365b064b9347e6772e073f1c2aa2d73e",
+    "source": "Studio",
+    "note": "موضع مبدئي حول نقطة الأصل. حرّك جذر الكاميرا لتناسب تمركز الشخصيات."
+  },
+  {
+    "group": "Camera",
+    "id": "over_right",
+    "ar": "من فوق الكتف اليمين",
+    "path": "Core/Camera/over_right.scn",
+    "sha256": "38cfc8b846dd3b49e392a9488bff1de66781a2d96554fff66c839ffc51b2428f",
+    "source": "Studio",
+    "note": "موضع مبدئي حول نقطة الأصل. حرّك جذر الكاميرا لتناسب تمركز الشخصيات."
+  },
+  {
+    "group": "Camera",
+    "id": "pair",
+    "ar": "لقطة ثنائية",
+    "path": "Core/Camera/pair.scn",
+    "sha256": "c6534e113bda957bbe8e0e24ae17ea99dff6c00b750476d3793eb050a1d53529",
+    "source": "coverage.gd adaptation",
+    "note": "موضع مبدئي حول نقطة الأصل. حرّك جذر الكاميرا لتناسب تمركز الشخصيات."
+  },
+  {
+    "group": "Camera",
+    "id": "phone",
+    "ar": "تفصيلة الموبايل",
+    "path": "Core/Camera/phone.scn",
+    "sha256": "79f300db9491a5360fbf693c5e1c0f144eafd5e121e62ac82d078d834f934261",
+    "source": "coverage.gd adaptation",
+    "note": "موضع مبدئي حول نقطة الأصل. حرّك جذر الكاميرا لتناسب تمركز الشخصيات."
+  },
+  {
+    "group": "Camera",
+    "id": "reach",
+    "ar": "مد الإيد",
+    "path": "Core/Camera/reach.scn",
+    "sha256": "d0cb727702a92e4c84d73b92140f060be64d6fce212199a34b9ca96ad7c0d55e",
+    "source": "coverage.gd adaptation",
+    "note": "موضع مبدئي حول نقطة الأصل. حرّك جذر الكاميرا لتناسب تمركز الشخصيات."
+  },
+  {
+    "group": "Camera",
+    "id": "s_close",
+    "ar": "قريب للبائع",
+    "path": "Core/Camera/s_close.scn",
+    "sha256": "b5c5f199e2d29cc3ef070e33e10926af2b87e01baba0f94e293dd536efedf617",
+    "source": "coverage.gd adaptation",
+    "note": "موضع مبدئي حول نقطة الأصل. حرّك جذر الكاميرا لتناسب تمركز الشخصيات."
+  },
+  {
+    "group": "Camera",
+    "id": "seller",
+    "ar": "البائع",
+    "path": "Core/Camera/seller.scn",
+    "sha256": "afbad7ae985b708dc97a898926a57728a6f1b077a7ce69fa587311eec55e9220",
+    "source": "coverage.gd adaptation",
+    "note": "موضع مبدئي حول نقطة الأصل. حرّك جذر الكاميرا لتناسب تمركز الشخصيات."
+  },
+  {
+    "group": "Light",
+    "id": "day",
+    "ar": "نهار",
+    "path": "Core/Light/day.scn",
+    "sha256": "7f2509ff46eabbcbd394818b97be091a8fe06b76d398301a8d1949c7889bfd4e",
+    "source": "Episode 03 lighting",
+    "note": "الإضاءة تقريبية في المعاينة. استخدم إعدادًا واحدًا مع WorldEnvironment واحد."
+  },
+  {
+    "group": "Light",
+    "id": "moon",
+    "ar": "ضوء القمر",
+    "path": "Core/Light/moon.scn",
+    "sha256": "2ebbbe528e3977ba9f03859d7c3ee908baf315366f6ca00c86f715ec23cad490",
+    "source": "Studio",
+    "note": "الإضاءة تقريبية في المعاينة. استخدم إعدادًا واحدًا مع WorldEnvironment واحد."
+  },
+  {
+    "group": "Light",
+    "id": "night",
+    "ar": "ليل دافئ",
+    "path": "Core/Light/night.scn",
+    "sha256": "83fc2647286d2695c75a338d54b2b9d6b4e9895b7a81f911e1acc462f97e122b",
+    "source": "Episode 03 lighting",
+    "note": "الإضاءة تقريبية في المعاينة. استخدم إعدادًا واحدًا مع WorldEnvironment واحد."
+  },
+  {
+    "group": "Light",
+    "id": "overcast",
+    "ar": "جو غائم",
+    "path": "Core/Light/overcast.scn",
+    "sha256": "477c5d3b2a5fe9b90395ef9568d0f0c0e436c7afc8b54614bfc6efa5d90584a5",
+    "source": "Studio",
+    "note": "الإضاءة تقريبية في المعاينة. استخدم إعدادًا واحدًا مع WorldEnvironment واحد."
+  },
+  {
+    "group": "Light",
+    "id": "sunset",
+    "ar": "غروب",
+    "path": "Core/Light/sunset.scn",
+    "sha256": "0c651eca214290f72df2bbae36ac4618f57b80c0f2237a064d0a63e562a86899",
+    "source": "Episode 03 lighting",
+    "note": "الإضاءة تقريبية في المعاينة. استخدم إعدادًا واحدًا مع WorldEnvironment واحد."
+  },
+  {
+    "group": "Sound",
+    "id": "tick",
+    "ar": "تكة",
+    "path": "Core/Sound/tick.wav",
+    "sha256": "d857e406547d36ec49f408724fa71d1d6dea2fc218db3505662cabf69c8e863a",
+    "family": "Project",
+    "duration": 0.018,
+    "peak": 0.154,
+    "rms_db": -28.64,
+    "source": "tools/sound.py",
+    "note": "WAV · 48 kHz · mono · Project"
+  },
+  {
+    "group": "Sound",
+    "id": "pop",
+    "ar": "فرقعة",
+    "path": "Core/Sound/pop.wav",
+    "sha256": "bc25d06f59bacde306a10b961ae19e575d43ed20176e7bc48b87c156df3f2087",
+    "family": "Project",
+    "duration": 0.09,
+    "peak": 0.317,
+    "rms_db": -21.26,
+    "source": "tools/sound.py",
+    "note": "WAV · 48 kHz · mono · Project"
+  },
+  {
+    "group": "Sound",
+    "id": "ding",
+    "ar": "رنة",
+    "path": "Core/Sound/ding.wav",
+    "sha256": "61358e8a10f36b0ec6d91f7c512d7ab477f577e439ea3bd5ea98bb71b0f3e94c",
+    "family": "Project",
+    "duration": 0.6,
+    "peak": 0.15,
+    "rms_db": -29.87,
+    "source": "tools/sound.py",
+    "note": "WAV · 48 kHz · mono · Project"
+  },
+  {
+    "group": "Sound",
+    "id": "whoosh",
+    "ar": "مرور سريع",
+    "path": "Core/Sound/whoosh.wav",
+    "sha256": "97b744280f9d9f435411dfc34093682d07f6565603c957ebb9795d1484f13335",
+    "family": "Project",
+    "duration": 0.55,
+    "peak": 0.441,
+    "rms_db": -22.12,
+    "source": "tools/sound.py",
+    "note": "WAV · 48 kHz · mono · Project"
+  },
+  {
+    "group": "Sound",
+    "id": "confirm",
+    "ar": "تأكيد",
+    "path": "Core/Sound/confirm.wav",
+    "sha256": "d4a41e64fcf6b9872074efbd5c79f4a96849a8f19da605682a766c71f672acdb",
+    "family": "Interface",
+    "duration": 0.2553,
+    "peak": 0.422,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Interface"
+  },
+  {
+    "group": "Sound",
+    "id": "cancel",
+    "ar": "إلغاء",
+    "path": "Core/Sound/cancel.wav",
+    "sha256": "ddbad0cc3aa924b9cf57bedeaf628c1fc872130b04c91d651a2bc1e35eec99c0",
+    "family": "Interface",
+    "duration": 0.2633,
+    "peak": 0.433,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Interface"
+  },
+  {
+    "group": "Sound",
+    "id": "alarm",
+    "ar": "إنذار",
+    "path": "Core/Sound/alarm.wav",
+    "sha256": "abcc16feadd39a97decfa1e6bc1c4aa22c5ed707235c69233d587f9174f42585",
+    "family": "Interface",
+    "duration": 0.6463,
+    "peak": 0.396,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Interface"
+  },
+  {
+    "group": "Sound",
+    "id": "unlock",
+    "ar": "فتح قفل رقمي",
+    "path": "Core/Sound/unlock.wav",
+    "sha256": "31d612c4ef66c2b1d3282b6f74426a3e242e2e80f0211211915c9ea5756e746c",
+    "family": "Interface",
+    "duration": 0.5033,
+    "peak": 0.546,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Interface"
+  },
+  {
+    "group": "Sound",
+    "id": "message",
+    "ar": "وصول رسالة",
+    "path": "Core/Sound/message.wav",
+    "sha256": "90a063ba908a47e890712623891c9b34ed68ae8ddb871c93f27ac918bff3b626",
+    "family": "Interface",
+    "duration": 0.5533,
+    "peak": 0.498,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Interface"
+  },
+  {
+    "group": "Sound",
+    "id": "incoming",
+    "ar": "مكالمة واردة",
+    "path": "Core/Sound/incoming.wav",
+    "sha256": "d99901749edd85e4b12a5f938a5603a59937f85fb23f206da704ce593e450a5d",
+    "family": "Interface",
+    "duration": 0.7633,
+    "peak": 0.394,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Interface"
+  },
+  {
+    "group": "Sound",
+    "id": "loading",
+    "ar": "تحميل",
+    "path": "Core/Sound/loading.wav",
+    "sha256": "b674f4711ebfc27a5408da851cd4c22ba3370d27a3f7e8a7d80623060f5e521a",
+    "family": "Interface",
+    "duration": 0.6733,
+    "peak": 0.389,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Interface"
+  },
+  {
+    "group": "Sound",
+    "id": "wrong_code",
+    "ar": "رمز خاطئ",
+    "path": "Core/Sound/wrong_code.wav",
+    "sha256": "e739c6af4df2f9087380a828758dba8768685ecf6d455d9be4ab12179ab5d9ae",
+    "family": "Interface",
+    "duration": 0.3333,
+    "peak": 0.374,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Interface"
+  },
+  {
+    "group": "Sound",
+    "id": "scanner",
+    "ar": "قارئ باركود",
+    "path": "Core/Sound/scanner.wav",
+    "sha256": "0b4b6cc11bc746277c22c105d692c32fd853fe8fefdd25d379dd1ff244338181",
+    "family": "Interface",
+    "duration": 0.1433,
+    "peak": 0.345,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Interface"
+  },
+  {
+    "group": "Sound",
+    "id": "timer",
+    "ar": "مؤقت",
+    "path": "Core/Sound/timer.wav",
+    "sha256": "a52c53745fcf85ff139ddb35ebfcc8864eb3db106997ad0757906613935cb2c0",
+    "family": "Interface",
+    "duration": 1.0503,
+    "peak": 0.592,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Interface"
+  },
+  {
+    "group": "Sound",
+    "id": "battery_low",
+    "ar": "بطارية ضعيفة",
+    "path": "Core/Sound/battery_low.wav",
+    "sha256": "58faf63461f6af41066e231f1ddccbe868fb41ba6211085d1724c6f960f3a161",
+    "family": "Interface",
+    "duration": 0.6533,
+    "peak": 0.364,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Interface"
+  },
+  {
+    "group": "Sound",
+    "id": "power_on",
+    "ar": "تشغيل",
+    "path": "Core/Sound/power_on.wav",
+    "sha256": "d4922245a1ab9727de264b86df4c0c6de009d559bdaac5422297efd4cbe84f61",
+    "family": "Interface",
+    "duration": 0.9283,
+    "peak": 0.546,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Interface"
+  },
+  {
+    "group": "Sound",
+    "id": "door_knock",
+    "ar": "خبط باب",
+    "path": "Core/Sound/door_knock.wav",
+    "sha256": "32ca065da08f46267223910a89ba14f4f1194feed6d4715946c929c883d6f848",
+    "family": "Foley",
+    "duration": 0.5833,
+    "peak": 0.73,
+    "rms_db": -20.43,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Foley"
+  },
+  {
+    "group": "Sound",
+    "id": "table_tap",
+    "ar": "خبطة ترابيزة",
+    "path": "Core/Sound/table_tap.wav",
+    "sha256": "8b84bef5e9246d5a39a1e55385f8dbe2a15594deb326aa1f30de85d7fc50a20f",
+    "family": "Foley",
+    "duration": 0.1333,
+    "peak": 0.73,
+    "rms_db": -18.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Foley"
+  },
+  {
+    "group": "Sound",
+    "id": "cup_set",
+    "ar": "وضع كوب",
+    "path": "Core/Sound/cup_set.wav",
+    "sha256": "76de228a0b5e5eff19cb42139080941d3f24a122c0ed1e537fd098beb112308e",
+    "family": "Foley",
+    "duration": 0.2933,
+    "peak": 0.73,
+    "rms_db": -20.84,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Foley"
+  },
+  {
+    "group": "Sound",
+    "id": "key_drop",
+    "ar": "سقوط مفاتيح",
+    "path": "Core/Sound/key_drop.wav",
+    "sha256": "94001392a4ade3699d516363e9341727b20055defe27430570e10a8c0d3c2695",
+    "family": "Foley",
+    "duration": 0.6193,
+    "peak": 0.73,
+    "rms_db": -20.14,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Foley"
+  },
+  {
+    "group": "Sound",
+    "id": "coin",
+    "ar": "عملة معدنية",
+    "path": "Core/Sound/coin.wav",
+    "sha256": "ac313a1233efe7fa0b757a4e9a072ed87e41ac73dc5adfaeff499c26c28799ee",
+    "family": "Foley",
+    "duration": 1.0633,
+    "peak": 0.73,
+    "rms_db": -19.23,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Foley"
+  },
+  {
+    "group": "Sound",
+    "id": "pan_hit",
+    "ar": "خبطة حلة",
+    "path": "Core/Sound/pan_hit.wav",
+    "sha256": "3bd7f9646a266664e0cebcca341d7ae690f996a70752b92ef82672d97c2c761a",
+    "family": "Foley",
+    "duration": 0.8233,
+    "peak": 0.73,
+    "rms_db": -20.52,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Foley"
+  },
+  {
+    "group": "Sound",
+    "id": "glass_clink",
+    "ar": "رنة زجاج",
+    "path": "Core/Sound/glass_clink.wav",
+    "sha256": "469419c5768e18500edb128f2d191468c20b90ecda0f25774d9ef794048e9c88",
+    "family": "Foley",
+    "duration": 1.2433,
+    "peak": 0.73,
+    "rms_db": -21.09,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Foley"
+  },
+  {
+    "group": "Sound",
+    "id": "bell",
+    "ar": "جرس",
+    "path": "Core/Sound/bell.wav",
+    "sha256": "f68ade059c12d8d0ba476141997fb1e98b3eb1e37f156cd0d1a362130c344891",
+    "family": "Foley",
+    "duration": 2.1633,
+    "peak": 0.73,
+    "rms_db": -19.92,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Foley"
+  },
+  {
+    "group": "Sound",
+    "id": "basket_thump",
+    "ar": "سقوط سلة",
+    "path": "Core/Sound/basket_thump.wav",
+    "sha256": "b4a8202289736cbdbde9a9deaab03ab4dc60bcbedf546408da2627f973a6227f",
+    "family": "Foley",
+    "duration": 0.3733,
+    "peak": 0.73,
+    "rms_db": -17.84,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Foley"
+  },
+  {
+    "group": "Sound",
+    "id": "wood_block",
+    "ar": "قطعة خشب",
+    "path": "Core/Sound/wood_block.wav",
+    "sha256": "a0a77ca6c4e3e54e89a818893d3dab3c27048d83e49ba6005b2bfb95f7ffd1d8",
+    "family": "Foley",
+    "duration": 0.2133,
+    "peak": 0.73,
+    "rms_db": -18.4,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Foley"
+  },
+  {
+    "group": "Sound",
+    "id": "pipe",
+    "ar": "ماسورة",
+    "path": "Core/Sound/pipe.wav",
+    "sha256": "f6b682394792d904f6a9c5079365d2489c2baa25af2deb3f3070a8f557c0037d",
+    "family": "Foley",
+    "duration": 0.6333,
+    "peak": 0.73,
+    "rms_db": -19.17,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Foley"
+  },
+  {
+    "group": "Sound",
+    "id": "tray_drop",
+    "ar": "سقوط صينية",
+    "path": "Core/Sound/tray_drop.wav",
+    "sha256": "ff39544d9f8389d99143414392c9c07bb7a658e4972ff20a3995bb36b480cadb",
+    "family": "Foley",
+    "duration": 1.0333,
+    "peak": 0.73,
+    "rms_db": -19.84,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Foley"
+  },
+  {
+    "group": "Sound",
+    "id": "tile_step",
+    "ar": "خطوة على بلاط",
+    "path": "Core/Sound/tile_step.wav",
+    "sha256": "3aa93e84873f30ee4be0defd7a999280e8456c3c9063b352edc3c1121f3e4139",
+    "family": "Footsteps",
+    "duration": 0.2717,
+    "peak": 0.73,
+    "rms_db": -20.64,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Footsteps"
+  },
+  {
+    "group": "Sound",
+    "id": "boots",
+    "ar": "جزمة ثقيلة",
+    "path": "Core/Sound/boots.wav",
+    "sha256": "d8d2731ff03036c78b987ee15a51bcdba2ca420350ebe694dbc78a81701f6b69",
+    "family": "Footsteps",
+    "duration": 1.6449,
+    "peak": 0.73,
+    "rms_db": -20.38,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Footsteps"
+  },
+  {
+    "group": "Sound",
+    "id": "sneakers",
+    "ar": "حذاء رياضي",
+    "path": "Core/Sound/sneakers.wav",
+    "sha256": "33cbc6c5ce7b403baac28bd31f083e3cb2b371cc295456998179e244a6b4e86b",
+    "family": "Footsteps",
+    "duration": 1.4127,
+    "peak": 0.73,
+    "rms_db": -20.07,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Footsteps"
+  },
+  {
+    "group": "Sound",
+    "id": "run",
+    "ar": "جري",
+    "path": "Core/Sound/run.wav",
+    "sha256": "2c2070fe50ed27489bc8b5308b484c9cd38db7967204c11087387d53ba253870",
+    "family": "Footsteps",
+    "duration": 1.539,
+    "peak": 0.709,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Footsteps"
+  },
+  {
+    "group": "Sound",
+    "id": "tiptoe",
+    "ar": "مشي على أطراف الأصابع",
+    "path": "Core/Sound/tiptoe.wav",
+    "sha256": "e74eb763405c8c1bb4e94899d06075b4f5a887983fb6a32b5a54034a1dfe9d5b",
+    "family": "Footsteps",
+    "duration": 1.7168,
+    "peak": 0.73,
+    "rms_db": -23.3,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Footsteps"
+  },
+  {
+    "group": "Sound",
+    "id": "sand",
+    "ar": "مشي على رمل",
+    "path": "Core/Sound/sand.wav",
+    "sha256": "e57f5dc8b5faa8f2b53eb6a9413a660fc76e377b12d1672eb62328124cc3fc12",
+    "family": "Footsteps",
+    "duration": 1.4167,
+    "peak": 0.73,
+    "rms_db": -22.54,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Footsteps"
+  },
+  {
+    "group": "Sound",
+    "id": "gravel",
+    "ar": "مشي على حصى",
+    "path": "Core/Sound/gravel.wav",
+    "sha256": "b1d77663ac3602a5e316cbd185aa4145c67792143d81d6bf46c937dd158c29b8",
+    "family": "Footsteps",
+    "duration": 1.7934,
+    "peak": 0.73,
+    "rms_db": -22.23,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Footsteps"
+  },
+  {
+    "group": "Sound",
+    "id": "stairs",
+    "ar": "سلم",
+    "path": "Core/Sound/stairs.wav",
+    "sha256": "f11c4ff3a3389302b90ca26b01700b582dd489811819b1e2e63d266a03e1812d",
+    "family": "Footsteps",
+    "duration": 1.5963,
+    "peak": 0.73,
+    "rms_db": -20.45,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Footsteps"
+  },
+  {
+    "group": "Sound",
+    "id": "stomp",
+    "ar": "دبدبة",
+    "path": "Core/Sound/stomp.wav",
+    "sha256": "4be5aa5f09bcddfcc99374cd7fa89722c71cbbdeec5add4c0f546bb972fbe043",
+    "family": "Footsteps",
+    "duration": 0.2641,
+    "peak": 0.613,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Footsteps"
+  },
+  {
+    "group": "Sound",
+    "id": "jump_land",
+    "ar": "هبوط بعد قفز",
+    "path": "Core/Sound/jump_land.wav",
+    "sha256": "a410c2a6e87a6543e6da930d659a64d8b6af4fd231523c2c0bc6da22e5862063",
+    "family": "Footsteps",
+    "duration": 0.3334,
+    "peak": 0.642,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Footsteps"
+  },
+  {
+    "group": "Sound",
+    "id": "stumble",
+    "ar": "تعثّر",
+    "path": "Core/Sound/stumble.wav",
+    "sha256": "d01697629223cd364ee9fec1d9db621cf48596310b9b570341a5a9be19df0feb",
+    "family": "Footsteps",
+    "duration": 0.5472,
+    "peak": 0.693,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Footsteps"
+  },
+  {
+    "group": "Sound",
+    "id": "heels",
+    "ar": "كعب",
+    "path": "Core/Sound/heels.wav",
+    "sha256": "ef9b9342831a4307fa77a4765bc122bca87d5ae0176b4c0d1b1c1bee5e3fcf8f",
+    "family": "Footsteps",
+    "duration": 1.7526,
+    "peak": 0.73,
+    "rms_db": -21.01,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Footsteps"
+  },
+  {
+    "group": "Sound",
+    "id": "cloth",
+    "ar": "حركة قماش",
+    "path": "Core/Sound/cloth.wav",
+    "sha256": "1d4ee2e1ba0531ec340667c3f8c0e4c95b4f484eb7ea61dbef120a64a8ea7ebd",
+    "family": "Movement",
+    "duration": 0.7291,
+    "peak": 0.715,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Movement"
+  },
+  {
+    "group": "Sound",
+    "id": "page_turn",
+    "ar": "تقليب صفحة",
+    "path": "Core/Sound/page_turn.wav",
+    "sha256": "eb87d9e19b925479b770034f40ac25b100743d7ab18807559399f0165476f3b0",
+    "family": "Movement",
+    "duration": 0.3013,
+    "peak": 0.73,
+    "rms_db": -18.52,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Movement"
+  },
+  {
+    "group": "Sound",
+    "id": "paper_crumple",
+    "ar": "كرمشة ورق",
+    "path": "Core/Sound/paper_crumple.wav",
+    "sha256": "22e590cd90364441e6e11c97f9f4027cc0c8e39f04d80e7396fde288f73eb1e6",
+    "family": "Movement",
+    "duration": 0.7845,
+    "peak": 0.73,
+    "rms_db": -19.98,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Movement"
+  },
+  {
+    "group": "Sound",
+    "id": "swipe",
+    "ar": "سحب سريع",
+    "path": "Core/Sound/swipe.wav",
+    "sha256": "4242a847f31bc821918a3789568fad1d7c59620e0b9cb7988b7a5429e3886597",
+    "family": "Movement",
+    "duration": 0.1883,
+    "peak": 0.73,
+    "rms_db": -18.02,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Movement"
+  },
+  {
+    "group": "Sound",
+    "id": "spin",
+    "ar": "دوران",
+    "path": "Core/Sound/spin.wav",
+    "sha256": "aaab3b77e454e48cd7723194f432c39514b7de7bfc12e0f66e6f9a5a54297252",
+    "family": "Movement",
+    "duration": 1.1169,
+    "peak": 0.728,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Movement"
+  },
+  {
+    "group": "Sound",
+    "id": "zip",
+    "ar": "سوستة",
+    "path": "Core/Sound/zip.wav",
+    "sha256": "c1be88cf90b0ba1cc3313fc17303031096a8695652aac13352045e30771e98cb",
+    "family": "Movement",
+    "duration": 0.3633,
+    "peak": 0.73,
+    "rms_db": -20.18,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Movement"
+  },
+  {
+    "group": "Sound",
+    "id": "brush",
+    "ar": "فرشاة",
+    "path": "Core/Sound/brush.wav",
+    "sha256": "62946083510ffa420529b938c586f2e8b373ab6b59ba7c79523d163df9b3fb0e",
+    "family": "Movement",
+    "duration": 1.2715,
+    "peak": 0.73,
+    "rms_db": -17.95,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Movement"
+  },
+  {
+    "group": "Sound",
+    "id": "sweep",
+    "ar": "كنس",
+    "path": "Core/Sound/sweep.wav",
+    "sha256": "5fedb0d6d728f38f54b28b3a0a2cc71301f1ae6ed4450a48cb9cdd1ce8e6d670",
+    "family": "Movement",
+    "duration": 2.0055,
+    "peak": 0.73,
+    "rms_db": -19.63,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Movement"
+  },
+  {
+    "group": "Sound",
+    "id": "fast_pass",
+    "ar": "مرور خاطف",
+    "path": "Core/Sound/fast_pass.wav",
+    "sha256": "92dbe2c1a33fe8c6bd7d5988fbe1b30cc450907c895344eddb4fb50fb95c1123",
+    "family": "Movement",
+    "duration": 0.4833,
+    "peak": 0.578,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Movement"
+  },
+  {
+    "group": "Sound",
+    "id": "gust",
+    "ar": "هبة ريح",
+    "path": "Core/Sound/gust.wav",
+    "sha256": "5c3073adb085fa922f7d64614b2dbc9e5bd75c1daf2c7792158307ff2522c271",
+    "family": "Movement",
+    "duration": 3.4413,
+    "peak": 0.726,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Movement"
+  },
+  {
+    "group": "Sound",
+    "id": "curtain",
+    "ar": "ستارة",
+    "path": "Core/Sound/curtain.wav",
+    "sha256": "69284a8761bc64785f85b71a03101ca333db95eff1773e808824446c881f7e6d",
+    "family": "Movement",
+    "duration": 1.3021,
+    "peak": 0.73,
+    "rms_db": -20.15,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Movement"
+  },
+  {
+    "group": "Sound",
+    "id": "slide",
+    "ar": "انزلاق",
+    "path": "Core/Sound/slide.wav",
+    "sha256": "e2a14695d70cf31d5b27146122ae03873fd2f2678581f571c89f05c64913ea81",
+    "family": "Movement",
+    "duration": 0.6333,
+    "peak": 0.73,
+    "rms_db": -19.59,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Movement"
+  },
+  {
+    "group": "Sound",
+    "id": "boing",
+    "ar": "ارتداد",
+    "path": "Core/Sound/boing.wav",
+    "sha256": "a426cecc100353d28999b0550ed2bafdb164d79d5bf376861688c427b0cda124",
+    "family": "Comic",
+    "duration": 0.8183,
+    "peak": 0.321,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Comic"
+  },
+  {
+    "group": "Sound",
+    "id": "squeak",
+    "ar": "صرير",
+    "path": "Core/Sound/squeak.wav",
+    "sha256": "50fa49f611dde9a3c5c556b601775bbb0fe2cbf8f6d4012a95c5ee45271ed93b",
+    "family": "Comic",
+    "duration": 0.2583,
+    "peak": 0.352,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Comic"
+  },
+  {
+    "group": "Sound",
+    "id": "drop",
+    "ar": "سقوط كرتوني",
+    "path": "Core/Sound/drop.wav",
+    "sha256": "70420f9690e6e269f96c2988ed94339f3da3fec5fcb4298b79271725f3e4bdbe",
+    "family": "Comic",
+    "duration": 0.7883,
+    "peak": 0.316,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Comic"
+  },
+  {
+    "group": "Sound",
+    "id": "idea",
+    "ar": "فكرة",
+    "path": "Core/Sound/idea.wav",
+    "sha256": "bc1f49b974f4b48cc84703ca4bcda8d2380fd458a530b6999b882ac91a9c0354",
+    "family": "Comic",
+    "duration": 0.3383,
+    "peak": 0.336,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Comic"
+  },
+  {
+    "group": "Sound",
+    "id": "confusion",
+    "ar": "حيرة",
+    "path": "Core/Sound/confusion.wav",
+    "sha256": "0b1faf68ec1b4d1eef420044ec84e1a62c4b13550c217b356f023a58e4a88275",
+    "family": "Comic",
+    "duration": 0.6783,
+    "peak": 0.317,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Comic"
+  },
+  {
+    "group": "Sound",
+    "id": "siren",
+    "ar": "صفارة",
+    "path": "Core/Sound/siren.wav",
+    "sha256": "595434502b02f3215d3b5204adf4d3828315e942c695c02ca15b6cd0d237da1d",
+    "family": "Comic",
+    "duration": 1.2883,
+    "peak": 0.328,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Comic"
+  },
+  {
+    "group": "Sound",
+    "id": "stretch",
+    "ar": "شد مطاط",
+    "path": "Core/Sound/stretch.wav",
+    "sha256": "c3a813d30d1ade8fd9a2d648e66a98997def92db6ad1cda2da9026b32e5fc0df",
+    "family": "Comic",
+    "duration": 0.8083,
+    "peak": 0.335,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Comic"
+  },
+  {
+    "group": "Sound",
+    "id": "wobble",
+    "ar": "تذبذب",
+    "path": "Core/Sound/wobble.wav",
+    "sha256": "f3b9cef31cfd49071d1c6ac275df1b7b58e900dcbb083667b8a69a933f22c8ac",
+    "family": "Comic",
+    "duration": 0.7683,
+    "peak": 0.314,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Comic"
+  },
+  {
+    "group": "Sound",
+    "id": "cartoon_brake",
+    "ar": "فرامل كرتونية",
+    "path": "Core/Sound/cartoon_brake.wav",
+    "sha256": "fea9684009647145b8743f3aff10dc51445ae30ab374a9c2916caf6f6caf8f8c",
+    "family": "Comic",
+    "duration": 0.5483,
+    "peak": 0.317,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Comic"
+  },
+  {
+    "group": "Sound",
+    "id": "tiny_jump",
+    "ar": "قفزة صغيرة",
+    "path": "Core/Sound/tiny_jump.wav",
+    "sha256": "bda3fbef7db912c006cd3f2dd37f22dc6c7311f52ab451ae250c85d0bf430969",
+    "family": "Comic",
+    "duration": 0.2233,
+    "peak": 0.369,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Comic"
+  },
+  {
+    "group": "Sound",
+    "id": "sad_trombone",
+    "ar": "خيبة أمل",
+    "path": "Core/Sound/sad_trombone.wav",
+    "sha256": "6d59dd277a32515ec3fbf72f3f8d6552c5fae9f378714ecfe6c3a6e3a645b68b",
+    "family": "Comic",
+    "duration": 1.1883,
+    "peak": 0.33,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Comic"
+  },
+  {
+    "group": "Sound",
+    "id": "spring",
+    "ar": "سوستة ارتداد",
+    "path": "Core/Sound/spring.wav",
+    "sha256": "094c62b19d614040789c72cb3f176dc0ca9e7306b9644dac0a98e273e1d858e3",
+    "family": "Comic",
+    "duration": 0.5883,
+    "peak": 0.324,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Comic"
+  },
+  {
+    "group": "Sound",
+    "id": "drip",
+    "ar": "نقطة مياه",
+    "path": "Core/Sound/drip.wav",
+    "sha256": "bce05b85afc6f054e7d26f03fd07fa4fad69ff023a622218c2a2176a5e2dbadb",
+    "family": "Water",
+    "duration": 0.1633,
+    "peak": 0.633,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Water"
+  },
+  {
+    "group": "Sound",
+    "id": "double_drip",
+    "ar": "نقطتان",
+    "path": "Core/Sound/double_drip.wav",
+    "sha256": "36d48eb25ade800e269cb1d8bd5a9a10b0cd6fb5282401e4ad83b30b37bdf855",
+    "family": "Water",
+    "duration": 0.4678,
+    "peak": 0.73,
+    "rms_db": -18.91,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Water"
+  },
+  {
+    "group": "Sound",
+    "id": "leak",
+    "ar": "تسريب",
+    "path": "Core/Sound/leak.wav",
+    "sha256": "cc6e548a3f49e9d10a77919a724ff0d7c0fe568c153849c4ad5f0888cf1507e0",
+    "family": "Water",
+    "duration": 1.9831,
+    "peak": 0.73,
+    "rms_db": -23.96,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Water"
+  },
+  {
+    "group": "Sound",
+    "id": "bubble",
+    "ar": "فقاعة",
+    "path": "Core/Sound/bubble.wav",
+    "sha256": "e5b40b675836ed2cc712c8461daaf81afbac0dfd614c1d5a41567f1a5fc655e1",
+    "family": "Water",
+    "duration": 0.1633,
+    "peak": 0.625,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Water"
+  },
+  {
+    "group": "Sound",
+    "id": "bubbles",
+    "ar": "فقاعات",
+    "path": "Core/Sound/bubbles.wav",
+    "sha256": "e61b6602951eaf16c07137d1e185d46247642272f3a5bcc4db25e415460d71e0",
+    "family": "Water",
+    "duration": 0.8007,
+    "peak": 0.73,
+    "rms_db": -18.63,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Water"
+  },
+  {
+    "group": "Sound",
+    "id": "glug",
+    "ar": "قرقرة",
+    "path": "Core/Sound/glug.wav",
+    "sha256": "8c36588b3d4ff3fc1c02caa7646b4d5067acfa57973ebd0023a43b8c1cd1dd66",
+    "family": "Water",
+    "duration": 0.758,
+    "peak": 0.73,
+    "rms_db": -18.01,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Water"
+  },
+  {
+    "group": "Sound",
+    "id": "pour",
+    "ar": "صب مياه",
+    "path": "Core/Sound/pour.wav",
+    "sha256": "0f9ab09d8e356ecc13efb84c6e4328eb7a29f840560980257d5ce4583717059b",
+    "family": "Water",
+    "duration": 1.4509,
+    "peak": 0.73,
+    "rms_db": -18.27,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Water"
+  },
+  {
+    "group": "Sound",
+    "id": "splash",
+    "ar": "طرطشة",
+    "path": "Core/Sound/splash.wav",
+    "sha256": "36cd28c2ae360d3a39ee88f22f094c93f1a7e313ac7a831c8969d0fc6ad56a8d",
+    "family": "Water",
+    "duration": 0.3922,
+    "peak": 0.706,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Water"
+  },
+  {
+    "group": "Sound",
+    "id": "fountain",
+    "ar": "نافورة",
+    "path": "Core/Sound/fountain.wav",
+    "sha256": "27de281808b6eb42aa6c84bc810ff2be39f165c3fb94a3b0de766abbb0361b43",
+    "family": "Water",
+    "duration": 1.9619,
+    "peak": 0.699,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Water"
+  },
+  {
+    "group": "Sound",
+    "id": "rain",
+    "ar": "مطر",
+    "path": "Core/Sound/rain.wav",
+    "sha256": "deb941f25f5e5226ff40ea299a9788ac06afc1d2a5e2f7432ae10f2953dc4aec",
+    "family": "Water",
+    "duration": 2.2046,
+    "peak": 0.73,
+    "rms_db": -18.93,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Water"
+  },
+  {
+    "group": "Sound",
+    "id": "sink",
+    "ar": "حوض",
+    "path": "Core/Sound/sink.wav",
+    "sha256": "88c5d4fd69ecb823fed27903255c25d6a8e038745576eaf82f74742fd10e8199",
+    "family": "Water",
+    "duration": 1.0088,
+    "peak": 0.69,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Water"
+  },
+  {
+    "group": "Sound",
+    "id": "puddle",
+    "ar": "بركة مياه",
+    "path": "Core/Sound/puddle.wav",
+    "sha256": "cf5fdfb7dd738e74c3dec847a752d19c28a7e01df2d6ca2db8cd3c38fcb0b847",
+    "family": "Water",
+    "duration": 0.3833,
+    "peak": 0.651,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Water"
+  },
+  {
+    "group": "Sound",
+    "id": "key_press",
+    "ar": "ضغطة مفتاح",
+    "path": "Core/Sound/key_press.wav",
+    "sha256": "439bf7984b84bc558b6579906d7a3aa9d5eff3adf658548000f7c2740562f8e3",
+    "family": "Machines",
+    "duration": 0.0823,
+    "peak": 0.668,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Machines"
+  },
+  {
+    "group": "Sound",
+    "id": "typing",
+    "ar": "كتابة",
+    "path": "Core/Sound/typing.wav",
+    "sha256": "934d01584cfe872f3751354c64c4ab1cfbe39928abd3c2e6b4d9642594e280a1",
+    "family": "Machines",
+    "duration": 1.3402,
+    "peak": 0.73,
+    "rms_db": -18.57,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Machines"
+  },
+  {
+    "group": "Sound",
+    "id": "mouse_click",
+    "ar": "كليك ماوس",
+    "path": "Core/Sound/mouse_click.wav",
+    "sha256": "f4559496040913a76b6ba3e6d9bd14338935c3146bb84a22a7859f7ec8ac1a07",
+    "family": "Machines",
+    "duration": 0.1383,
+    "peak": 0.682,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Machines"
+  },
+  {
+    "group": "Sound",
+    "id": "switch",
+    "ar": "مفتاح نور",
+    "path": "Core/Sound/switch.wav",
+    "sha256": "75e3921faa6943d1ba988e515fc979dcc0dbedd1bb8ffd0558b81935b79ce79e",
+    "family": "Machines",
+    "duration": 0.0823,
+    "peak": 0.702,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Machines"
+  },
+  {
+    "group": "Sound",
+    "id": "shutter",
+    "ar": "غالق كاميرا",
+    "path": "Core/Sound/shutter.wav",
+    "sha256": "972b2fa49d0d97c522be687f7292793e17dc8d600cfbbe7f88dfa9b6fbcd9142",
+    "family": "Machines",
+    "duration": 0.2083,
+    "peak": 0.669,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Machines"
+  },
+  {
+    "group": "Sound",
+    "id": "lock",
+    "ar": "قفل",
+    "path": "Core/Sound/lock.wav",
+    "sha256": "675026e0dad5e3eeaab7d9ab2e810a638884fd4bee04d47857edb33a2e0996b2",
+    "family": "Machines",
+    "duration": 0.3143,
+    "peak": 0.73,
+    "rms_db": -19.76,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Machines"
+  },
+  {
+    "group": "Sound",
+    "id": "clock_ticks",
+    "ar": "دقات ساعة",
+    "path": "Core/Sound/clock_ticks.wav",
+    "sha256": "7162647e6658e692ab5137f021a85082475fd87bc7cff306b9102db91989e67d",
+    "family": "Machines",
+    "duration": 1.5823,
+    "peak": 0.73,
+    "rms_db": -26.26,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Machines"
+  },
+  {
+    "group": "Sound",
+    "id": "ratchet",
+    "ar": "ترس",
+    "path": "Core/Sound/ratchet.wav",
+    "sha256": "f61f5eec97ee3ed5736ca350f22312edd292340abba6972ff41ba565ffd9421a",
+    "family": "Machines",
+    "duration": 0.5323,
+    "peak": 0.73,
+    "rms_db": -17.88,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Machines"
+  },
+  {
+    "group": "Sound",
+    "id": "typewriter",
+    "ar": "آلة كاتبة",
+    "path": "Core/Sound/typewriter.wav",
+    "sha256": "b88a0ffd81fd016d009f25a34a67a275639696e4d75d5e4ef758069f2d2cb4db",
+    "family": "Machines",
+    "duration": 1.7833,
+    "peak": 0.73,
+    "rms_db": -21.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Machines"
+  },
+  {
+    "group": "Sound",
+    "id": "latch",
+    "ar": "مزلاج",
+    "path": "Core/Sound/latch.wav",
+    "sha256": "5e97132d39b31f76bbfb19666e12f0c6a0c7cd415f18a60fed61a6cd36aa8973",
+    "family": "Machines",
+    "duration": 0.2323,
+    "peak": 0.73,
+    "rms_db": -19.65,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Machines"
+  },
+  {
+    "group": "Sound",
+    "id": "rattle",
+    "ar": "خشخشة",
+    "path": "Core/Sound/rattle.wav",
+    "sha256": "aaa8c1db4d756fd0c98980f7e4fab6c4c4432113be6df474232c0f3008d25248",
+    "family": "Machines",
+    "duration": 0.9067,
+    "peak": 0.73,
+    "rms_db": -19.87,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Machines"
+  },
+  {
+    "group": "Sound",
+    "id": "printer",
+    "ar": "طابعة",
+    "path": "Core/Sound/printer.wav",
+    "sha256": "f6bed0b67c9b4c6d4b3dd572f9a59492bb604a026c73b50884f7e6b92b17bb48",
+    "family": "Machines",
+    "duration": 0.9433,
+    "peak": 0.463,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Machines"
+  },
+  {
+    "group": "Sound",
+    "id": "fan",
+    "ar": "مروحة",
+    "path": "Core/Sound/fan.wav",
+    "sha256": "250e0f4e603fdc4ef94d52e01f0a6ee03bc10efd6d2aa4cf0f0d422ad35f893b",
+    "family": "Atmosphere",
+    "duration": 3.0033,
+    "peak": 0.628,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Atmosphere"
+  },
+  {
+    "group": "Sound",
+    "id": "motor",
+    "ar": "موتور",
+    "path": "Core/Sound/motor.wav",
+    "sha256": "0f12c33d0a8798d6bc9eb71987222d20fe43b633bac56b20b51931851cebf38d",
+    "family": "Atmosphere",
+    "duration": 2.0033,
+    "peak": 0.558,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Atmosphere"
+  },
+  {
+    "group": "Sound",
+    "id": "street_air",
+    "ar": "هواء شارع",
+    "path": "Core/Sound/street_air.wav",
+    "sha256": "e1a7745a52617d8140519b3a381c4b2b91b418cba90e112d651b9bf26cf2aed3",
+    "family": "Atmosphere",
+    "duration": 4.0033,
+    "peak": 0.73,
+    "rms_db": -19.63,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Atmosphere"
+  },
+  {
+    "group": "Sound",
+    "id": "distant_train",
+    "ar": "قطار بعيد",
+    "path": "Core/Sound/distant_train.wav",
+    "sha256": "dac2905d29256aa3caebcf2f17c71c57c7711c7f6acdca057f47e1b1ae4b311f",
+    "family": "Atmosphere",
+    "duration": 3.0033,
+    "peak": 0.695,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Atmosphere"
+  },
+  {
+    "group": "Sound",
+    "id": "wind",
+    "ar": "رياح",
+    "path": "Core/Sound/wind.wav",
+    "sha256": "59b58b3f138bfdf163d5b54537c1a931dfe15099bed05f3fce8923134800b14a",
+    "family": "Atmosphere",
+    "duration": 4.0033,
+    "peak": 0.73,
+    "rms_db": -18.55,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Atmosphere"
+  },
+  {
+    "group": "Sound",
+    "id": "room",
+    "ar": "هدوء غرفة",
+    "path": "Core/Sound/room.wav",
+    "sha256": "60960dbb92220fe1c6c22cfa9c950737fd04aaea0f87578438f309bec7e0d804",
+    "family": "Atmosphere",
+    "duration": 3.0033,
+    "peak": 0.658,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Atmosphere"
+  },
+  {
+    "group": "Sound",
+    "id": "storm",
+    "ar": "عاصفة",
+    "path": "Core/Sound/storm.wav",
+    "sha256": "1b2629504e59ad2817ea0cd3d48542d7a908731078bd31d4e6a17dc89c716e97",
+    "family": "Atmosphere",
+    "duration": 3.0033,
+    "peak": 0.73,
+    "rms_db": -19.44,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Atmosphere"
+  },
+  {
+    "group": "Sound",
+    "id": "ocean",
+    "ar": "بحر",
+    "path": "Core/Sound/ocean.wav",
+    "sha256": "d8df96a789b3d25510d3020c2e02508af043fa5b7eaf8f061f610a48e0de2ef4",
+    "family": "Atmosphere",
+    "duration": 4.0033,
+    "peak": 0.73,
+    "rms_db": -19.32,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Atmosphere"
+  },
+  {
+    "group": "Sound",
+    "id": "suspense",
+    "ar": "توتر",
+    "path": "Core/Sound/suspense.wav",
+    "sha256": "e20e138af8e14b71ab23f1118247a3a8d150396611cac79eb828add7f4db055c",
+    "family": "Atmosphere",
+    "duration": 3.0033,
+    "peak": 0.73,
+    "rms_db": -19.63,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Atmosphere"
+  },
+  {
+    "group": "Sound",
+    "id": "portal",
+    "ar": "بوابة سحرية",
+    "path": "Core/Sound/portal.wav",
+    "sha256": "929078ae86f24cd06bdf5fa2b8d46418c9dac5c5a3304fc001938be36218490d",
+    "family": "Atmosphere",
+    "duration": 2.0033,
+    "peak": 0.73,
+    "rms_db": -18.33,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Atmosphere"
+  },
+  {
+    "group": "Sound",
+    "id": "rumble",
+    "ar": "دوي منخفض",
+    "path": "Core/Sound/rumble.wav",
+    "sha256": "4e39f6cbfa1d5d2ec86e4224467e0e66fe8ed8c583c18f88794f31a237181bf8",
+    "family": "Atmosphere",
+    "duration": 2.0033,
+    "peak": 0.565,
+    "rms_db": -17.79,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Atmosphere"
+  },
+  {
+    "group": "Sound",
+    "id": "magic_dust",
+    "ar": "تراب سحري",
+    "path": "Core/Sound/magic_dust.wav",
+    "sha256": "9761d652d0897ddb658b3ceb54f36ebae417f434e275d9ed279453b867ee727b",
+    "family": "Atmosphere",
+    "duration": 2.164,
+    "peak": 0.73,
+    "rms_db": -18.87,
+    "source": "Studio synthesis",
+    "note": "WAV · 48 kHz · mono · Atmosphere"
+  }
+]
