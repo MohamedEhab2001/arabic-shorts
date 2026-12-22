@@ -1,0 +1,29 @@
+name: Apartment dialogue
+on:
+  push:
+    branches: [godot]
+    paths: ['.github/workflows/flat-dialogue.yml']
+permissions:
+  contents: read
+jobs:
+  pickups:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: episodes/06
+      - name: Record new dialogue
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMENEI_API_KEY: ${{ secrets.GEMENEI_API_KEY }}
+        run: |
+          /usr/bin/python3 episodes/06/voices.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: flat-audio
+          path: dialogue.enc
+          if-no-files-found: error
+          retention-days: 1
