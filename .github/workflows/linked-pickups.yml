@@ -1,0 +1,29 @@
+name: Linked episode pickups
+on:
+  push:
+    branches: [godot]
+    paths: ['.github/workflows/linked-pickups.yml']
+permissions:
+  contents: read
+jobs:
+  pickups:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: episodes/05
+      - name: Record new dialogue
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMENEI_API_KEY: ${{ secrets.GEMENEI_API_KEY }}
+        run: |
+          /usr/bin/python3 episodes/05/linked/record_new.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pickups
+          path: dialogue.enc
+          if-no-files-found: error
+          retention-days: 1
