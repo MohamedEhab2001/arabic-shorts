@@ -1,0 +1,124 @@
+extends "res://library.gd"
+const ESTATE=["fridge","door","balcony","fountain","coupe","pool","palm","villa","tower","gate","club"]
+const JADE="14636a"
+const AQUA="36cdd7"
+const STONE="ffe5b2"
+const PLUM="482848"
+const TILE="ab4b3a"
+
+func estate_piece(id):
+    var g=group(self)
+    match id:
+        "fridge":
+            box(g,Vector3(0,.97,0),Vector3(.91,1.94,.77),JADE)
+            box(g,Vector3(0,.96,.39),Vector3(.84,1.81,.038),"c7ffff",.31)
+            for j in 3:
+                box(g,Vector3(0,.23+j*.385,.436),Vector3(.79,.041,.13),IVORY)
+                for i in 3:
+                    cyl(g,Vector3(-.24+i*.24,.359+j*.385,.435),.131,.217,[RED,TEAL,GOLD][i])
+            box(g,Vector3(0,1.646,.484),Vector3(.904,.56,.158),"43babc")
+            var flap=group(g,Vector3(-.44,.682,.487))
+            flap.name="Hinge"
+            box(flap,Vector3(.44,0,0),Vector3(.894,1.318,.158),"43babc")
+            for p in [Vector3(.765,.38,.115),Vector3(.765,.22,.115)]:box(flap,p,Vector3(.063,.212,.072),IVORY)
+            for i in 3:box(flap,Vector3(.15+.13*i,.46-.09*i,.091),Vector3(.092,.092,.028),[RED,GOLD,PLUM][i]).rotation.z=i+.27
+            label(g,Vector3(0,1.65,.576),"فريش",.127,IVORY)
+        "door":
+            for s in [-1,1]:box(g,Vector3(s*.554,1.18,0),Vector3(.116,2.36,.22),WOOD)
+            box(g,Vector3(0,2.356,0),Vector3(1.26,.151,.255),WOOD)
+            var panel=group(g,Vector3(-.51,1.164,0))
+            panel.name="Hinge"
+            box(panel,Vector3(.51,0,0),Vector3(1.022,2.319,.114),JADE)
+            for y in [-.57,.57]:
+                box(panel,Vector3(.51,y,.066),Vector3(.798,.892,.047),"278a89")
+                box(panel,Vector3(.51,y,.098),Vector3(.275,.275,.038),GOLD).rotation.z=PI/4
+            ball(panel,Vector3(.88,0,.14),Vector3.ONE*.148,GOLD)
+        "balcony":
+            box(g,Vector3(0,-.127,0),Vector3(5,.25,2.23),STONE)
+            for i in 19:rod(g,Vector3((i-9)*.253,0,.991),Vector3((i-9)*.253,.869,.991),.055,PLUM)
+            box(g,Vector3(0,.918,.991),Vector3(4.91,.126,.122),GOLD)
+            for i in [-1,1]:
+                box(g,Vector3(i*2.36,.482,.986),Vector3(.229,1.04,.232),STONE)
+                ball(g,Vector3(i*2.36,1.116,.986),Vector3.ONE*.251,IVORY,.42)
+        "fountain":
+            for row in [[3.,.23,.14,STONE],[2.72,.045,.261,AQUA],[.48,1.29,.84,JADE],[1.41,.183,1.28,STONE],[1.29,.06,1.41,AQUA],[.18,.57,1.706,GOLD]]:
+                cyl(g,Vector3(0,row[2],0),row[0],row[1],row[3])
+            ball(g,Vector3(0,2,0),Vector3.ONE*.34,GOLD)
+            for i in 8:
+                var jet=group(g)
+                jet.rotation.y=i*PI/4
+                for j in 9:
+                    var u=j/9.
+                    var v=(j+1)/9.
+                    rod(jet,Vector3(.42+.82*u,1.44+.66*u-1.83*u*u,0),Vector3(.42+.82*v,1.44+.66*v-1.83*v*v,0),.048,"83f8fa")
+        "coupe":
+            box(g,Vector3(0,.467,0),Vector3(3.84,.396,1.75),"d5112f")
+            box(g,Vector3(0,.292,0),Vector3(3.912,.131,1.78),INK)
+            box(g,Vector3(-.19,.865,0),Vector3(1.712,.631,1.51),"173952")
+            box(g,Vector3(-.196,1.184,0),Vector3(1.446,.098,1.581),RED)
+            for s in [-1,1]:
+                box(g,Vector3(-.18+s*.907,.889,0),Vector3(.722,.082,1.54),"25657a").rotation.z=-s*.91
+                box(g,Vector3(s*1.339,.655,0),Vector3(1.182,.204,1.762),RED).rotation.z=-s*.125
+                box(g,Vector3(-.674,.872,s*.774),Vector3(.079,.632,.074),RED).rotation.z=.32
+                box(g,Vector3(.544,.887,s*.882),Vector3(.258,.121,.233),RED)
+                box(g,Vector3(.036,.56,s*.891),Vector3(.932,.183,.028),PLUM).rotation.z=-.131
+                box(g,Vector3(1.925,.56,s*.607),Vector3(.032,.115,.386),IVORY,1.3)
+                for side in [-1,1]:
+                    var hub=group(g,Vector3(1.241*side,.361,.855*s))
+                    hub.rotation.x=PI/2
+                    cyl(hub,Vector3.ZERO,.718,.216,INK)
+                    cyl(hub,Vector3(0,.119*s,0),.469,.035,"bfdee3")
+                    cyl(hub,Vector3(0,.143*s,0),.266,.034,INK)
+                    cyl(hub,Vector3(0,.17*s,0),.108,.034,GOLD)
+            box(g,Vector3(1.94,.415,0),Vector3(.034,.223,.706),INK)
+        "pool":
+            box(g,Vector3.ZERO,Vector3(7,.164,4.21),IVORY)
+            box(g,Vector3(0,.096,0),Vector3(6.54,.084,3.77),"12bacb",.19)
+            for i in 38:
+                box(g,Vector3(2.925*sin(i*4.17),.143,1.736*cos(i*2.44)),Vector3(.18+.21*abs(sin(i*.77)),.012,.056),"9dfff9").rotation.y=sin(i)*.22
+            for s in [2.,2.59]:
+                rod(g,Vector3(s,.13,1.526),Vector3(s,.666,1.526),.064,INK)
+                rod(g,Vector3(s,.666,1.526),Vector3(s,.666,2.),.064,INK)
+                rod(g,Vector3(s,.666,2.),Vector3(s,.08,2.),.064,INK)
+        "palm":
+            cyl(g,Vector3(0,1.58,0),.29,3.16,WOOD)
+            for i in 8:
+                var crown=group(g,Vector3(0,3.2,0))
+                crown.rotation.y=.7854*i
+                ball(crown,Vector3(.712,.183,0),Vector3(1.95,.33,.57),["279967","64bc46"][i%2]).rotation.z=.33
+                ball(crown,Vector3(1.598,.127,0),Vector3(1.21,.198,.47),"298855").rotation.z=-.69
+                ball(crown,Vector3(.21,-.078,0),Vector3.ONE*.344,"ba5723")
+        "villa","tower","club":
+            var floors={"villa":2,"tower":5,"club":1}[id]
+            var wide=8. if id!="tower" else 6.75
+            box(g,Vector3(0,1.42*floors,0),Vector3(wide,2.84*floors,4.52),STONE)
+            for j in floors:
+                var yy=j*2.84
+                for k in [-2,-1,0,1,2]:
+                    var x=k*wide*.185
+                    box(g,Vector3(x,yy+1.4,2.285),Vector3(wide*.129,1.733,.155),JADE if (j+k)%3 else "f6ab4b")
+                    box(g,Vector3(x,yy+1.4,2.398),Vector3(.064,1.761,.092),IVORY)
+                for side in [-1,1]:
+                    for k in [-1,0,1]:box(g,Vector3(wide*.5*side,yy+1.38,1.364*k),Vector3(.134,1.612,1.04),JADE)
+                    box(g,Vector3(wide*.478*side,yy+1.39,2.416),Vector3(.255,2.77,.319),IVORY)
+                box(g,Vector3(0,yy+2.782,0),Vector3(wide+.49,.205,5.055),TILE)
+                if j>0:
+                    box(g,Vector3(0,yy+.37,2.7),Vector3(wide*.92,.795,.214),BRASS)
+                    box(g,Vector3(0,yy+.79,2.7),Vector3(wide*.94,.09,.243),IVORY)
+            box(g,Vector3(0,1.12,2.466),Vector3(1.46,2.24,.22),WOOD)
+            for s in [-1,1]:cyl(g,Vector3(s*1.35,1.347,2.81),.317,2.776,IVORY)
+            box(g,Vector3(0,2.71,2.746),Vector3(3.566,.302,1.784),STONE)
+            if id=="club":plaque(g,Vector3(0,3.121,3.51),4.15,"النادي",.536,JADE)
+            if id=="villa":
+                for side in [-1,1]:box(g,Vector3(0,6.15,side*1.24),Vector3(8.632,.233,2.907),TILE).rotation.x=side*.389
+        "gate":
+            for s in [-1,1]:
+                box(g,Vector3(s*3.46,1.88,0),Vector3(.78,3.76,1.192),STONE)
+                box(g,Vector3(s*3.46,2.83,0),Vector3(.86,.174,1.35),GOLD)
+                box(g,Vector3(s*5.12,1.08,0),Vector3(2.305,2.16,1.98),STONE)
+                box(g,Vector3(s*5.12,1.41,.991),Vector3(1.81,.84,.112),JADE)
+                box(g,Vector3(s*5.12,2.24,0),Vector3(2.607,.218,2.305),TILE)
+                box(g,Vector3(s*1.72,.818,0),Vector3(2.52,.131,.152),RED)
+                for j in 5:box(g,Vector3(s*(.671+.46*j),.818,.083),Vector3(.209,.139,.021),IVORY)
+            plaque(g,Vector3(0,3.795,.296),8.55,"كمبوند الهنا",.81,JADE)
+    return g
