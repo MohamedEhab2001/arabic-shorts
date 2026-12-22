@@ -85,7 +85,7 @@ func startle(t0,k):
         hinge(king.arms[i][0],king.arms[i][1],target,Vector3(s,-.6,0),.282,.356,grab)
 
 func street_test(t0,k):
-    var x=-4.3+.68*(25.65-cut.lines[11][0])+.871*t0
+    var x=-4.3+.68*(25.65-cut.lines[11][0])+.80*t0
     var look=beat(t0,.63,1.14)*(1.-beat(t0,2.66,3.28))
     var back=beat(t0,1.11,1.6)*(1.-beat(t0,3.18,3.88))
     for a in [king,h]:
@@ -108,7 +108,7 @@ func embrace(t0,k):
     for a in [king,b]:
         var s=1 if a==king else -1
         capture(a,takes.meetA[k] if a==king else takes.meetB[k])
-        a.root.position=Vector3(-.16-s*(.68-.393*close+.21*release),0,.351-.10*s*hug)
+        a.root.position=Vector3(-.16-s*(.68-.393*close+.21*release),.021,.351-.10*s*hug)
         a.root.rotation.y=s*(.92+.43*close-.37*release)
         a.body.rotation.x=.07-.11*hug+.025*squeeze
         a.body.rotation.z=-.08*hug
