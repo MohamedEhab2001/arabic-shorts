@@ -116,11 +116,11 @@ func setup_flat():
     box(garden,Vector3(0,-.071,0),Vector3(15,.129,15),"dba880")
     box(garden,Vector3(0,-.042,13),Vector3(6,.065,24),"926464")
     villa06=asset06(garden,"villa",Vector3(0,0,-5.48))
-    basin=asset06(garden,"pool",Vector3(-2.617,0,1.48),.884)
+    basin=asset06(garden,"pool",Vector3(-4.474,0,1.48),.884)
     car06=asset06(garden,"coupe",Vector3(2.76,.023,3.51),1.09,-.58)
     for s in [-1,1]:
         for j in 3:
-            palms.append(asset06(garden,"palm",Vector3(s*6.12,0,-4.87+j*4.77),1.05+.21*(j%2)))
+            palms.append(asset06(garden,"palm",Vector3(s*6.12,0,-5.34+j*4.77),1.05+.21*(j%2)))
         for j in 4:
             blocks.append(asset06(garden,"tower",Vector3(s*(10.5+2.24*(j%2)),0,-13.4+j*8.38),.86+.113*(j%3),-.46*s))
             asset06(garden,"palm",Vector3(s*6,0,8.41+j*2.81),.88)
@@ -222,7 +222,7 @@ func inside6(t):
     wings[1].position.x=width
     rear.position.z=-1.39-3.21*grow-9.*balc
     fridge.position.x=-.697-2.59*grow
-    fridge.get_node("Hinge").rotation.y=-1.41*ease6(t,.13,1.31) if start else 0.
+    fridge.get_node("Hinge").rotation.y=-1.12*ease6(t,.13,1.31) if start else 0.
     entrance.position.x=.354+2.99*grow
     entrance.get_node("Hinge").rotation.y=-1.524*ease6(t,10.,10.61) if not start else 0.
     lounge.visible=not start and grow>.5 and balc<.61
@@ -237,12 +237,13 @@ func inside6(t):
         roomdoors[i].get_node("Hinge").rotation.y=-.72*ease6(t,21.08+.45*i,21.46+.45*i)
     if start:
         var slip=ease6(t,3.17,3.82)
-        play(h,Vector3(.176+.421*slip,.017-.32*slip,1.205+.166*slip),-.784+.571*ease6(t,1.08,2.07),"idle","shock" if t>2.64 else "focus",.094,-.154)
+        var step6=ease6(t,.13,1.5)
+        play(h,Vector3(-.069+.245*step6+.421*slip,.017-.32*slip,.379+.826*step6+.166*slip),-2.37+.85*step6+1.307*ease6(t,1.08,2.07),"idle","shock" if t>2.64 else "focus",.094,-.154)
         h.body.rotation.x=.152*ease6(t,.14,1.)-.88*slip
         h.body.rotation.z=-.282*slip
         for i in 2:h.legs[i][0].rotation.x=-.624*slip
         var target=fridge.get_node("Hinge").to_global(Vector3(.76,.293,.107))
-        reach(h,0,target,1.-ease6(t,1.2,1.56))
+        reach(h,0,target,1.-ease6(t,.84,1.32))
         arm(h,1,-1.03,-.074,-1.41)
         if t>3.15:hands(h,"balance",t,norm(t,3.15,4.24))
         key6(hand(h,1)+Vector3(0,-.03,.102),t)
@@ -327,10 +328,10 @@ func outside6(t):
         h.head.rotation.y+=.549*ease6(t,44.09,44.44)
         d.head.rotation.y-=.457*ease6(t,44.11,44.58)
     key6(hand(h,1)+Vector3(.049,-.063,.118),t)
-    if t<30.33:shoot(19,Vector3(0,1.76,-.941),Vector3(-1.81,4.6,15.95),-.257*rise)
+    if t<30.33:shoot(19,Vector3(0,1.76,-.941),Vector3(-2.91,6.1,16.45),-.257*rise)
     elif t<31.39:shoot(20,h.root.position+Vector3(.016,1.358,.08),Vector3(.381,-.217,2.492),.119*norm(t,30.33,31.39))
-    elif t<32.91:shoot(21,Vector3(1.368,1.2,2.243),Vector3(-3.767,2.236,12.546),-.178*luxury)
-    elif t<33.5:shoot(22,fi.root.position+Vector3(0,1.361,0),Vector3(.02,.21,2.048),.097*norm(t,32.91,33.5))
+    elif t<32.91:shoot(21,Vector3(1.829,1.2,2.243),Vector3(2.012,3.436,12.546),-.178*luxury)
+    elif t<33.5:shoot(22,fi.root.position+Vector3(0,1.361,0),Vector3(-.61,.21,2.048),.097*norm(t,32.91,33.5))
     elif t<34.09:shoot(23,h.root.position+Vector3(0,1.28,0),Vector3(-.439,.123,2.674))
     elif t<36.16:shoot(24,h.root.position+Vector3(.096,1.295,0),Vector3(.674,.138,3.053),.132*norm(t,34.09,36.56))
     elif t<38.56:shoot(25,Vector3(.02,1.319,1.839),Vector3(-.264,.153,4.088),.127*closeup)
