@@ -14,7 +14,9 @@ func run():
         get_tree().quit()
         return
     setup_movie()
+    pose_movie(maxi(0,int(opt[1])-1))
     for k in range(int(opt[1]),int(opt[2])):
+        if k%8==0:print("Shot frame ",k)
         pose_movie(k)
         if opt[0]=="render":
             await RenderingServer.frame_post_draw
