@@ -1,0 +1,88 @@
+name: Menoufia and Diomede Orus narration
+on:
+  push:
+    branches: [codex/menoufia-diomede-orus-20261223]
+    paths: ['.github/workflows/menoufia-diomede-orus.yml']
+permissions: {}
+jobs:
+  cast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Voice only
+        env:
+          API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          cat > recipient.crt <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIECTCCAnGgAwIBAgIUPXNxfeGJ3V+fgaSdkx/7WQWxDE8wDQYJKoZIhvcNAQEL
+          BQAwFDESMBAGA1UEAwwJbWFwLXN0b3J5MB4XDTI2MTIyMzE4NTk0MVoXDTI2MTIy
+          NjE4NTk0MVowFDESMBAGA1UEAwwJbWFwLXN0b3J5MIIBojANBgkqhkiG9w0BAQEF
+          AAOCAY8AMIIBigKCAYEAvx6Jg/3/xwR/hUAy4npYObypN9lj1WJitt3fZ2DIaimI
+          8lxfvgwSlNSgSD9bWXH4GuE+kokguimACMaCd0wwGGy3ifw32SYUjfV/EgUjiXu7
+          Cxogy43y7dxF/vnU7J/GoN80rhJ8I/BSNEOwANVbuTtQ7Tk0uzQrpech7TKICV0x
+          GKS7GUqKxCyXIbayw5YjrYtrf/yYyHz4/RzLWtu4xmg5j7OzBi01tS9ZkpuqJogN
+          JjuYysjpTKAs7wGTXH4FQ8S2ybD+f7gdBhQji5zT/n9ogX+a7jpr5gejx1aYOvZ9
+          Qj8qj8GuTVj2HI+RAT+ZHn8/0UKBPPNpyRVgenFudYMQlve5cQbvfpwpV0t4qGWI
+          FIcLt0IMJszKUmjROT09e4fsyJ6fmyCsFoci1dKXBMTOLlz/ORsBoCWZXKZxQFwK
+          xmB7MXn6SCNfht7d8N9dJqzpGU+4ddw08kc+JiOohyvlWco4fsEHEHsKXchdV7qu
+          dJE/7OBsmndZpGtc1B0BAgMBAAGjUzBRMB0GA1UdDgQWBBSUhVU9b2SiWlHxxi5a
+          blK95jBe0DAfBgNVHSMEGDAWgBSUhVU9b2SiWlHxxi5ablK95jBe0DAPBgNVHRMB
+          Af8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBgQC7WgGoqIZxAifDKbbIj+H3+3zI
+          9Cs6sgSRUce0iWLHxhB1W3Of0NwSI6ePVuIfSBFtkJ1c8bqjNFrxN6KemdGr3GXu
+          WQ9f52cqfawfayTD3ztmla49qcbZ4CVcOei/tVxh/yOQ/z5oWboUzI0h3pl8TCmZ
+          QiR0TEAFuGBVTAXp6G1ZURoQH0T/VXcWmYL/jD4MnUnmeIydPBA8p0iOZ2tnj8cQ
+          6ynCMjaY3E3DTEJ7GzWphdtK6DCEAXl9D0jGutc4x8OxNGCxZ8/syJwTRiiAcpWM
+          XhvIhgf4Mie1f3jJRn3jLKwutKz9ilzjW5zRLykWqLWBHFHLa6b7stQsoCwB1Br6
+          oOYry/1KwC1u9qCffh1D+zuAuFha/Hcc3laI54egbZ/gCW7h7WxvZYK4gx8fDTWm
+          lZ8Plcd3vmMcTRfy5Li+ayJVFpzY02taz8V1kKJyYMVG6VaDTQd/jCIDAHh4M5sv
+          9x2JKbYA14RVjUgjUjELqfAb9w3yiMQTTZcsXoY=
+          -----END CERTIFICATE-----
+          CERT
+          python - <<'PY'
+          import urllib.request as u, urllib.error, os, json, base64, time, subprocess, zipfile
+          lines=[["Orus","يعني إيه المنوفيّة؟ ولو اسمها جاي من مَنوف، ليه عاصمتها شِبين الكُوم؟ بُصّ ع الخريطة... أدي شِبين الكوم، وتحتها بشويّة، مدينة مَنوف. زمان، مَنوف هيّ اللي كانت عاصمة الإقليم، وعلشان كده اتسمّى على اسمها. طبّ ومَنوف نفسها، معناها إيه؟ في دليل من جامعة المنوفيّة، هتلاقي تفسير بيقول، المكان الجميل. وفي دليل تاني، من نفس الجامعة، هتلاقي رواية تانية بتقول، بيت الدَّهَب! يعني أصل الكلمة عليه خلاف. أمّا حكاية العاصمة، ففي عهد محمّد علي، اتنقلت من مَنوف لشِبين الكوم، علشان موقعها في وسط الإقليم. العاصمة اتغيّرت، بسّ الاسم فِضِل... المنوفيّة."],["Orus","تخيّل تبقى واقف في أمريكا، وتبُصّ قدّامك... تشوف بُكره في روسيا! إزّاي؟ بُصّ على مضيق بيرينج، بين ألاسكا وروسيا. في نُصّه جزيرتين، اسمهم ديوميد. الكبيرة روسيّة، والصغيّرة أمريكيّة، وبينهم أقلّ من أربعة كيلومتر! طبّ الحدود جِت هنا إزّاي؟ سنة ألف وتُمنميّة وسِبعة وسِتّين، أمريكا اشترت ألاسكا من روسيا، بسَبعة مليون ومِيتين ألف دولار. والمعاهدة حدّدت إنّ الحدود تعدّي بين الجزيرتين. وفيه كمان خطّ تاني بيمرّ بينهم، خطّ التّاريخ الدُّوَلي. يعني وإنت بتتغدّى يوم الاتنين، على الجزيرة الأمريكيّة، ممكن تبصّ على الجزيرة الرّوسيّة، وتلاقي التّلات بدأ هناك من ساعات!"]]
+          with zipfile.ZipFile("audio.zip","w") as z:
+            for i,(voice,words) in enumerate(lines):
+              msg="Perform ONLY the Egyptian Arabic script after the divider. You are a native Cairene man chatting with a friend in a Cairo cafe, telling an intriguing local story. Warm, intimate, natural mid pitch, lively relaxed pace, connected words. True Egyptian colloquial, never formal. Pronunciation guide only, never recite these notes: el-Menofeyya, Menoof, Shebeen el-Koom, Dee-o-meed, Beering. Egyptian hard g for jeem, glottal qaf, no case endings. No music.\n---\n"+words
+              body={"contents":[{"parts":[{"text":msg}]}],"generationConfig":{"responseModalities":["AUDIO"],"speechConfig":{"voiceConfig":{"prebuiltVoiceConfig":{"voiceName":voice}}}}}
+              req=u.Request('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent',data=json.dumps(body).encode(),headers={'x-goog-api-key':os.environ['API_KEY'],'Content-Type':'application/json'})
+              for attempt in range(2):
+                try:
+                  data=json.load(u.urlopen(req,timeout=90))
+                  pcm=base64.b64decode(data['candidates'][0]['content']['parts'][0]['inlineData']['data'])
+                  z.writestr(str(i)+'.pcm',pcm)
+                  print(i,len(pcm)/48000,flush=True)
+                  break
+                except urllib.error.HTTPError as exc:
+                  print(i,exc.code,flush=True)
+                  for item in json.loads(exc.read()).get('error',{}).get('details',[]):
+                    for v in item.get('violations',[]): print(v.get('quotaId',''),flush=True)
+                  if exc.code not in (429,500,503) or attempt: break
+                  time.sleep(30)
+                except Exception as exc: print(type(exc).__name__)
+              if i+1<len(lines): time.sleep(21)
+          PY
+      - name: Local speech quality check on runner
+        run: |
+          python - <<'PY'
+          import subprocess,sys,zipfile,wave,json
+          try:
+            subprocess.run([sys.executable,'-m','pip','install','-q','faster-whisper'],timeout=100,check=True)
+            from faster_whisper import WhisperModel
+            model=WhisperModel("small",device="cpu",compute_type="int8",cpu_threads=3)
+            with zipfile.ZipFile("audio.zip","a") as z:
+              for name in list(z.namelist()):
+                with wave.open("take.wav","wb") as f:
+                  f.setparams((1,2,24000,0,'NONE','NONE'))
+                  f.writeframes(z.read(name))
+                seg,_=model.transcribe("take.wav",language="ar",word_timestamps=True,beam_size=3)
+                z.writestr(name+".json",json.dumps([(w.start,w.end,w.word) for s in seg for w in s.words]))
+          except Exception as e: print(type(e).__name__)
+          subprocess.run(['openssl','cms','-encrypt','-binary','-aes256','-in','audio.zip','-outform','DER','-out','voice.cms','recipient.crt'],check=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: menoufia-diomede-orus
+          path: voice.cms
+          retention-days: 1
